@@ -1,0 +1,2179 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyFlow · Espace de Révision & Suivi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        :root {
+            --accent: #8b5cf6;
+            --accent-soft: rgba(139, 92, 246, 0.16);
+            --bg-main: #090d16;
+            --bg-card: #111827;
+            --bg-elevated: #1e293b;
+            --border-color: rgba(148, 163, 184, 0.18);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+        [data-theme="light"] {
+            --bg-main: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-elevated: #f8fafc;
+            --border-color: rgba(15, 23, 42, 0.12);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        header.sf-header {
+            background-color: rgba(17, 24, 39, 0.92);
+        }
+        [data-theme="light"] header.sf-header {
+            background-color: rgba(255, 255, 255, 0.92);
+        }
+        .sf-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+        }
+        .sf-elevated {
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+        }
+        .sf-btn-accent {
+            background-color: var(--accent);
+            color: #ffffff;
+            transition: filter 0.18s ease, transform 0.12s ease;
+        }
+        .sf-btn-accent:hover {
+            filter: brightness(1.08);
+        }
+        .sf-btn-accent:active {
+            transform: scale(0.98);
+        }
+        .sf-input {
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 0.65rem;
+        }
+        .sf-input:focus {
+            outline: 2px solid var(--accent);
+            border-color: transparent;
+        }
+        .tab-btn.active {
+            background-color: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 4px 14px var(--accent-soft);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast de notification -->
+    <div id="toast-banner" class="fixed bottom-4 right-4 z-50 hidden px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-semibold text-white bg-slate-800 border border-slate-700"></div>
+
+    <!-- Écran de verrouillage par mot de passe -->
+    <div id="lock-screen-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="sf-card max-w-sm w-full p-6 space-y-4 shadow-2xl text-center">
+            <div class="w-12 h-12 mx-auto rounded-2xl flex items-center justify-center text-white font-extrabold text-base shadow-lg" style="background: var(--accent);">
+                SF
+            </div>
+            <div class="space-y-1">
+                <h2 class="text-lg font-extrabold">Espace verrouillé</h2>
+                <p class="text-xs" style="color: var(--text-muted);">Entre ton mot de passe pour accéder à StudyFlow.</p>
+            </div>
+            <form id="unlock-form" class="space-y-3 text-left">
+                <input id="unlock-password-input" type="password" placeholder="Mot de passe..." autocomplete="current-password" class="sf-input w-full px-3 py-2.5 text-sm" required>
+                <p id="unlock-error-msg" class="text-xs font-semibold text-rose-400 hidden">Mot de passe incorrect.</p>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold sf-btn-accent">Déverrouiller</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modale Bienvenue -->
+    <div id="welcome-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="sf-card max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-extrabold" style="background: var(--accent);">SF</div>
+                <div>
+                    <h2 class="text-lg font-bold">Bienvenue sur StudyFlow</h2>
+                    <p class="text-xs" style="color: var(--text-muted);">Ton espace de cours, révisions et suivi scolaire.</p>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-muted);">Comment t'appelles-tu ?</label>
+                <input id="welcome-name-input" type="text" placeholder="Ex : Léo" class="sf-input w-full px-3 py-2.5 text-sm">
+            </div>
+            <div class="flex justify-end gap-2">
+                <button id="welcome-skip-btn" type="button" class="px-4 py-2 rounded-lg text-xs font-medium sf-elevated">Passer</button>
+                <button id="welcome-save-btn" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold sf-btn-accent">Commencer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Création / Renommage Dossier -->
+    <div id="inline-node-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="sf-card max-w-md w-full p-5 space-y-4 shadow-2xl">
+            <h3 id="node-modal-title" class="text-base font-bold">Nouveau dossier</h3>
+            <div>
+                <label class="block text-xs font-semibold mb-1" style="color: var(--text-muted);">Nom du dossier</label>
+                <input id="node-modal-name" type="text" placeholder="Ex : Chapitre 1" class="sf-input w-full px-3 py-2 text-xs">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold mb-1" style="color: var(--text-muted);">Couleur du dossier</label>
+                <div class="flex items-center gap-2">
+                    <input id="node-modal-color" type="color" value="#8b5cf6" class="w-9 h-9 rounded cursor-pointer border-0 bg-transparent">
+                    <span id="node-modal-color-hex" class="text-xs font-mono">#8b5cf6</span>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+                <button id="node-modal-cancel" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold sf-elevated">Annuler</button>
+                <button id="node-modal-confirm" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold sf-btn-accent">Valider</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- En-tête + Navigation + Minuteur live -->
+    <header class="sf-header sticky top-0 z-30 border-b backdrop-blur-md" style="border-color: var(--border-color);">
+        <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5">
+                <button id="mobile-drawer-btn" type="button" class="lg:hidden p-2 rounded-lg sf-elevated" title="Afficher/Masquer les dossiers" aria-label="Dossiers">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+                </button>
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center text-white font-extrabold text-sm shadow" style="background: var(--accent);">SF</div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-sm sm:text-base tracking-tight">StudyFlow</span>
+                        <span id="streak-badge" class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400">
+                            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67z"/></svg>
+                            <span id="streak-count-text">1j</span>
+                        </span>
+                    </div>
+                    <p id="header-greeting" class="text-[11px] hidden sm:block" style="color: var(--text-muted);">Prêt à avancer aujourd'hui ?</p>
+                </div>
+            </div>
+
+            <!-- Onglets + Mini-minuteur -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full">
+                <nav class="flex items-center gap-1 p-1 rounded-xl sf-elevated">
+                    <button type="button" data-tab="cours" class="tab-btn active inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                        <span>Cours</span>
+                    </button>
+                    <button type="button" data-tab="revision" class="tab-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                        <span>Révision</span>
+                    </button>
+                    <button type="button" data-tab="suivi" class="tab-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        <span>Suivi</span>
+                    </button>
+                    <button type="button" data-tab="minuteur" class="tab-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+                        <span>Minuteur</span>
+                    </button>
+                    <button type="button" data-tab="options" class="tab-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        <span>Options</span>
+                    </button>
+                </nav>
+
+                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl sf-elevated shrink-0">
+                    <span id="header-timer-label" class="hidden md:inline text-[11px] font-medium max-w-[90px] truncate" style="color: var(--text-muted);">Révisions</span>
+                    <span id="header-timer-display" class="font-mono text-xs sm:text-sm font-bold" style="color: var(--accent);">25:00</span>
+                    <button type="button" id="header-timer-toggle" class="px-2 py-1 rounded-md text-[11px] font-semibold sf-btn-accent" title="Démarrer / Pause" aria-label="Démarrer / Pause">
+                        <svg id="header-timer-toggle-icon" class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    </button>
+                    <button type="button" id="header-timer-reset" class="px-1.5 py-1 rounded-md text-[11px] sf-card" title="Réinitialiser" aria-label="Réinitialiser">
+                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4">
+
+        <!-- ==================== ONGLET 1 : COURS, PDF & FLASHCARDS ==================== -->
+        <section id="tab-cours" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Colonne Dossiers & PDF -->
+            <aside id="explorer-aside" class="lg:col-span-4 sf-card p-4 space-y-3 h-fit">
+                <input id="global-search-input" type="text" placeholder="Rechercher dossier, PDF, carte... (Ctrl+K)" class="sf-input w-full px-3 py-2 text-xs">
+
+                <div class="flex items-center justify-between gap-2">
+                    <span id="explorer-stats" class="text-xs font-medium" style="color: var(--text-muted);">10 dossiers · 0 PDF</span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="add-root-folder-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold sf-btn-accent">+ Dossier</button>
+                        <label class="px-2.5 py-1.5 rounded-lg text-xs font-semibold sf-elevated cursor-pointer hover:opacity-90">
+                            + PDF
+                            <input id="pdf-upload-input" type="file" accept="application/pdf" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <div id="folder-tree-container" class="space-y-1 max-h-[62vh] overflow-y-auto pr-1"></div>
+            </aside>
+
+            <!-- Espace de Travail : Lecteur PDF + Flashcards / QCM -->
+            <div class="lg:col-span-8 space-y-4">
+                <div class="sf-card p-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="active-folder-dot" class="w-3.5 h-3.5 rounded-full shrink-0" style="background: var(--accent);"></span>
+                        <h2 id="active-folder-title" class="font-bold text-sm sm:text-base truncate">Mathématiques</h2>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="add-subfolder-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium sf-elevated">+ Sous-dossier</button>
+                        <button type="button" id="rename-folder-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium sf-elevated">Renommer</button>
+                        <button type="button" id="delete-folder-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-500/15 text-rose-400">Supprimer</button>
+                    </div>
+                </div>
+
+                <!-- Lecteur PDF -->
+                <div class="sf-card p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-flex items-center gap-1.5 text-sm font-bold">
+                                <svg class="w-4 h-4 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                                <span>Support de cours PDF</span>
+                            </span>
+                            <span id="active-pdf-name" class="text-xs truncate max-w-[200px] sm:max-w-xs" style="color: var(--text-muted);">Aucun PDF ouvert</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="open-pdf-newtab-btn" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold sf-elevated">
+                                <span>Plein écran</span>
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                            </button>
+                            <button type="button" id="close-pdf-btn" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-500/15 text-rose-400">Fermer</button>
+                        </div>
+                    </div>
+
+                    <div id="pdf-viewer-container" class="rounded-xl border border-dashed flex flex-col items-center justify-center p-6 text-center min-h-[210px] max-h-[65vh] overflow-y-auto" style="border-color: var(--border-color); background: var(--bg-elevated);">
+                        <p class="text-xs sm:text-sm" style="color: var(--text-muted);">Importe un PDF depuis la colonne de gauche ou clique sur un fichier existant pour l'afficher ici.</p>
+                    </div>
+                </div>
+
+                <!-- Flashcards & Mode QCM -->
+                <div class="sf-card p-4 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="inline-flex items-center gap-1.5 font-bold text-sm sm:text-base">
+                                <svg class="w-4 h-4 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="16" height="12" rx="2"/><path d="M6 20h14a2 2 0 0 0 2-2V8"/></svg>
+                                <span>Flashcards & Entraînement actif</span>
+                            </h3>
+                            <p id="cards-due-info" class="text-xs" style="color: var(--text-muted);">0 carte dans ce dossier</p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="filter-due-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold sf-elevated">À revoir aujourd'hui</button>
+                            <button type="button" id="toggle-quiz-mode-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold sf-btn-accent">Mode QCM</button>
+                        </div>
+                    </div>
+
+                    <!-- Mode Flashcard -->
+                    <div id="flashcard-stage" class="space-y-3">
+                        <div id="flashcard-box" class="sf-elevated p-6 min-h-[155px] flex flex-col items-center justify-center text-center cursor-pointer select-none transition">
+                            <span id="flashcard-side-badge" class="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full mb-2" style="background: var(--accent-soft); color: var(--accent);">Question</span>
+                            <p id="flashcard-text" class="text-sm sm:text-base font-semibold max-w-xl">Aucune carte dans ce dossier. Ajoute ta première carte ci-dessous !</p>
+                            <span class="text-[11px] mt-3" style="color: var(--text-muted);">Clique ou appuie sur Espace pour retourner</span>
+                        </div>
+
+                        <div id="srs-controls" class="hidden grid grid-cols-3 gap-2">
+                            <button type="button" data-srs="hard" class="py-2 px-3 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">À revoir (10 min)</button>
+                            <button type="button" data-srs="medium" class="py-2 px-3 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">Moyen (1 jour)</button>
+                            <button type="button" data-srs="easy" class="py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Facile (4 jours)</button>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" id="prev-card-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold sf-elevated">← Précédente</button>
+                            <span id="card-counter" class="text-xs font-mono" style="color: var(--text-muted);">0 / 0</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" id="delete-card-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/15 text-rose-400">Suppr.</button>
+                                <button type="button" id="next-card-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold sf-elevated">Suivante →</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mode QCM -->
+                    <div id="quiz-stage" class="hidden sf-elevated p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span id="quiz-progress" class="text-xs font-semibold" style="color: var(--accent);">Question 1</span>
+                            <span id="quiz-score" class="text-xs font-bold">Score : 0</span>
+                        </div>
+                        <p id="quiz-question" class="text-sm sm:text-base font-bold"></p>
+                        <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                    </div>
+
+                    <!-- Barre symboles scientifiques pour cartes -->
+                    <div class="pt-3 border-t space-y-2" style="border-color: var(--border-color);">
+                        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1" id="cards-sci-bar"></div>
+                        <form id="add-card-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <input id="card-front-input" type="text" placeholder="Question / Notion..." class="sf-input sm:col-span-5 px-3 py-2 text-xs" required>
+                            <input id="card-back-input" type="text" placeholder="Réponse / Définition..." class="sf-input sm:col-span-5 px-3 py-2 text-xs" required>
+                            <button type="submit" class="sm:col-span-2 py-2 px-3 rounded-lg text-xs font-semibold sf-btn-accent">+ Carte</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ONGLET 2 : RÉVISION PRIORITAIRE ==================== -->
+        <section id="tab-revision" class="tab-panel hidden space-y-4">
+            <div class="sf-card p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full" style="background: var(--accent-soft); color: var(--accent);">Coach Automatique</span>
+                        <h2 class="text-lg sm:text-xl font-extrabold mt-2">Session de Révision Prioritaire</h2>
+                        <p class="text-xs sm:text-sm" style="color: var(--text-muted);">Détection automatique de la matière à travailler en priorité selon tes moyennes et tes flashcards en attente.</p>
+                    </div>
+                    <button type="button" id="next-priority-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold sf-elevated">Autre priorité ↻</button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="md:col-span-2 sf-elevated p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span id="smart-priority-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400">Priorité #1</span>
+                            <span id="smart-recommended-duration" class="text-xs font-semibold" style="color: var(--accent);">Durée recommandée : 25 min</span>
+                        </div>
+                        <h3 id="smart-priority-title" class="text-base sm:text-lg font-bold">Mathématiques</h3>
+                        <p id="smart-priority-reason" class="text-xs sm:text-sm" style="color: var(--text-muted);">Matière prioritaire sélectionnée selon tes résultats.</p>
+                        <div class="space-y-1.5 pt-1">
+                            <p class="text-xs font-semibold">Plan d'action en 3 étapes :</p>
+                            <ul id="smart-action-steps" class="text-xs space-y-1 list-disc list-inside" style="color: var(--text-muted);"></ul>
+                        </div>
+                    </div>
+
+                    <div class="sf-elevated p-4 flex flex-col items-center justify-center text-center space-y-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Temps nécessaire</span>
+                        <div id="smart-timer-display" class="text-3xl font-extrabold font-mono" style="color: var(--accent);">25:00</div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="smart-timer-start" class="px-4 py-2 rounded-xl text-xs font-semibold sf-btn-accent">Lancer la séance</button>
+                            <button type="button" id="smart-timer-reset" class="px-3 py-2 rounded-xl text-xs font-semibold sf-card">Reset</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ONGLET 3 : SUIVI ==================== -->
+        <section id="tab-suivi" class="tab-panel hidden space-y-4">
+            <!-- Ligne 1 : Notes & Simulateur -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div class="lg:col-span-7 sf-card p-4 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="inline-flex items-center gap-1.5 font-bold text-base">
+                                <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                                <span>Notes & Moyennes (Coeff & Barème libres)</span>
+                            </h2>
+                            <p class="text-xs" style="color: var(--text-muted);">Chaque note est convertie sur /20 avec son coefficient.</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[11px] block" style="color: var(--text-muted);">Moyenne Générale</span>
+                            <span id="overall-average-badge" class="text-xl font-extrabold" style="color: var(--accent);">— / 20</span>
+                        </div>
+                    </div>
+
+                    <form id="add-grade-form" class="grid grid-cols-2 sm:grid-cols-12 gap-2">
+                        <select id="grade-subject-select" class="sf-input col-span-2 sm:col-span-4 px-2.5 py-2 text-xs"></select>
+                        <input id="grade-value-input" type="number" step="0.01" min="0" placeholder="Note (ex: 14.5)" class="sf-input col-span-1 sm:col-span-2 px-2.5 py-2 text-xs" required>
+                        <input id="grade-max-input" type="number" step="0.5" min="1" value="20" placeholder="Sur (/20)" title="Barème libre" class="sf-input col-span-1 sm:col-span-2 px-2.5 py-2 text-xs" required>
+                        <input id="grade-coeff-input" type="number" step="0.1" min="0.1" value="1" placeholder="Coeff" title="Coefficient libre" class="sf-input col-span-1 sm:col-span-2 px-2.5 py-2 text-xs" required>
+                        <button type="submit" class="col-span-1 sm:col-span-2 py-2 px-2.5 rounded-lg text-xs font-semibold sf-btn-accent">+ Note</button>
+                    </form>
+
+                    <div id="subject-averages-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                    <div id="grades-list-container" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Simulateur "Et si..." -->
+                <div class="lg:col-span-5 sf-card p-4 space-y-3">
+                    <h3 class="inline-flex items-center gap-1.5 font-bold text-base">
+                        <svg class="w-4 h-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="12" y1="10" x2="14" y2="10"/><line x1="16" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="12" y1="14" x2="14" y2="14"/><line x1="16" y1="14" x2="16" y2="18"/><line x1="8" y1="18" x2="14" y2="18"/></svg>
+                        <span>Simulateur « Et si... »</span>
+                    </h3>
+                    <p class="text-xs" style="color: var(--text-muted);">Calcule la note nécessaire au prochain contrôle pour atteindre ton objectif.</p>
+                    <div class="space-y-2.5">
+                        <div>
+                            <label class="block text-[11px] font-medium mb-1" style="color: var(--text-muted);">Matière ou Moyenne générale</label>
+                            <select id="sim-subject-select" class="sf-input w-full px-3 py-2 text-xs"></select>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-medium mb-1" style="color: var(--text-muted);">Objectif /20</label>
+                                <input id="sim-target-input" type="number" step="0.1" min="0" max="20" value="15" class="sf-input w-full px-2.5 py-2 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-medium mb-1" style="color: var(--text-muted);">Coeff devoir</label>
+                                <input id="sim-coeff-input" type="number" step="0.1" min="0.1" value="2" class="sf-input w-full px-2.5 py-2 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-medium mb-1" style="color: var(--text-muted);">Barème (/)</label>
+                                <input id="sim-max-input" type="number" step="1" min="1" value="20" class="sf-input w-full px-2.5 py-2 text-xs">
+                            </div>
+                        </div>
+                        <div id="sim-result-box" class="sf-elevated p-3.5 text-xs font-medium">
+                            Ajoute au moins une note pour lancer une simulation.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ligne 2 : Check-list + Pense-bête scientifique + Temps de travail -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="sf-card p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="inline-flex items-center gap-1.5 font-bold text-sm">
+                            <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                            <span>Check-list</span>
+                        </h3>
+                        <span id="checklist-progress-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">0 / 0</span>
+                    </div>
+                    <form id="checklist-form" class="flex gap-1.5">
+                        <input id="checklist-input" type="text" placeholder="Ajouter une tâche..." class="sf-input flex-1 px-3 py-2 text-xs" required>
+                        <button type="submit" class="px-3 py-2 rounded-lg text-xs font-semibold sf-btn-accent">+</button>
+                    </form>
+                    <ul id="checklist-items" class="space-y-1.5 max-h-52 overflow-y-auto"></ul>
+                </div>
+
+                <div class="sf-card p-4 space-y-2.5 flex flex-col">
+                    <div class="flex items-center justify-between">
+                        <h3 class="inline-flex items-center gap-1.5 font-bold text-sm">
+                            <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                            <span>Pense-bête & Formules</span>
+                        </h3>
+                        <span class="text-[11px]" style="color: var(--text-muted);">Sauvegarde auto</span>
+                    </div>
+                    <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1" id="memo-sci-bar"></div>
+                    <textarea id="memo-textarea" rows="6" placeholder="Note ici tes formules, dates de contrôles, théorèmes..." class="sf-input w-full flex-1 p-3 text-xs resize-none"></textarea>
+                </div>
+
+                <div class="sf-card p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="inline-flex items-center gap-1.5 font-bold text-sm">
+                            <svg class="w-4 h-4 text-violet-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>
+                            <span>Temps de travail</span>
+                        </h3>
+                        <span id="total-work-time-badge" class="text-xs font-semibold" style="color: var(--accent);">0 min</span>
+                    </div>
+                    <div id="work-sessions-list" class="space-y-2 max-h-56 overflow-y-auto">
+                        <p class="text-xs" style="color: var(--text-muted);">Termine un minuteur pour enregistrer automatiquement ta session ici.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ligne 3 : Motivation -->
+            <div class="sf-card p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="inline-flex items-center gap-1.5 font-bold text-base">
+                            <svg class="w-4 h-4 text-orange-400" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67z"/></svg>
+                            <span>Motivation · Un pas à la fois</span>
+                        </h3>
+                        <p class="text-xs" style="color: var(--text-muted);">Chaque petite session compte, même 15 ou 25 minutes.</p>
+                    </div>
+                    <button type="button" id="boost-motivation-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold sf-btn-accent">
+                        <span>Booster</span>
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="sf-elevated p-3.5 space-y-1">
+                        <span class="text-xs font-bold" style="color: var(--accent);">1. Garder les portes ouvertes</span>
+                        <p class="text-xs" style="color: var(--text-muted);">Chaque point gagné te laisse plus de choix pour la suite.</p>
+                    </div>
+                    <div class="sf-elevated p-3.5 space-y-1">
+                        <span class="text-xs font-bold" style="color: var(--accent);">2. Moins de stress</span>
+                        <p class="text-xs" style="color: var(--text-muted);">25 minutes régulières évitent la panique la veille d'un devoir.</p>
+                    </div>
+                    <div class="sf-elevated p-3.5 space-y-1">
+                        <span class="text-xs font-bold" style="color: var(--accent);">3. Progrès visibles</span>
+                        <p class="text-xs" style="color: var(--text-muted);">Comprendre une notion difficile renforce ta confiance.</p>
+                    </div>
+                    <div class="sf-elevated p-3.5 space-y-1">
+                        <span class="text-xs font-bold" style="color: var(--accent);">4. Défi 25 minutes</span>
+                        <p class="text-xs" style="color: var(--text-muted);">Lance le minuteur en haut et avance sur une seule tâche.</p>
+                    </div>
+                </div>
+
+                <div class="sf-elevated p-4 border-l-4" style="border-left-color: var(--accent);">
+                    <p id="motivation-quote-text" class="text-xs sm:text-sm font-semibold italic">« Le succès n’est pas final, l’échec n’est pas fatal : c’est le courage de continuer qui compte. »</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ONGLET 4 : MINUTEUR ==================== -->
+        <section id="tab-minuteur" class="tab-panel hidden">
+            <div class="max-w-xl mx-auto sf-card p-6 space-y-5 text-center">
+                <div>
+                    <h2 class="inline-flex items-center justify-center gap-2 text-lg font-extrabold">
+                        <svg class="w-5 h-5" style="color: var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+                        <span>Minuteur de Travail</span>
+                    </h2>
+                    <p class="text-xs" style="color: var(--text-muted);">Synchronisé avec l'en-tête. Une fois terminé, la session est ajoutée dans « Temps de travail ».</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-left">
+                    <div class="sm:col-span-2">
+                        <label class="block text-[11px] font-medium mb-1" style="color: var(--text-muted);">Matière / Objectif</label>
+                        <input id="timer-subject-input" type="text" value="Révisions" placeholder="Ex : Maths - Exercices" class="sf-input w-full px-3 py-2 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium mb-1" style="color: var(--text-muted);">Durée (min)</label>
+                        <input id="timer-minutes-input" type="number" min="1" max="180" value="25" class="sf-input w-full px-3 py-2 text-xs">
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-2">
+                    <button type="button" data-preset="10" class="timer-preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold sf-elevated">10 min</button>
+                    <button type="button" data-preset="25" class="timer-preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold sf-elevated">25 min (Pomodoro)</button>
+                    <button type="button" data-preset="45" class="timer-preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold sf-elevated">45 min</button>
+                    <button type="button" data-preset="60" class="timer-preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold sf-elevated">60 min</button>
+                </div>
+
+                <div class="py-4">
+                    <div id="main-timer-display" class="text-5xl sm:text-6xl font-extrabold font-mono tracking-tight" style="color: var(--accent);">25:00</div>
+                    <div class="w-full h-2.5 rounded-full overflow-hidden mt-4 sf-elevated">
+                        <div id="main-timer-bar" class="h-full transition-all duration-300" style="width: 100%; background: var(--accent);"></div>
+                    </div>
+                </div>
+
+                <div class="flex justify-center gap-3">
+                    <button type="button" id="main-timer-start-btn" class="px-5 py-2.5 rounded-xl text-xs font-bold sf-btn-accent">Démarrer</button>
+                    <button type="button" id="main-timer-reset-btn" class="px-4 py-2.5 rounded-xl text-xs font-semibold sf-elevated">Réinitialiser</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ONGLET 5 : OPTIONS ==================== -->
+        <section id="tab-options" class="tab-panel hidden">
+            <div class="max-w-2xl mx-auto sf-card p-6 space-y-5">
+                <h2 class="inline-flex items-center gap-2 text-lg font-extrabold">
+                    <svg class="w-5 h-5" style="color: var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>Options & Apparence</span>
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="sf-elevated p-4 space-y-2">
+                        <label class="block text-xs font-bold">Prénom affiché</label>
+                        <div class="flex gap-2">
+                            <input id="options-name-input" type="text" placeholder="Ton prénom" class="sf-input flex-1 px-3 py-2 text-xs">
+                            <button type="button" id="options-save-name-btn" class="px-3 py-2 rounded-lg text-xs font-semibold sf-btn-accent">OK</button>
+                        </div>
+                    </div>
+
+                    <div class="sf-elevated p-4 space-y-2">
+                        <label class="block text-xs font-bold">Thème & Couleur personnalisée</label>
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" id="toggle-theme-btn" class="px-3 py-2 rounded-lg text-xs font-semibold sf-card">Mode Clair / Sombre</button>
+                            <div class="flex items-center gap-2">
+                                <input id="custom-accent-picker" type="color" value="#8b5cf6" class="w-9 h-9 rounded cursor-pointer border-0 bg-transparent">
+                                <span id="custom-accent-hex" class="text-xs font-mono">#8b5cf6</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sf-elevated p-4 space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Sauvegarde Locale (.json)</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" id="export-json-btn" class="px-3.5 py-2 rounded-lg text-xs font-semibold sf-btn-accent">Exporter (.json)</button>
+                        <label class="px-3.5 py-2 rounded-lg text-xs font-semibold sf-card cursor-pointer">
+                            Importer (.json)
+                            <input id="import-json-input" type="file" accept="application/json" class="hidden">
+                        </label>
+                        <button type="button" id="reset-preset-folders-btn" class="px-3.5 py-2 rounded-lg text-xs font-semibold sf-card">Restaurer les 10 matières</button>
+                        <button type="button" id="reset-all-btn" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-rose-500/15 text-rose-400">Tout réinitialiser</button>
+                    </div>
+                </div>
+
+                <!-- Mot de passe d'entrée sur StudyFlow -->
+                <div class="sf-elevated p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Mot de passe d'entrée</h3>
+                            <p id="app-lock-status-text" class="text-xs mt-0.5" style="color: var(--text-muted);">Verrouillage désactivé</p>
+                        </div>
+                        <button type="button" id="lock-now-btn" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold sf-card">Verrouiller maintenant</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                        <input id="app-lock-password-input" type="password" placeholder="Nouveau mot de passe (min. 3 car.)..." autocomplete="new-password" class="sf-input sm:col-span-8 px-3 py-2 text-xs">
+                        <button type="button" id="save-app-lock-btn" class="sm:col-span-4 py-2 px-3 rounded-lg text-xs font-semibold sf-btn-accent">Activer / Modifier</button>
+                    </div>
+
+                    <button type="button" id="disable-app-lock-btn" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/15 text-rose-400">
+                        Désactiver le mot de passe
+                    </button>
+                </div>
+
+                <!-- Transfert chiffré Téléphone <-> Ordinateur -->
+                <div class="sf-elevated p-4 space-y-3">
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Transfert Chiffré · Téléphone ↔ Ordinateur</h3>
+                        <p class="text-xs mt-0.5" style="color: var(--text-muted);">Protège tes données avec un mot de passe pour les copier/coller ou les transférer entre tes appareils.</p>
+                    </div>
+
+                    <div class="sf-card p-3.5 space-y-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Mot de passe de chiffrement</label>
+                            <input id="sync-password-input" type="password" placeholder="Choisis un mot de passe (min. 4 caractères)..." class="sf-input w-full px-3 py-2 text-xs">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button type="button" id="copy-sync-code-btn" class="px-3 py-2 rounded-lg text-xs font-semibold sf-btn-accent">Copier mon code chiffré</button>
+                            <button type="button" id="export-encrypted-btn" class="px-3 py-2 rounded-lg text-xs font-semibold sf-elevated">Télécharger fichier chiffré</button>
+                        </div>
+
+                        <div class="pt-2 border-t space-y-2" style="border-color: var(--border-color);">
+                            <label class="block text-[11px] font-semibold" style="color: var(--text-muted);">Restaurer depuis un code ou un fichier chiffré</label>
+                            <div class="flex gap-2">
+                                <input id="paste-sync-code-input" type="text" placeholder="Colle ici un code SF1:..." class="sf-input flex-1 px-3 py-2 text-xs">
+                                <button type="button" id="restore-sync-code-btn" class="px-3 py-2 rounded-lg text-xs font-semibold sf-btn-accent shrink-0">Restaurer</button>
+                            </div>
+                            <label class="block w-full px-3 py-2 rounded-lg text-xs font-semibold sf-elevated cursor-pointer text-center">
+                                Importer un fichier chiffré (.sfenc.json)
+                                <input id="import-encrypted-input" type="file" accept=".json,.sfenc,application/json" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'studyflow_state_v5';
+            const PDF_DB_NAME = 'StudyFlowPdfDB_v5';
+            const PDF_STORE_NAME = 'pdfs';
+            const DEFAULT_LOCK_PASSWORD = 'LAB.EDEN.LAURENT.StudyFlow';
+
+            const SCI_SYMBOLS = [
+                '²', '³', 'ⁿ', '√', 'π', 'α', 'β', 'γ', 'δ', 'θ', 'λ', 'μ',
+                'Δ', 'Σ', 'Ω', '∞', '→', '≤', '≥', '≠', '×', '÷', '±', '∈', '10⁻⁹'
+            ];
+
+            const MOTIVATION_QUOTES = [
+                '« Le succès n’est pas final, l’échec n’est pas fatal : c’est le courage de continuer qui compte. »',
+                '« Ce que tu fais aujourd’hui peut améliorer tous tes lendemains. »',
+                '« La discipline bat le talent quand le talent ne travaille pas. »',
+                '« Commence là où tu es, utilise ce que tu as, fais ce que tu peux. »',
+                '« Un petit progrès chaque jour donne de grands résultats au bout de l’année. »'
+            ];
+
+            function makePresetFolders() {
+                return [
+                    { id: 'f-maths', name: 'Mathématiques', color: '#ef4444', parentId: null, expanded: true },
+                    { id: 'f-pc', name: 'Physique - Chimie', color: '#f97316', parentId: null, expanded: false },
+                    { id: 'f-nsi', name: 'Numérique et Sciences Informatiques', color: '#eab308', parentId: null, expanded: false },
+                    { id: 'f-fr', name: 'Français → Tronc Commun', color: '#22c55e', parentId: null, expanded: false },
+                    { id: 'f-lv1', name: 'Anglais (LV1 → Tronc Commun)', color: '#15803d', parentId: null, expanded: false },
+                    { id: 'f-lv2', name: 'Allemand (LV2)', color: '#06b6d4', parentId: null, expanded: false },
+                    { id: 'f-es1', name: 'Enseignement Scientifique (SVT)', color: '#2563eb', parentId: null, expanded: false },
+                    { id: 'f-es2', name: 'Enseignement Scientifique (Maths)', color: '#7c3aed', parentId: null, expanded: false },
+                    { id: 'f-hg', name: 'Histoire - Géographie', color: '#d946ef', parentId: null, expanded: false },
+                    { id: 'f-eps', name: 'Enseignement Physique et Sportif', color: '#ec4899', parentId: null, expanded: false }
+                ];
+            }
+
+            let selectedFolderId = 'f-maths';
+            let activePdfId = null;
+            let activePdfObjectUrl = null;
+            let cardIndex = 0;
+            let cardFlipped = false;
+            let filterDueOnly = false;
+            let quizMode = false;
+            let quizStep = 0;
+            let quizScore = 0;
+            let priorityOffset = 0;
+            let timerTotalSec = 25 * 60;
+            let timerRemainingSec = 25 * 60;
+            let timerInterval = null;
+            let smartTimerSec = 25 * 60;
+            let smartTimerInterval = null;
+            let nodeModalCallback = null;
+            let lastFocusedCardField = null;
+            const runtimePdfBuffers = new Map();
+
+            let toastTimeout = null;
+            function showToast(msg) {
+                const el = document.getElementById('toast-banner');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.remove('hidden');
+                if (toastTimeout) clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    el.classList.add('hidden');
+                }, 2800);
+            }
+
+            let appState = {
+                firstName: '',
+                theme: 'dark',
+                accentColor: '#8b5cf6',
+                lockHash: '',
+                folders: makePresetFolders(),
+                pdfs: [],
+                cards: [],
+                grades: [],
+                checklist: [],
+                memo: '',
+                workSessions: [],
+                streak: { count: 1, lastDate: new Date().toISOString().slice(0, 10) }
+            };
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('studyflow_state_v4');
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object') {
+                            appState = {
+                                ...appState,
+                                ...parsed,
+                                folders: Array.isArray(parsed.folders) && parsed.folders.length > 0 ? parsed.folders : makePresetFolders(),
+                                pdfs: Array.isArray(parsed.pdfs) ? parsed.pdfs : [],
+                                cards: Array.isArray(parsed.cards) ? parsed.cards : [],
+                                grades: Array.isArray(parsed.grades) ? parsed.grades : [],
+                                checklist: Array.isArray(parsed.checklist) ? parsed.checklist : [],
+                                workSessions: Array.isArray(parsed.workSessions) ? parsed.workSessions : []
+                            };
+                        }
+                    }
+                    const today = new Date().toISOString().slice(0, 10);
+                    if (!appState.streak || typeof appState.streak !== 'object') {
+                        appState.streak = { count: 1, lastDate: today };
+                    } else if (appState.streak.lastDate !== today) {
+                        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+                        appState.streak.count = appState.streak.lastDate === yesterday ? (appState.streak.count || 1) + 1 : 1;
+                        appState.streak.lastDate = today;
+                    }
+                } catch (_) {}
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                } catch (_) {}
+            }
+
+            // Empreinte légère pour le mot de passe d'entrée local
+            function hashPassword(pwd) {
+                const str = 'sf_lock_v1::' + String(pwd);
+                let h1 = 0x811c9dc5;
+                let h2 = 0x01000193;
+                for (let i = 0; i < str.length; i++) {
+                    const code = str.charCodeAt(i);
+                    h1 ^= code;
+                    h1 = Math.imul(h1, 0x01000193);
+                    h2 ^= (code + i * 17);
+                    h2 = Math.imul(h2, 0x85ebca6b);
+                }
+                return (h1 >>> 0).toString(16).padStart(8, '0') + '-' + (h2 >>> 0).toString(16).padStart(8, '0');
+            }
+
+            const REQUIRED_LOCK_HASH = hashPassword(DEFAULT_LOCK_PASSWORD);
+
+            function isAppLocked() {
+                return true;
+            }
+
+            function openLockScreen() {
+                const modal = document.getElementById('lock-screen-modal');
+                const input = document.getElementById('unlock-password-input');
+                const err = document.getElementById('unlock-error-msg');
+                if (!modal) return;
+                if (err) err.classList.add('hidden');
+                if (input) input.value = '';
+                modal.classList.remove('hidden');
+                setTimeout(() => input?.focus(), 50);
+            }
+
+            function renderLockSettingsUI() {
+                const locked = isAppLocked();
+                const statusEl = document.getElementById('app-lock-status-text');
+                const lockNowBtn = document.getElementById('lock-now-btn');
+                const disableBtn = document.getElementById('disable-app-lock-btn');
+                if (statusEl) {
+                    statusEl.textContent = locked ? 'Verrouillage actif sur cet appareil' : 'Verrouillage désactivé';
+                }
+                if (lockNowBtn) lockNowBtn.classList.toggle('hidden', !locked);
+                if (disableBtn) disableBtn.classList.toggle('hidden', !locked);
+            }
+
+            function insertAtCursor(field, text) {
+                if (!field) return;
+                const start = typeof field.selectionStart === 'number' ? field.selectionStart : field.value.length;
+                const end = typeof field.selectionEnd === 'number' ? field.selectionEnd : field.value.length;
+                field.value = field.value.slice(0, start) + text + field.value.slice(end);
+                field.focus();
+                if (typeof field.setSelectionRange === 'function') {
+                    field.setSelectionRange(start + text.length, start + text.length);
+                }
+                field.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+
+            function renderSciBars() {
+                const memoBar = document.getElementById('memo-sci-bar');
+                const memoBox = document.getElementById('memo-textarea');
+                if (memoBar && memoBox) {
+                    memoBar.innerHTML = '';
+                    SCI_SYMBOLS.forEach(sym => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'px-2 py-1 rounded text-[11px] font-bold sf-elevated hover:opacity-80 shrink-0';
+                        btn.textContent = sym;
+                        btn.addEventListener('click', () => insertAtCursor(memoBox, sym));
+                        memoBar.appendChild(btn);
+                    });
+                }
+
+                const cardsBar = document.getElementById('cards-sci-bar');
+                const frontIn = document.getElementById('card-front-input');
+                const backIn = document.getElementById('card-back-input');
+                if (frontIn && backIn) {
+                    lastFocusedCardField = frontIn;
+                    frontIn.addEventListener('focus', () => { lastFocusedCardField = frontIn; });
+                    backIn.addEventListener('focus', () => { lastFocusedCardField = backIn; });
+                }
+                if (cardsBar) {
+                    cardsBar.innerHTML = '';
+                    SCI_SYMBOLS.forEach(sym => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'px-2 py-1 rounded text-[11px] font-bold sf-elevated hover:opacity-80 shrink-0';
+                        btn.textContent = sym;
+                        btn.addEventListener('click', () => insertAtCursor(lastFocusedCardField || frontIn, sym));
+                        cardsBar.appendChild(btn);
+                    });
+                }
+            }
+
+            // Chiffrement léger par mot de passe
+            function xorCipherBytes(bytes, password) {
+                const passBytes = new TextEncoder().encode(password);
+                const out = new Uint8Array(bytes.length);
+                for (let i = 0; i < bytes.length; i++) {
+                    const k = passBytes[i % passBytes.length] ^ ((i * 31) & 0xff);
+                    out[i] = bytes[i] ^ k;
+                }
+                return out;
+            }
+
+            function encodeProtectedBackup(stateObj, password) {
+                const payload = JSON.stringify({
+                    app: 'StudyFlow',
+                    version: 1,
+                    exportedAt: new Date().toISOString(),
+                    data: stateObj
+                });
+                const rawBytes = new TextEncoder().encode(payload);
+                const cipherBytes = xorCipherBytes(rawBytes, password);
+                let bin = '';
+                for (let i = 0; i < cipherBytes.length; i++) {
+                    bin += String.fromCharCode(cipherBytes[i]);
+                }
+                return JSON.stringify({
+                    sfProtected: true,
+                    payloadB64: btoa(bin)
+                }, null, 2);
+            }
+
+            function decodeProtectedBackup(rawInput, password) {
+                const trimmed = (rawInput || '').trim();
+                let b64 = trimmed;
+                if (trimmed.startsWith('{')) {
+                    const wrapper = JSON.parse(trimmed);
+                    if (!wrapper || !wrapper.sfProtected || typeof wrapper.payloadB64 !== 'string') {
+                        throw new Error('Format invalide');
+                    }
+                    b64 = wrapper.payloadB64;
+                } else if (trimmed.startsWith('SF1:')) {
+                    b64 = trimmed.slice(4);
+                }
+                const bin = atob(b64);
+                const cipherBytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) {
+                    cipherBytes[i] = bin.charCodeAt(i);
+                }
+                const plainBytes = xorCipherBytes(cipherBytes, password);
+                const jsonText = new TextDecoder().decode(plainBytes);
+                const parsed = JSON.parse(jsonText);
+                if (!parsed || !parsed.data || !Array.isArray(parsed.data.folders)) {
+                    throw new Error('Mot de passe incorrect ou données corrompues');
+                }
+                return parsed.data;
+            }
+
+            function copyTextToClipboard(text) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                let ok = false;
+                try {
+                    ok = document.execCommand('copy');
+                } catch (_) {}
+                document.body.removeChild(ta);
+                return ok;
+            }
+
+            function getAllDescendantFolderIds(rootId) {
+                const result = new Set([rootId]);
+                let added = true;
+                while (added) {
+                    added = false;
+                    appState.folders.forEach(f => {
+                        if (f.parentId && result.has(f.parentId) && !result.has(f.id)) {
+                            result.add(f.id);
+                            added = true;
+                        }
+                    });
+                }
+                return result;
+            }
+
+            function applyThemeAndColors() {
+                document.documentElement.setAttribute('data-theme', appState.theme || 'dark');
+                const accent = appState.accentColor || '#8b5cf6';
+                document.documentElement.style.setProperty('--accent', accent);
+                const picker = document.getElementById('custom-accent-picker');
+                const hexLabel = document.getElementById('custom-accent-hex');
+                if (picker) picker.value = accent;
+                if (hexLabel) hexLabel.textContent = accent;
+            }
+
+            // IndexedDB non-bloquant pour les PDF
+            function openPdfDb() {
+                return new Promise(resolve => {
+                    let done = false;
+                    const finish = db => { if (!done) { done = true; resolve(db); } };
+                    const t = setTimeout(() => finish(null), 700);
+                    try {
+                        if (!('indexedDB' in window)) { clearTimeout(t); finish(null); return; }
+                        const req = indexedDB.open(PDF_DB_NAME, 1);
+                        req.onupgradeneeded = () => {
+                            if (!req.result.objectStoreNames.contains(PDF_STORE_NAME)) {
+                                req.result.createObjectStore(PDF_STORE_NAME);
+                            }
+                        };
+                        req.onsuccess = () => { clearTimeout(t); finish(req.result); };
+                        req.onerror = () => { clearTimeout(t); finish(null); };
+                        req.onblocked = () => { clearTimeout(t); finish(null); };
+                    } catch (_) {
+                        clearTimeout(t);
+                        finish(null);
+                    }
+                });
+            }
+
+            async function savePdfBuffer(id, arrayBuffer) {
+                runtimePdfBuffers.set(id, arrayBuffer);
+                const db = await openPdfDb();
+                if (!db) return;
+                try {
+                    const tx = db.transaction(PDF_STORE_NAME, 'readwrite');
+                    tx.objectStore(PDF_STORE_NAME).put(arrayBuffer, id);
+                } catch (_) {}
+            }
+
+            async function getPdfBuffer(id) {
+                if (runtimePdfBuffers.has(id)) return runtimePdfBuffers.get(id);
+                const db = await openPdfDb();
+                if (!db) return null;
+                return new Promise(resolve => {
+                    try {
+                        const tx = db.transaction(PDF_STORE_NAME, 'readonly');
+                        const req = tx.objectStore(PDF_STORE_NAME).get(id);
+                        req.onsuccess = () => {
+                            if (req.result) runtimePdfBuffers.set(id, req.result);
+                            resolve(req.result || null);
+                        };
+                        req.onerror = () => resolve(null);
+                    } catch (_) {
+                        resolve(null);
+                    }
+                });
+            }
+
+            async function deletePdfBuffer(id) {
+                runtimePdfBuffers.delete(id);
+                const db = await openPdfDb();
+                if (!db) return;
+                try {
+                    const tx = db.transaction(PDF_STORE_NAME, 'readwrite');
+                    tx.objectStore(PDF_STORE_NAME).delete(id);
+                } catch (_) {}
+            }
+
+            // Explorateur Dossiers & PDF
+            function renderFolderTree() {
+                const container = document.getElementById('folder-tree-container');
+                const query = (document.getElementById('global-search-input')?.value || '').trim().toLowerCase();
+                if (!container) return;
+
+                if (!appState.folders.some(f => f.id === selectedFolderId) && appState.folders.length > 0) {
+                    selectedFolderId = appState.folders[0].id;
+                }
+
+                const statsEl = document.getElementById('explorer-stats');
+                if (statsEl) {
+                    statsEl.textContent = `${appState.folders.length} dossier${appState.folders.length > 1 ? 's' : ''} · ${appState.pdfs.length} PDF`;
+                }
+
+                container.innerHTML = '';
+
+                function branchMatchesQuery(folderId) {
+                    if (!query) return true;
+                    const folder = appState.folders.find(f => f.id === folderId);
+                    if (!folder) return false;
+                    if (folder.name.toLowerCase().includes(query)) return true;
+                    if (appState.pdfs.some(p => p.folderId === folderId && p.name.toLowerCase().includes(query))) return true;
+                    return appState.folders.some(sub => sub.parentId === folderId && branchMatchesQuery(sub.id));
+                }
+
+                function renderBranch(parentId, depth) {
+                    const children = appState.folders.filter(f => (f.parentId || null) === parentId);
+                    children.forEach(folder => {
+                        if (!branchMatchesQuery(folder.id)) return;
+
+                        const folderPdfs = appState.pdfs.filter(p => p.folderId === folder.id);
+                        const isSelected = folder.id === selectedFolderId;
+
+                        const row = document.createElement('div');
+                        row.className = `flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl cursor-pointer text-xs transition ${isSelected ? 'font-bold ring-1' : 'hover:opacity-90'}`;
+                        row.style.marginLeft = `${depth * 14}px`;
+                        if (isSelected) {
+                            row.style.backgroundColor = 'var(--accent-soft)';
+                            row.style.borderColor = 'var(--accent)';
+                        }
+
+                        const left = document.createElement('div');
+                        left.className = 'flex items-center gap-2 min-w-0 flex-1';
+                        const subCount = appState.folders.filter(f => f.parentId === folder.id).length;
+                        const chevronSvg = folder.expanded
+                            ? '<svg class="w-3 h-3 opacity-75 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>'
+                            : '<svg class="w-3 h-3 opacity-75 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+                        const folderSvg = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="${folder.color || '#8b5cf6'}" stroke="${folder.color || '#8b5cf6'}" stroke-width="1.5"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"/></svg>`;
+                        left.innerHTML = `
+                            ${chevronSvg}
+                            ${folderSvg}
+                            <span class="truncate">${folder.name}</span>
+                            ${subCount > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full opacity-80" style="background: var(--bg-elevated);">${subCount}</span>` : ''}
+                        `;
+                        left.addEventListener('click', () => {
+                            selectedFolderId = folder.id;
+                            folder.expanded = !folder.expanded;
+                            cardIndex = 0;
+                            cardFlipped = false;
+                            saveState();
+                            renderAll();
+                        });
+
+                        const quickSubBtn = document.createElement('button');
+                        quickSubBtn.type = 'button';
+                        quickSubBtn.title = 'Créer un sous-dossier ici';
+                        quickSubBtn.className = 'px-1.5 py-0.5 rounded text-[11px] font-bold sf-card hover:opacity-80 shrink-0';
+                        quickSubBtn.textContent = '+';
+                        quickSubBtn.addEventListener('click', e => {
+                            e.stopPropagation();
+                            selectedFolderId = folder.id;
+                            folder.expanded = true;
+                            openNodeModal(`Sous-dossier dans « ${folder.name} »`, '', '#06b6d4', (name, color) => {
+                                const id = 'f-' + Date.now();
+                                appState.folders.push({ id, name, color, parentId: folder.id, expanded: true });
+                                selectedFolderId = id;
+                                saveState();
+                                renderAll();
+                                showToast(`Sous-dossier « ${name} » créé.`);
+                            });
+                        });
+
+                        const colorInput = document.createElement('input');
+                        colorInput.type = 'color';
+                        colorInput.value = folder.color || '#8b5cf6';
+                        colorInput.title = 'Couleur du dossier';
+                        colorInput.className = 'w-5 h-5 rounded cursor-pointer border-0 bg-transparent shrink-0';
+                        colorInput.addEventListener('click', e => e.stopPropagation());
+                        colorInput.addEventListener('input', e => {
+                            e.stopPropagation();
+                            folder.color = e.target.value;
+                            saveState();
+                            renderAll();
+                        });
+
+                        row.appendChild(left);
+                        row.appendChild(quickSubBtn);
+                        row.appendChild(colorInput);
+                        container.appendChild(row);
+
+                        if (folder.expanded || query) {
+                            folderPdfs.forEach(pdf => {
+                                if (query && !pdf.name.toLowerCase().includes(query) && !folder.name.toLowerCase().includes(query)) return;
+                                const pdfRow = document.createElement('div');
+                                pdfRow.className = `flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer ${activePdfId === pdf.id ? 'font-semibold' : ''}`;
+                                pdfRow.style.marginLeft = `${(depth + 1) * 14 + 10}px`;
+                                pdfRow.style.backgroundColor = activePdfId === pdf.id ? 'var(--bg-elevated)' : 'transparent';
+
+                                const pdfTitle = document.createElement('span');
+                                pdfTitle.className = 'truncate flex-1 inline-flex items-center gap-1.5';
+                                pdfTitle.innerHTML = `
+                                    <svg class="w-3.5 h-3.5 text-rose-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                    <span class="truncate">${pdf.name}</span>
+                                `;
+                                pdfTitle.addEventListener('click', () => openPdfViewer(pdf.id));
+
+                                const delBtn = document.createElement('button');
+                                delBtn.type = 'button';
+                                delBtn.textContent = '×';
+                                delBtn.title = 'Supprimer ce PDF';
+                                delBtn.className = 'px-1.5 py-0.5 rounded text-rose-400 hover:bg-rose-500/20 font-bold';
+                                delBtn.addEventListener('click', async e => {
+                                    e.stopPropagation();
+                                    appState.pdfs = appState.pdfs.filter(p => p.id !== pdf.id);
+                                    await deletePdfBuffer(pdf.id);
+                                    if (activePdfId === pdf.id) closePdfViewer();
+                                    saveState();
+                                    renderFolderTree();
+                                    showToast('PDF supprimé.');
+                                });
+
+                                pdfRow.appendChild(pdfTitle);
+                                pdfRow.appendChild(delBtn);
+                                container.appendChild(pdfRow);
+                            });
+
+                            renderBranch(folder.id, depth + 1);
+                        }
+                    });
+                }
+
+                renderBranch(null, 0);
+
+                const activeFolder = appState.folders.find(f => f.id === selectedFolderId);
+                if (activeFolder) {
+                    document.getElementById('active-folder-title').textContent = activeFolder.name;
+                    document.getElementById('active-folder-dot').style.background = activeFolder.color || 'var(--accent)';
+                }
+            }
+
+            // Lecteur PDF
+            async function openPdfViewer(pdfId) {
+                const pdf = appState.pdfs.find(p => p.id === pdfId);
+                if (!pdf) return;
+                activePdfId = pdfId;
+                renderFolderTree();
+
+                const container = document.getElementById('pdf-viewer-container');
+                const nameEl = document.getElementById('active-pdf-name');
+                const openTabBtn = document.getElementById('open-pdf-newtab-btn');
+                const closeBtn = document.getElementById('close-pdf-btn');
+
+                nameEl.textContent = pdf.name;
+                closeBtn.classList.remove('hidden');
+                container.innerHTML = '<p class="text-xs animate-pulse">Chargement du PDF...</p>';
+
+                const buf = await getPdfBuffer(pdfId);
+                if (!buf) {
+                    container.innerHTML = `
+                        <div class="space-y-2">
+                            <p class="text-xs text-amber-400 font-semibold">Fichier non disponible en cache local.</p>
+                            <p class="text-xs" style="color: var(--text-muted);">Réimporte ce PDF via « + PDF » pour le relire immédiatement.</p>
+                        </div>`;
+                    openTabBtn.classList.add('hidden');
+                    return;
+                }
+
+                if (activePdfObjectUrl) URL.revokeObjectURL(activePdfObjectUrl);
+                const blob = new Blob([buf], { type: 'application/pdf' });
+                activePdfObjectUrl = URL.createObjectURL(blob);
+                openTabBtn.classList.remove('hidden');
+                openTabBtn.onclick = () => window.open(activePdfObjectUrl, '_blank');
+
+                try {
+                    if (window.pdfjsLib) {
+                        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                        const loadingTask = window.pdfjsLib.getDocument({ data: buf.slice(0) });
+                        const pdfDoc = await loadingTask.promise;
+                        container.innerHTML = '';
+                        const targetWidth = Math.max(260, container.clientWidth - 28);
+                        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                        for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+                            const page = await pdfDoc.getPage(pageNum);
+                            const unscaled = page.getViewport({ scale: 1 });
+                            const scale = targetWidth / unscaled.width;
+                            const viewport = page.getViewport({ scale: scale * dpr });
+
+                            const canvas = document.createElement('canvas');
+                            canvas.width = viewport.width;
+                            canvas.height = viewport.height;
+                            canvas.style.width = `${targetWidth}px`;
+                            canvas.style.height = `${Math.round(unscaled.height * scale)}px`;
+                            canvas.className = 'rounded-lg shadow mb-3 bg-white max-w-full';
+
+                            const ctx = canvas.getContext('2d');
+                            await page.render({ canvasContext: ctx, viewport }).promise;
+                            container.appendChild(canvas);
+                        }
+                        return;
+                    }
+                } catch (_) {}
+
+                container.innerHTML = `<iframe src="${activePdfObjectUrl}" class="w-full h-[55vh] rounded-lg border-0 bg-white"></iframe>`;
+            }
+
+            function closePdfViewer() {
+                activePdfId = null;
+                if (activePdfObjectUrl) {
+                    URL.revokeObjectURL(activePdfObjectUrl);
+                    activePdfObjectUrl = null;
+                }
+                document.getElementById('active-pdf-name').textContent = 'Aucun PDF ouvert';
+                document.getElementById('open-pdf-newtab-btn').classList.add('hidden');
+                document.getElementById('close-pdf-btn').classList.add('hidden');
+                document.getElementById('pdf-viewer-container').innerHTML =
+                    '<p class="text-xs sm:text-sm" style="color: var(--text-muted);">Importe un PDF depuis la colonne de gauche ou clique sur un fichier existant pour l\'afficher ici.</p>';
+                renderFolderTree();
+            }
+
+            // Flashcards & QCM
+            function getCurrentFolderCards() {
+                const now = Date.now();
+                return appState.cards.filter(c => {
+                    if (c.folderId !== selectedFolderId) return false;
+                    if (filterDueOnly && c.nextReview && c.nextReview > now) return false;
+                    return true;
+                });
+            }
+
+            function renderFlashcards() {
+                const cards = getCurrentFolderCards();
+                const allFolderCards = appState.cards.filter(c => c.folderId === selectedFolderId);
+                const dueCount = allFolderCards.filter(c => !c.nextReview || c.nextReview <= Date.now()).length;
+
+                document.getElementById('cards-due-info').textContent =
+                    `${allFolderCards.length} carte${allFolderCards.length > 1 ? 's' : ''} · ${dueCount} à revoir aujourd'hui`;
+
+                const textEl = document.getElementById('flashcard-text');
+                const badgeEl = document.getElementById('flashcard-side-badge');
+                const counterEl = document.getElementById('card-counter');
+                const srsEl = document.getElementById('srs-controls');
+
+                if (cards.length === 0) {
+                    cardIndex = 0;
+                    cardFlipped = false;
+                    badgeEl.textContent = 'Info';
+                    textEl.textContent = filterDueOnly
+                        ? 'Toutes les cartes de ce dossier sont à jour !'
+                        : 'Aucune carte dans ce dossier. Ajoute ta première carte ci-dessous !';
+                    counterEl.textContent = '0 / 0';
+                    srsEl.classList.add('hidden');
+                    return;
+                }
+
+                if (cardIndex >= cards.length) cardIndex = 0;
+                if (cardIndex < 0) cardIndex = cards.length - 1;
+                const card = cards[cardIndex];
+
+                badgeEl.textContent = cardFlipped ? 'Réponse' : 'Question';
+                textEl.textContent = cardFlipped ? card.back : card.front;
+                counterEl.textContent = `${cardIndex + 1} / ${cards.length}`;
+                if (cardFlipped) srsEl.classList.remove('hidden');
+                else srsEl.classList.add('hidden');
+            }
+
+            function renderQuizQuestion() {
+                const cards = appState.cards.filter(c => c.folderId === selectedFolderId);
+                const qEl = document.getElementById('quiz-question');
+                const optsEl = document.getElementById('quiz-options');
+                const progEl = document.getElementById('quiz-progress');
+                const scoreEl = document.getElementById('quiz-score');
+
+                if (cards.length < 2) {
+                    qEl.textContent = 'Ajoute au moins 2 cartes dans ce dossier pour lancer un QCM.';
+                    optsEl.innerHTML = '';
+                    return;
+                }
+
+                const current = cards[quizStep % cards.length];
+                progEl.textContent = `Question ${(quizStep % cards.length) + 1} / ${cards.length}`;
+                scoreEl.textContent = `Score : ${quizScore}`;
+                qEl.textContent = current.front;
+
+                const distractors = cards
+                    .filter(c => c.id !== current.id)
+                    .map(c => c.back)
+                    .sort(() => Math.random() - 0.5)
+                    .slice(0, 3);
+
+                const choices = [current.back, ...distractors].sort(() => Math.random() - 0.5);
+                optsEl.innerHTML = '';
+                choices.forEach(choice => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'p-3 rounded-xl text-xs font-semibold text-left sf-card hover:border-purple-400 transition';
+                    btn.textContent = choice;
+                    btn.addEventListener('click', () => {
+                        if (choice === current.back) {
+                            quizScore++;
+                            showToast('Bonne réponse ! +1');
+                        } else {
+                            showToast(`Raté ! Réponse : ${current.back}`);
+                        }
+                        quizStep++;
+                        renderQuizQuestion();
+                    });
+                    optsEl.appendChild(btn);
+                });
+            }
+
+            // Révision prioritaire
+            function computePriorityTopic() {
+                const candidates = appState.folders.map(folder => {
+                    const folderGrades = appState.grades.filter(g => g.folderId === folder.id);
+                    let avg20 = null;
+                    if (folderGrades.length > 0) {
+                        let sum = 0, w = 0;
+                        folderGrades.forEach(g => {
+                            const norm = (g.value / (g.max || 20)) * 20;
+                            const c = g.coeff || 1;
+                            sum += norm * c;
+                            w += c;
+                        });
+                        avg20 = w > 0 ? sum / w : null;
+                    }
+                    const dueCards = appState.cards.filter(c => c.folderId === folder.id && (!c.nextReview || c.nextReview <= Date.now())).length;
+                    const scoreUrgency = (avg20 !== null ? (20 - avg20) * 3 : 18) + dueCards * 4;
+                    return { folder, avg20, dueCards, scoreUrgency };
+                });
+
+                candidates.sort((a, b) => b.scoreUrgency - a.scoreUrgency);
+                return candidates[priorityOffset % candidates.length] || { folder: appState.folders[0], avg20: null, dueCards: 0 };
+            }
+
+            function renderSmartRevision() {
+                const item = computePriorityTopic();
+                if (!item || !item.folder) return;
+
+                const recMinutes = item.avg20 !== null && item.avg20 < 11 ? 35 : (item.dueCards > 3 ? 30 : 25);
+                document.getElementById('smart-priority-badge').textContent = `Priorité #${(priorityOffset % appState.folders.length) + 1}`;
+                document.getElementById('smart-recommended-duration').textContent = `Durée recommandée : ${recMinutes} min`;
+                document.getElementById('smart-priority-title').textContent = item.folder.name;
+
+                const reasonParts = [];
+                if (item.avg20 !== null) reasonParts.push(`Moyenne actuelle : ${item.avg20.toFixed(2)}/20`);
+                if (item.dueCards > 0) reasonParts.push(`${item.dueCards} carte(s) à réviser`);
+                if (reasonParts.length === 0) reasonParts.push('Matière clé du programme à entretenir régulièrement');
+                document.getElementById('smart-priority-reason').textContent = reasonParts.join(' · ');
+
+                const stepsEl = document.getElementById('smart-action-steps');
+                stepsEl.innerHTML = `
+                    <li>Relire la fiche ou le PDF de <strong>${item.folder.name}</strong> (10 min).</li>
+                    <li>Tester tes connaissances avec les flashcards (${Math.max(10, recMinutes - 15)} min).</li>
+                    <li>Noter les formules ou points à revoir dans le pense-bête de Suivi (5 min).</li>
+                `;
+
+                if (!smartTimerInterval) {
+                    smartTimerSec = recMinutes * 60;
+                    updateSmartTimerDisplay();
+                }
+            }
+
+            function updateSmartTimerDisplay() {
+                const m = String(Math.floor(smartTimerSec / 60)).padStart(2, '0');
+                const s = String(smartTimerSec % 60).padStart(2, '0');
+                document.getElementById('smart-timer-display').textContent = `${m}:${s}`;
+            }
+
+            // Notes, Moyennes & Simulateur
+            function renderGradesAndSimulator() {
+                const subjSelect = document.getElementById('grade-subject-select');
+                const simSelect = document.getElementById('sim-subject-select');
+                const prevSubj = subjSelect.value;
+                const prevSim = simSelect.value;
+
+                subjSelect.innerHTML = appState.folders.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+                simSelect.innerHTML = `<option value="ALL">Moyenne Générale</option>` +
+                    appState.folders.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+
+                if (prevSubj && appState.folders.some(f => f.id === prevSubj)) subjSelect.value = prevSubj;
+                if (prevSim) simSelect.value = prevSim;
+
+                let totalWeighted20 = 0;
+                let totalSubjectsWithGrades = 0;
+                const avgGrid = document.getElementById('subject-averages-grid');
+                avgGrid.innerHTML = '';
+
+                appState.folders.forEach(folder => {
+                    const list = appState.grades.filter(g => g.folderId === folder.id);
+                    if (list.length === 0) return;
+
+                    let s = 0, cSum = 0;
+                    list.forEach(g => {
+                        const on20 = (Number(g.value) / (Number(g.max) || 20)) * 20;
+                        const c = Number(g.coeff) || 1;
+                        s += on20 * c;
+                        cSum += c;
+                    });
+                    const avg = s / cSum;
+                    totalWeighted20 += avg;
+                    totalSubjectsWithGrades += 1;
+
+                    const card = document.createElement('div');
+                    card.className = 'sf-elevated px-3 py-2 flex items-center justify-between text-xs';
+                    card.innerHTML = `
+                        <div class="flex items-center gap-2 truncate">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${folder.color}"></span>
+                            <span class="truncate font-medium">${folder.name}</span>
+                        </div>
+                        <span class="font-bold ml-2 shrink-0" style="color: var(--accent);">${avg.toFixed(2)}/20</span>
+                    `;
+                    avgGrid.appendChild(card);
+                });
+
+                const overallEl = document.getElementById('overall-average-badge');
+                overallEl.textContent = totalSubjectsWithGrades > 0 ? `${(totalWeighted20 / totalSubjectsWithGrades).toFixed(2)} / 20` : '— / 20';
+
+                const listEl = document.getElementById('grades-list-container');
+                listEl.innerHTML = '';
+                if (appState.grades.length === 0) {
+                    listEl.innerHTML = '<p class="text-xs" style="color: var(--text-muted);">Aucune note enregistrée pour le moment.</p>';
+                } else {
+                    [...appState.grades].reverse().forEach(g => {
+                        const folder = appState.folders.find(f => f.id === g.folderId);
+                        const on20 = ((g.value / (g.max || 20)) * 20).toFixed(2);
+                        const row = document.createElement('div');
+                        row.className = 'sf-elevated px-3 py-2 flex items-center justify-between text-xs';
+                        row.innerHTML = `
+                            <div class="truncate">
+                                <span class="font-semibold">${folder ? folder.name : g.subjectName}</span>
+                                <span class="ml-2" style="color: var(--text-muted);">${g.value}/${g.max} (coef ${g.coeff}) → <strong>${on20}/20</strong></span>
+                            </div>
+                            <button type="button" class="text-rose-400 font-bold px-2 hover:bg-rose-500/15 rounded">×</button>
+                        `;
+                        row.querySelector('button').addEventListener('click', () => {
+                            appState.grades = appState.grades.filter(x => x.id !== g.id);
+                            saveState();
+                            renderGradesAndSimulator();
+                            renderSmartRevision();
+                        });
+                        listEl.appendChild(row);
+                    });
+                }
+
+                updateSimulator();
+            }
+
+            function updateSimulator() {
+                const scope = document.getElementById('sim-subject-select').value;
+                const target20 = parseFloat(document.getElementById('sim-target-input').value) || 15;
+                const nextCoeff = parseFloat(document.getElementById('sim-coeff-input').value) || 1;
+                const nextMax = parseFloat(document.getElementById('sim-max-input').value) || 20;
+                const resEl = document.getElementById('sim-result-box');
+
+                const relevant = scope === 'ALL'
+                    ? appState.grades
+                    : appState.grades.filter(g => g.folderId === scope);
+
+                if (relevant.length === 0) {
+                    resEl.textContent = 'Ajoute au moins une note dans cette sélection pour simuler la note requise.';
+                    return;
+                }
+
+                let curWeighted = 0, curCoeffs = 0;
+                relevant.forEach(g => {
+                    const on20 = (g.value / (g.max || 20)) * 20;
+                    const c = g.coeff || 1;
+                    curWeighted += on20 * c;
+                    curCoeffs += c;
+                });
+
+                const neededOn20 = (target20 * (curCoeffs + nextCoeff) - curWeighted) / nextCoeff;
+                const neededOnCustomMax = (neededOn20 / 20) * nextMax;
+
+                if (neededOn20 <= 0) {
+                    resEl.innerHTML = `Objectif déjà atteint ! Même avec <strong>0/${nextMax}</strong>, tu restes au-dessus de <strong>${target20}/20</strong>.`;
+                } else if (neededOn20 > 20) {
+                    resEl.innerHTML = `Il faudrait <strong>${neededOnCustomMax.toFixed(2)}/${nextMax}</strong> (${neededOn20.toFixed(2)}/20) avec un coeff ${nextCoeff} — essaie un coeff plus élevé ou un objectif intermédiaire.`;
+                } else {
+                    resEl.innerHTML = `Il te faut au moins <strong>${neededOnCustomMax.toFixed(2)} / ${nextMax}</strong> (soit <strong>${neededOn20.toFixed(2)}/20</strong>, coeff ${nextCoeff}) pour atteindre <strong>${target20}/20</strong>.`;
+                }
+            }
+
+            // Check-list, Pense-bête & Temps de travail
+            function renderSuiviExtras() {
+                const ul = document.getElementById('checklist-items');
+                const badge = document.getElementById('checklist-progress-badge');
+                const doneCount = appState.checklist.filter(i => i.done).length;
+                badge.textContent = `${doneCount} / ${appState.checklist.length}`;
+
+                ul.innerHTML = '';
+                appState.checklist.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = 'sf-elevated px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs';
+                    li.innerHTML = `
+                        <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+                            <input type="checkbox" ${item.done ? 'checked' : ''} class="rounded accent-purple-500">
+                            <span class="truncate ${item.done ? 'line-through opacity-50' : ''}">${item.text}</span>
+                        </label>
+                        <button type="button" class="text-rose-400 font-bold px-1.5">×</button>
+                    `;
+                    li.querySelector('input').addEventListener('change', e => {
+                        item.done = e.target.checked;
+                        saveState();
+                        renderSuiviExtras();
+                    });
+                    li.querySelector('button').addEventListener('click', () => {
+                        appState.checklist = appState.checklist.filter(x => x.id !== item.id);
+                        saveState();
+                        renderSuiviExtras();
+                    });
+                    ul.appendChild(li);
+                });
+
+                const memoEl = document.getElementById('memo-textarea');
+                if (memoEl && memoEl.value !== (appState.memo || '')) {
+                    memoEl.value = appState.memo || '';
+                }
+
+                const sessionsEl = document.getElementById('work-sessions-list');
+                const totalBadge = document.getElementById('total-work-time-badge');
+                const totalMin = appState.workSessions.reduce((acc, s) => acc + (s.durationMin || 0), 0);
+                totalBadge.textContent = `${totalMin} min au total`;
+
+                if (appState.workSessions.length === 0) {
+                    sessionsEl.innerHTML = '<p class="text-xs" style="color: var(--text-muted);">Termine un minuteur pour enregistrer automatiquement ta session ici.</p>';
+                } else {
+                    sessionsEl.innerHTML = [...appState.workSessions].reverse().map(s => `
+                        <div class="sf-elevated px-3 py-2 text-xs flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="font-semibold truncate">${s.subject}</p>
+                                <p class="text-[11px]" style="color: var(--text-muted);">${s.dateStr} à ${s.timeStr}</p>
+                            </div>
+                            <span class="font-bold shrink-0 px-2 py-0.5 rounded-md" style="background: var(--accent-soft); color: var(--accent);">+${s.durationMin} min</span>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // Minuteur synchronisé
+            function formatTime(sec) {
+                const m = String(Math.floor(sec / 60)).padStart(2, '0');
+                const s = String(sec % 60).padStart(2, '0');
+                return `${m}:${s}`;
+            }
+
+            function updateTimerUI() {
+                const str = formatTime(timerRemainingSec);
+                const subject = (document.getElementById('timer-subject-input')?.value || 'Révisions').trim() || 'Révisions';
+
+                document.getElementById('header-timer-display').textContent = str;
+                document.getElementById('header-timer-label').textContent = subject;
+                const hdrIcon = document.getElementById('header-timer-toggle-icon');
+                if (hdrIcon) {
+                    hdrIcon.innerHTML = timerInterval
+                        ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+                        : '<polygon points="6 4 20 12 6 20 6 4"/>';
+                }
+
+                document.getElementById('main-timer-display').textContent = str;
+                document.getElementById('main-timer-start-btn').textContent = timerInterval ? 'Pause' : 'Démarrer';
+
+                const pct = timerTotalSec > 0 ? Math.max(0, (timerRemainingSec / timerTotalSec) * 100) : 0;
+                document.getElementById('main-timer-bar').style.width = `${pct}%`;
+            }
+
+            function toggleMainTimer() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    updateTimerUI();
+                    return;
+                }
+
+                if (timerRemainingSec <= 0) {
+                    const mins = Math.max(1, parseInt(document.getElementById('timer-minutes-input').value, 10) || 25);
+                    timerTotalSec = mins * 60;
+                    timerRemainingSec = timerTotalSec;
+                }
+
+                timerInterval = setInterval(() => {
+                    timerRemainingSec--;
+                    if (timerRemainingSec <= 0) {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        timerRemainingSec = 0;
+
+                        const now = new Date();
+                        const durationMin = Math.max(1, Math.round(timerTotalSec / 60));
+                        const subject = (document.getElementById('timer-subject-input')?.value || 'Révisions').trim() || 'Révisions';
+                        appState.workSessions.push({
+                            id: 'ws-' + Date.now(),
+                            subject,
+                            durationMin,
+                            dateStr: now.toLocaleDateString('fr-FR'),
+                            timeStr: now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+                        });
+                        saveState();
+                        renderSuiviExtras();
+                        showToast(`Minuteur terminé ! +${durationMin} min enregistrées dans Suivi.`);
+                    }
+                    updateTimerUI();
+                }, 1000);
+
+                updateTimerUI();
+            }
+
+            function resetMainTimer() {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                const mins = Math.max(1, parseInt(document.getElementById('timer-minutes-input').value, 10) || 25);
+                timerTotalSec = mins * 60;
+                timerRemainingSec = timerTotalSec;
+                updateTimerUI();
+            }
+
+            // Modale Dossier
+            function openNodeModal(title, initialName, initialColor, onConfirm) {
+                document.getElementById('node-modal-title').textContent = title;
+                document.getElementById('node-modal-name').value = initialName || '';
+                document.getElementById('node-modal-color').value = initialColor || '#8b5cf6';
+                document.getElementById('node-modal-color-hex').textContent = initialColor || '#8b5cf6';
+                nodeModalCallback = onConfirm;
+                document.getElementById('inline-node-modal').classList.remove('hidden');
+                setTimeout(() => document.getElementById('node-modal-name').focus(), 40);
+            }
+
+            function closeNodeModal() {
+                document.getElementById('inline-node-modal').classList.add('hidden');
+                nodeModalCallback = null;
+            }
+
+            // Rendu Global
+            function renderAll() {
+                applyThemeAndColors();
+                renderLockSettingsUI();
+                const streakEl = document.getElementById('streak-count-text');
+                if (streakEl) streakEl.textContent = `${appState.streak?.count || 1}j`;
+
+                const greetEl = document.getElementById('header-greeting');
+                if (greetEl) {
+                    greetEl.textContent = appState.firstName
+                        ? `Bon courage ${appState.firstName} !`
+                        : 'Prêt à avancer aujourd’hui ?';
+                }
+                const optName = document.getElementById('options-name-input');
+                if (optName && appState.firstName) optName.value = appState.firstName;
+
+                renderFolderTree();
+                renderFlashcards();
+                if (quizMode) renderQuizQuestion();
+                renderSmartRevision();
+                renderGradesAndSimulator();
+                renderSuiviExtras();
+                updateTimerUI();
+            }
+
+            // Événements
+            function bindEvents() {
+                document.getElementById('mobile-drawer-btn').addEventListener('click', () => {
+                    const aside = document.getElementById('explorer-aside');
+                    if (!aside) return;
+                    aside.classList.toggle('hidden');
+                    aside.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                });
+
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const target = btn.getAttribute('data-tab');
+                        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+                        document.getElementById(`tab-${target}`)?.classList.remove('hidden');
+                    });
+                });
+
+                document.getElementById('welcome-save-btn').addEventListener('click', () => {
+                    appState.firstName = document.getElementById('welcome-name-input').value.trim();
+                    saveState();
+                    document.getElementById('welcome-modal').classList.add('hidden');
+                    renderAll();
+                });
+                document.getElementById('welcome-skip-btn').addEventListener('click', () => {
+                    document.getElementById('welcome-modal').classList.add('hidden');
+                });
+
+                document.getElementById('node-modal-color').addEventListener('input', e => {
+                    document.getElementById('node-modal-color-hex').textContent = e.target.value;
+                });
+                document.getElementById('node-modal-cancel').addEventListener('click', closeNodeModal);
+                document.getElementById('node-modal-confirm').addEventListener('click', () => {
+                    const name = document.getElementById('node-modal-name').value.trim();
+                    const color = document.getElementById('node-modal-color').value;
+                    if (!name) return;
+                    if (typeof nodeModalCallback === 'function') nodeModalCallback(name, color);
+                    closeNodeModal();
+                });
+
+                document.getElementById('add-root-folder-btn').addEventListener('click', () => {
+                    openNodeModal('Nouveau dossier', '', '#8b5cf6', (name, color) => {
+                        const id = 'f-' + Date.now();
+                        appState.folders.push({ id, name, color, parentId: null, expanded: true });
+                        selectedFolderId = id;
+                        saveState();
+                        renderAll();
+                    });
+                });
+
+                document.getElementById('add-subfolder-btn').addEventListener('click', () => {
+                    openNodeModal('Nouveau sous-dossier', '', '#06b6d4', (name, color) => {
+                        const parent = appState.folders.find(f => f.id === selectedFolderId);
+                        if (parent) parent.expanded = true;
+                        const id = 'f-' + Date.now();
+                        appState.folders.push({ id, name, color, parentId: selectedFolderId, expanded: true });
+                        selectedFolderId = id;
+                        saveState();
+                        renderAll();
+                    });
+                });
+
+                document.getElementById('rename-folder-btn').addEventListener('click', () => {
+                    const folder = appState.folders.find(f => f.id === selectedFolderId);
+                    if (!folder) return;
+                    openNodeModal('Renommer le dossier', folder.name, folder.color || '#8b5cf6', (name, color) => {
+                        folder.name = name;
+                        folder.color = color;
+                        saveState();
+                        renderAll();
+                    });
+                });
+
+                document.getElementById('delete-folder-btn').addEventListener('click', async () => {
+                    const toRemove = getAllDescendantFolderIds(selectedFolderId);
+                    if (appState.folders.length - toRemove.size < 1) {
+                        showToast('Garde au moins un dossier principal.');
+                        return;
+                    }
+                    const pdfsToRemove = appState.pdfs.filter(p => toRemove.has(p.folderId));
+                    for (const p of pdfsToRemove) {
+                        await deletePdfBuffer(p.id);
+                        if (activePdfId === p.id) closePdfViewer();
+                    }
+                    appState.pdfs = appState.pdfs.filter(p => !toRemove.has(p.folderId));
+                    appState.cards = appState.cards.filter(c => !toRemove.has(c.folderId));
+                    appState.folders = appState.folders.filter(f => !toRemove.has(f.id));
+                    selectedFolderId = appState.folders[0].id;
+                    saveState();
+                    renderAll();
+                    showToast('Dossier et sous-dossiers supprimés.');
+                });
+
+                document.getElementById('global-search-input').addEventListener('input', renderFolderTree);
+                document.addEventListener('keydown', e => {
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                        e.preventDefault();
+                        document.getElementById('global-search-input')?.focus();
+                    }
+                    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+                    if (e.code === 'Space' && !document.getElementById('tab-cours').classList.contains('hidden')) {
+                        e.preventDefault();
+                        cardFlipped = !cardFlipped;
+                        renderFlashcards();
+                    } else if (e.key === 'ArrowRight') {
+                        cardIndex++;
+                        cardFlipped = false;
+                        renderFlashcards();
+                    } else if (e.key === 'ArrowLeft') {
+                        cardIndex--;
+                        cardFlipped = false;
+                        renderFlashcards();
+                    }
+                });
+
+                document.getElementById('pdf-upload-input').addEventListener('change', async e => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const id = 'pdf-' + Date.now();
+                    const buf = await file.arrayBuffer();
+                    await savePdfBuffer(id, buf);
+                    appState.pdfs.push({ id, name: file.name, folderId: selectedFolderId, createdAt: Date.now() });
+                    const parent = appState.folders.find(f => f.id === selectedFolderId);
+                    if (parent) parent.expanded = true;
+                    saveState();
+                    renderFolderTree();
+                    openPdfViewer(id);
+                    e.target.value = '';
+                    showToast('PDF importé !');
+                });
+
+                document.getElementById('close-pdf-btn').addEventListener('click', closePdfViewer);
+
+                document.getElementById('flashcard-box').addEventListener('click', () => {
+                    cardFlipped = !cardFlipped;
+                    renderFlashcards();
+                });
+                document.getElementById('prev-card-btn').addEventListener('click', () => {
+                    cardIndex--;
+                    cardFlipped = false;
+                    renderFlashcards();
+                });
+                document.getElementById('next-card-btn').addEventListener('click', () => {
+                    cardIndex++;
+                    cardFlipped = false;
+                    renderFlashcards();
+                });
+                document.getElementById('delete-card-btn').addEventListener('click', () => {
+                    const cards = getCurrentFolderCards();
+                    if (!cards[cardIndex]) return;
+                    const targetId = cards[cardIndex].id;
+                    appState.cards = appState.cards.filter(c => c.id !== targetId);
+                    cardFlipped = false;
+                    saveState();
+                    renderFlashcards();
+                    renderSmartRevision();
+                });
+
+                document.querySelectorAll('#srs-controls button').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const cards = getCurrentFolderCards();
+                        const card = cards[cardIndex];
+                        if (!card) return;
+                        const level = btn.getAttribute('data-srs');
+                        const addMs = level === 'hard' ? 10 * 60 * 1000 : level === 'medium' ? 24 * 3600 * 1000 : 4 * 24 * 3600 * 1000;
+                        card.nextReview = Date.now() + addMs;
+                        cardIndex++;
+                        cardFlipped = false;
+                        saveState();
+                        renderFlashcards();
+                        renderSmartRevision();
+                    });
+                });
+
+                document.getElementById('filter-due-btn').addEventListener('click', e => {
+                    filterDueOnly = !filterDueOnly;
+                    e.target.style.backgroundColor = filterDueOnly ? 'var(--accent)' : '';
+                    e.target.style.color = filterDueOnly ? '#fff' : '';
+                    cardIndex = 0;
+                    cardFlipped = false;
+                    renderFlashcards();
+                });
+
+                document.getElementById('toggle-quiz-mode-btn').addEventListener('click', () => {
+                    quizMode = !quizMode;
+                    document.getElementById('flashcard-stage').classList.toggle('hidden', quizMode);
+                    document.getElementById('quiz-stage').classList.toggle('hidden', !quizMode);
+                    document.getElementById('toggle-quiz-mode-btn').textContent = quizMode ? 'Mode Cartes' : 'Mode QCM';
+                    if (quizMode) {
+                        quizStep = 0;
+                        quizScore = 0;
+                        renderQuizQuestion();
+                    }
+                });
+
+                document.getElementById('add-card-form').addEventListener('submit', e => {
+                    e.preventDefault();
+                    const front = document.getElementById('card-front-input').value.trim();
+                    const back = document.getElementById('card-back-input').value.trim();
+                    if (!front || !back) return;
+                    appState.cards.push({ id: 'c-' + Date.now(), folderId: selectedFolderId, front, back, nextReview: Date.now() });
+                    document.getElementById('card-front-input').value = '';
+                    document.getElementById('card-back-input').value = '';
+                    saveState();
+                    renderFlashcards();
+                    renderSmartRevision();
+                    showToast('Carte ajoutée !');
+                });
+
+                document.getElementById('next-priority-btn').addEventListener('click', () => {
+                    priorityOffset++;
+                    renderSmartRevision();
+                });
+                document.getElementById('smart-timer-start').addEventListener('click', () => {
+                    if (smartTimerInterval) {
+                        clearInterval(smartTimerInterval);
+                        smartTimerInterval = null;
+                        document.getElementById('smart-timer-start').textContent = 'Reprendre';
+                        return;
+                    }
+                    document.getElementById('smart-timer-start').textContent = 'Pause';
+                    smartTimerInterval = setInterval(() => {
+                        smartTimerSec--;
+                        if (smartTimerSec <= 0) {
+                            clearInterval(smartTimerInterval);
+                            smartTimerInterval = null;
+                            smartTimerSec = 0;
+                            showToast('Séance prioritaire terminée ! Bravo !');
+                        }
+                        updateSmartTimerDisplay();
+                    }, 1000);
+                });
+                document.getElementById('smart-timer-reset').addEventListener('click', () => {
+                    clearInterval(smartTimerInterval);
+                    smartTimerInterval = null;
+                    document.getElementById('smart-timer-start').textContent = 'Lancer la séance';
+                    renderSmartRevision();
+                });
+
+                document.getElementById('add-grade-form').addEventListener('submit', e => {
+                    e.preventDefault();
+                    const folderId = document.getElementById('grade-subject-select').value;
+                    const folder = appState.folders.find(f => f.id === folderId);
+                    const value = parseFloat(document.getElementById('grade-value-input').value);
+                    const max = parseFloat(document.getElementById('grade-max-input').value) || 20;
+                    const coeff = parseFloat(document.getElementById('grade-coeff-input').value) || 1;
+                    if (isNaN(value) || value < 0 || max <= 0 || coeff <= 0) return;
+
+                    appState.grades.push({
+                        id: 'g-' + Date.now(),
+                        folderId,
+                        subjectName: folder ? folder.name : 'Matière',
+                        value,
+                        max,
+                        coeff
+                    });
+                    document.getElementById('grade-value-input').value = '';
+                    saveState();
+                    renderGradesAndSimulator();
+                    renderSmartRevision();
+                    showToast('Note enregistrée !');
+                });
+
+                ['sim-subject-select', 'sim-target-input', 'sim-coeff-input', 'sim-max-input'].forEach(id => {
+                    document.getElementById(id).addEventListener('input', updateSimulator);
+                });
+
+                document.getElementById('checklist-form').addEventListener('submit', e => {
+                    e.preventDefault();
+                    const input = document.getElementById('checklist-input');
+                    const text = input.value.trim();
+                    if (!text) return;
+                    appState.checklist.push({ id: 'chk-' + Date.now(), text, done: false });
+                    input.value = '';
+                    saveState();
+                    renderSuiviExtras();
+                });
+
+                document.getElementById('memo-textarea').addEventListener('input', e => {
+                    appState.memo = e.target.value;
+                    saveState();
+                });
+
+                document.getElementById('boost-motivation-btn').addEventListener('click', () => {
+                    const q = MOTIVATION_QUOTES[Math.floor(Math.random() * MOTIVATION_QUOTES.length)];
+                    document.getElementById('motivation-quote-text').textContent = q;
+                });
+
+                document.getElementById('header-timer-toggle').addEventListener('click', toggleMainTimer);
+                document.getElementById('header-timer-reset').addEventListener('click', resetMainTimer);
+                document.getElementById('main-timer-start-btn').addEventListener('click', toggleMainTimer);
+                document.getElementById('main-timer-reset-btn').addEventListener('click', resetMainTimer);
+
+                document.getElementById('timer-subject-input').addEventListener('input', updateTimerUI);
+                document.getElementById('timer-minutes-input').addEventListener('change', resetMainTimer);
+                document.querySelectorAll('.timer-preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.getElementById('timer-minutes-input').value = btn.getAttribute('data-preset');
+                        resetMainTimer();
+                    });
+                });
+
+                document.getElementById('options-save-name-btn').addEventListener('click', () => {
+                    appState.firstName = document.getElementById('options-name-input').value.trim();
+                    saveState();
+                    renderAll();
+                    showToast('Prénom mis à jour.');
+                });
+
+                document.getElementById('toggle-theme-btn').addEventListener('click', () => {
+                    appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+                    saveState();
+                    applyThemeAndColors();
+                });
+
+                document.getElementById('unlock-form').addEventListener('submit', e => {
+                    e.preventDefault();
+                    const input = document.getElementById('unlock-password-input');
+                    const err = document.getElementById('unlock-error-msg');
+                    const pwd = input?.value || '';
+                    if (hashPassword(pwd) === REQUIRED_LOCK_HASH) {
+                        document.getElementById('lock-screen-modal').classList.add('hidden');
+                        if (err) err.classList.add('hidden');
+                        if (input) input.value = '';
+                        if (!appState.firstName) {
+                            document.getElementById('welcome-modal').classList.remove('hidden');
+                        }
+                    } else if (err) {
+                        err.classList.remove('hidden');
+                        input?.select();
+                    }
+                });
+
+                document.getElementById('save-app-lock-btn').addEventListener('click', () => {
+                    const input = document.getElementById('app-lock-password-input');
+                    if (input) input.value = '';
+                    showToast('Mot de passe fixe : LAB.EDEN.LAURENT.StudyFlow');
+                });
+
+                document.getElementById('disable-app-lock-btn').addEventListener('click', () => {
+                    showToast('Le mot de passe reste actif.');
+                });
+
+                document.getElementById('lock-now-btn').addEventListener('click', () => {
+                    openLockScreen();
+                });
+
+                document.getElementById('save-app-lock-btn').addEventListener('click', () => {
+                    const input = document.getElementById('app-lock-password-input');
+                    const pwd = (input?.value || '').trim();
+                    if (pwd.length < 3) {
+                        showToast('Choisis un mot de passe d’au moins 3 caractères.');
+                        return;
+                    }
+                    appState.lockHash = hashPassword(pwd);
+                    if (input) input.value = '';
+                    saveState();
+                    renderLockSettingsUI();
+                    showToast('Mot de passe d’entrée activé !');
+                });
+
+                document.getElementById('disable-app-lock-btn').addEventListener('click', () => {
+                    appState.lockHash = '';
+                    saveState();
+                    renderLockSettingsUI();
+                    showToast('Mot de passe d’entrée désactivé.');
+                });
+
+                document.getElementById('lock-now-btn').addEventListener('click', () => {
+                    if (isAppLocked()) {
+                        openLockScreen();
+                    }
+                });
+
+                document.getElementById('restore-sync-code-btn').addEventListener('click', () => {
+                    const pwd = (document.getElementById('sync-password-input')?.value || '').trim();
+                    const code = (document.getElementById('paste-sync-code-input')?.value || '').trim();
+                    if (!pwd || !code) {
+                        showToast('Saisis le mot de passe et colle le code chiffré.');
+                        return;
+                    }
+                    try {
+                        const restored = decodeProtectedBackup(code, pwd);
+                        appState = { ...appState, ...restored };
+                        document.getElementById('paste-sync-code-input').value = '';
+                        saveState();
+                        renderAll();
+                        showToast('Données déchiffrées et restaurées !');
+                    } catch (_) {
+                        showToast('Mot de passe incorrect ou code invalide.');
+                    }
+                });
+
+                document.getElementById('export-encrypted-btn').addEventListener('click', () => {
+                    const pwd = (document.getElementById('sync-password-input')?.value || '').trim();
+                    if (pwd.length < 4) {
+                        showToast('Choisis un mot de passe d’au moins 4 caractères.');
+                        return;
+                    }
+                    const protectedText = encodeProtectedBackup(appState, pwd);
+                    const blob = new Blob([protectedText], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `studyflow-securise-${new Date().toISOString().slice(0, 10)}.sfenc.json`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    showToast('Sauvegarde protégée exportée.');
+                });
+
+                document.getElementById('import-encrypted-input').addEventListener('change', async e => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const pwd = (document.getElementById('sync-password-input')?.value || '').trim();
+                    if (!pwd) {
+                        showToast('Saisis d’abord le mot de passe.');
+                        e.target.value = '';
+                        return;
+                    }
+                    try {
+                        const rawText = await file.text();
+                        const restored = decodeProtectedBackup(rawText, pwd);
+                        appState = { ...appState, ...restored };
+                        saveState();
+                        renderAll();
+                        showToast('Sauvegarde déchiffrée et importée !');
+                    } catch (_) {
+                        showToast('Mot de passe incorrect ou fichier invalide.');
+                    }
+                    e.target.value = '';
+                });
+
+                document.getElementById('reset-preset-folders-btn').addEventListener('click', () => {
+                    appState.folders = makePresetFolders();
+                    selectedFolderId = appState.folders[0].id;
+                    saveState();
+                    renderAll();
+                    showToast('Les 10 matières prégénérées ont été restaurées.');
+                });
+
+                document.getElementById('reset-all-btn').addEventListener('click', () => {
+                    localStorage.removeItem(STORAGE_KEY);
+                    appState = {
+                        firstName: '',
+                        theme: 'dark',
+                        accentColor: '#8b5cf6',
+                        folders: makePresetFolders(),
+                        pdfs: [],
+                        cards: [],
+                        grades: [],
+                        checklist: [],
+                        memo: '',
+                        workSessions: [],
+                        streak: { count: 1, lastDate: new Date().toISOString().slice(0, 10) }
+                    };
+                    selectedFolderId = appState.folders[0].id;
+                    closePdfViewer();
+                    saveState();
+                    renderAll();
+                    showToast('Application réinitialisée.');
+                });
+            }
+
+            loadState();
+            renderSciBars();
+            bindEvents();
+            renderAll();
+            if (isAppLocked()) {
+                openLockScreen();
+            } else if (!appState.firstName) {
+                document.getElementById('welcome-modal').classList.remove('hidden');
+            }
+        })();
+    </script>
+</body>
+</html>
