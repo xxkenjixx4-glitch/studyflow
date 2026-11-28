@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>StudyFlow — Espace de révision</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
     <style>
         :root {
             --bg-main: #0b0e14;
@@ -14,6 +17,7 @@
             --accent-blue-hover: #294e7d;
             --accent-red: #6b1d24;
             --accent-green: #194a33;
+            --accent-amber: #784912;
             --text-main: #e2e8f0;
             --text-muted: #94a3b8;
             --border-color: #263042;
@@ -34,6 +38,7 @@
             flex-direction: column;
         }
 
+        /* --- ONBOARDING --- */
         #onboarding-screen {
             position: fixed;
             inset: 0;
@@ -58,7 +63,7 @@
         .onboarding-card h1 {
             font-size: 1.6rem;
             margin-bottom: 8px;
-            color: #ffffff;
+            color: var(--text-main);
             border-left: 4px solid var(--accent-red);
             padding-left: 12px;
         }
@@ -82,20 +87,22 @@
         }
 
         .form-group input,
-        .form-group textarea {
+        .form-group textarea,
+        .form-group select {
             width: 100%;
             background-color: var(--bg-input);
             border: 1px solid var(--border-color);
             border-radius: 8px;
-            padding: 11px 12px;
-            color: #ffffff;
+            padding: 10px 12px;
+            color: var(--text-main);
             font-size: 0.94rem;
             outline: none;
         }
 
         .form-group input:focus,
-        .form-group textarea:focus {
-            border-color: #3b82f6;
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--accent-blue-hover);
         }
 
         .form-group textarea {
@@ -106,8 +113,8 @@
         .btn-primary {
             width: 100%;
             background-color: var(--accent-blue);
-            color: #ffffff;
-            border: 1px solid #2d558a;
+            color: var(--text-main);
+            border: 1px solid var(--accent-blue-hover);
             padding: 13px;
             border-radius: 8px;
             font-size: 1rem;
@@ -120,6 +127,7 @@
             background-color: var(--accent-blue-hover);
         }
 
+        /* --- APP --- */
         #app-screen {
             display: none;
             flex: 1;
@@ -150,7 +158,7 @@
 
         .greeting-block h1 {
             font-size: 1.45rem;
-            color: #ffffff;
+            color: var(--text-main);
             margin-bottom: 6px;
         }
 
@@ -173,17 +181,18 @@
             font-size: 0.8rem;
             padding: 5px 10px;
             border-radius: 6px;
-            font-weight: 500;
+            font-weight: 600;
+            color: var(--text-main);
         }
 
         .badge-class {
             background-color: var(--accent-blue);
-            border: 1px solid #2b5285;
+            border: 1px solid var(--accent-blue-hover);
         }
 
         .badge-school {
             background-color: var(--accent-green);
-            border: 1px solid #246b4a;
+            border: 1px solid var(--border-color);
         }
 
         .nav-tabs {
@@ -210,14 +219,14 @@
         }
 
         .tab-btn:hover {
-            color: #ffffff;
+            color: var(--text-main);
             background-color: var(--bg-input);
         }
 
         .tab-btn.active {
             background-color: var(--accent-blue);
-            color: #ffffff;
-            border-color: #2d558a;
+            color: var(--text-main);
+            border-color: var(--accent-blue-hover);
         }
 
         .tab-content {
@@ -225,14 +234,13 @@
             background-color: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 12px;
-            min-height: 620px;
-            padding: 24px;
+            min-height: 640px;
+            overflow: hidden;
         }
 
         .tab-content.active {
             display: flex;
             flex-direction: column;
-            gap: 22px;
         }
 
         .tab-placeholder {
@@ -246,9 +254,9 @@
             background-color: var(--bg-input);
             border: 1px solid var(--border-color);
             color: var(--text-main);
-            padding: 9px 14px;
-            border-radius: 8px;
-            font-size: 0.85rem;
+            padding: 8px 13px;
+            border-radius: 6px;
+            font-size: 0.83rem;
             font-weight: 600;
             cursor: pointer;
             display: inline-flex;
@@ -256,50 +264,879 @@
             gap: 6px;
         }
 
-        .tool-btn:hover {
+        .tool-btn:hover:not(:disabled) {
             background-color: var(--bg-hover);
-            border-color: #3b4b68;
+        }
+
+        .tool-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
         }
 
         .tool-btn.accent {
             background-color: var(--accent-blue);
-            border-color: #2d558a;
+            border-color: var(--accent-blue-hover);
+        }
+
+        .tool-btn.accent:hover:not(:disabled) {
+            background-color: var(--accent-blue-hover);
         }
 
         .tool-btn.green {
             background-color: var(--accent-green);
-            border-color: #246b4a;
+            border-color: var(--border-color);
+        }
+
+        .tool-btn.amber {
+            background-color: var(--accent-amber);
+            border-color: var(--border-color);
         }
 
         .tool-btn.red {
             background-color: var(--accent-red);
-            border-color: #8f2831;
+            border-color: var(--border-color);
         }
 
-        /* =========================================================
-           ONGLET 5 : PARAMÈTRES
-           ========================================================= */
-        .settings-grid {
+        /* --- ONGLET 1 : COURS --- */
+        .cours-layout {
+            display: flex;
+            flex: 1;
+            min-height: 640px;
+        }
+
+        .cours-sidebar {
+            width: 310px;
+            min-width: 260px;
+            background-color: var(--bg-main);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-toolbar {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tree-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 8px;
+        }
+
+        .tree-node {
+            user-select: none;
+        }
+
+        .tree-row {
+            display: flex;
+            align-items: center;
+            padding: 6px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            gap: 6px;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .tree-row:hover {
+            background-color: var(--bg-hover);
+        }
+
+        .tree-row.selected {
+            background-color: var(--bg-input);
+            outline: 1px solid var(--accent-blue-hover);
+        }
+
+        .tree-toggle {
+            width: 16px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .tree-label {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tree-badge-fc {
+            font-size: 0.7rem;
+            background: var(--accent-green);
+            color: var(--text-main);
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+
+        .tree-actions {
+            display: none;
+            gap: 3px;
+        }
+
+        .tree-row:hover .tree-actions {
+            display: flex;
+        }
+
+        .mini-icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.78rem;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+
+        .mini-icon-btn:hover {
+            color: var(--text-main);
+            background: var(--bg-hover);
+        }
+
+        .tree-children {
+            padding-left: 16px;
+            border-left: 1px dashed var(--border-color);
+            margin-left: 14px;
+        }
+
+        .cours-editor-pane {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-card);
+            overflow-y: auto;
+        }
+
+        .editor-header {
+            padding: 18px 28px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .editor-title-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .color-picker-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            background: none;
+        }
+
+        .editor-title-input {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.45rem;
+            font-weight: 700;
+            width: 100%;
+            outline: none;
+        }
+
+        .editor-body {
+            padding: 24px 32px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .rem-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .rem-line {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background: var(--bg-input);
+            border: 1px solid transparent;
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        .rem-line:focus-within {
+            border-color: var(--accent-blue-hover);
+        }
+
+        .rem-bullet {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-top: 7px;
+            flex-shrink: 0;
+        }
+
+        .rem-content-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .rem-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 0.98rem;
+            line-height: 1.5;
+            outline: none;
+            resize: none;
+        }
+
+        .rem-preview {
+            font-size: 0.95rem;
+            color: var(--text-main);
+            padding-top: 4px;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        .rem-flashcard-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            background: var(--accent-green);
+            color: var(--text-main);
+            padding: 2px 8px;
+            border-radius: 4px;
+            width: fit-content;
+        }
+
+        .pdf-viewer-frame {
+            width: 100%;
+            height: 620px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-main);
+        }
+
+        .linked-flashcards-box {
+            margin-top: 16px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+        }
+
+        .fc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .fc-card-mini {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--accent-green);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.88rem;
+        }
+
+        .color-swatches {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .swatch {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+        }
+
+        /* --- ONGLET 2 : FLOWNOTES --- */
+        .flownotes-layout {
+            display: flex;
+            flex: 1;
+            min-height: 640px;
+        }
+
+        .fn-sidebar {
+            width: 280px;
+            min-width: 240px;
+            background-color: var(--bg-main);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .fn-suite-selector {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 22px;
+            gap: 6px;
         }
 
-        .settings-card {
-            background: #0f131b;
+        .fn-suite-btn {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 8px 6px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .fn-suite-btn.active {
+            background: var(--accent-blue);
+            color: var(--text-main);
+            border-color: var(--accent-blue-hover);
+        }
+
+        .fn-saved-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .fn-saved-item {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .fn-saved-item.active {
+            background: var(--bg-hover);
+            border-color: var(--accent-blue-hover);
+        }
+
+        .fn-workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 26px;
+            gap: 16px;
+            overflow-y: auto;
+        }
+
+        .fn-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .fn-doc-title {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 9px 14px;
+            color: var(--text-main);
+            font-size: 1.05rem;
+            font-weight: 700;
+            min-width: 220px;
+            flex: 1;
+            outline: none;
+        }
+
+        .fn-export-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .fn-export-select {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+        }
+
+        .flowdocs-editor {
+            width: 100%;
+            min-height: 320px;
+            background: var(--bg-input);
             border: 1px solid var(--border-color);
             border-radius: 10px;
+            padding: 16px;
+            color: var(--text-main);
+            font-size: 1rem;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+        }
+
+        .page-nav-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px 16px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .page-arrows {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .arrow-btn {
+            background: var(--accent-blue);
+            border: 1px solid var(--accent-blue-hover);
+            color: var(--text-main);
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .arrow-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .book-page-frame {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-left: 8px solid var(--accent-red);
+            border-radius: 6px 12px 12px 6px;
             padding: 20px;
+            margin-top: 12px;
+        }
+
+        .slide-frame {
+            background: var(--bg-input);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .designs-canvas {
+            position: relative;
+            width: 100%;
+            height: 410px;
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .diagram-node {
+            position: absolute;
+            min-width: 140px;
+            max-width: 240px;
+            background: var(--bg-card);
+            border: 2px solid var(--accent-blue-hover);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            cursor: grab;
+            user-select: none;
+        }
+
+        .diagram-node .del-node {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-red);
+            color: var(--text-main);
+            border: none;
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+
+        .paint-toolbar {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 10px 14px;
+            border-radius: 10px;
+        }
+
+        .paint-canvas {
+            width: 100%;
+            height: 410px;
+            background: #ffffff;
+            border-radius: 10px;
+            cursor: crosshair;
+            border: 1px solid var(--border-color);
+            margin-top: 10px;
+        }
+
+        .fn-flashcards-builder {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .fn-fc-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .fn-fc-row input {
+            flex: 1;
+            min-width: 170px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 10px;
+            color: var(--text-main);
+        }
+
+        /* --- ONGLET 3 : RÉVISER --- */
+        .reviser-layout {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            flex: 1;
+            min-height: 640px;
+        }
+
+        .reviser-left {
+            background: var(--bg-main);
+            border-right: 1px solid var(--border-color);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        .reviser-section-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .suggestion-box, .timer-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .suggestion-pill {
+            background: var(--bg-card);
+            border-left: 3px solid var(--accent-red);
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 0.84rem;
+            line-height: 1.4;
+        }
+
+        .suggestion-pill.ok {
+            border-left-color: var(--accent-green);
+        }
+
+        .timer-display {
+            font-size: 2.1rem;
+            font-weight: 800;
+            text-align: center;
+            color: var(--text-main);
+            font-variant-numeric: tabular-nums;
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .timer-controls, .difficulty-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .reviser-right {
+            padding: 24px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        .reviser-mode-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 14px;
+        }
+
+        .flashcard-stage {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 26px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            min-height: 300px;
+            justify-content: space-between;
+        }
+
+        .fc-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .fc-question-box {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        .fc-answer-box {
+            background: var(--bg-main);
+            border-left: 4px solid var(--accent-blue-hover);
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            line-height: 1.5;
+        }
+
+        .qcm-option-btn {
+            width: 100%;
+            text-align: left;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .qcm-option-btn.correct {
+            background: var(--accent-green);
+        }
+
+        .qcm-option-btn.wrong {
+            background: var(--accent-red);
+        }
+
+        /* --- ONGLET 4 : SUIVI --- */
+        .suivi-wrapper {
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .trimester-switcher {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .trim-btn {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .trim-btn.active {
+            background: var(--accent-blue);
+            color: var(--text-main);
+            border-color: var(--accent-blue-hover);
+        }
+
+        .suivi-grid-top {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 20px;
+        }
+
+        .suivi-card, .settings-card {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 18px;
             display: flex;
             flex-direction: column;
             gap: 14px;
         }
 
-        .settings-card h3 {
-            font-size: 1.05rem;
-            color: #ffffff;
+        .suivi-card h3, .settings-card h3 {
+            font-size: 1rem;
+            color: var(--text-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .chart-canvas {
+            width: 100%;
+            height: 260px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        .chart-legend, .keywords-wrap {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-input);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .legend-swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        .grade-form-row {
+            display: grid;
+            grid-template-columns: 1.4fr 0.8fr 0.8fr 0.8fr auto;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .grade-form-row input {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 10px;
+            color: var(--text-main);
+            font-size: 0.88rem;
+            width: 100%;
+        }
+
+        .averages-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .avg-row, .bulletin-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.88rem;
+            gap: 8px;
+        }
+
+        .grades-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+        }
+
+        .grades-table th, .grades-table td {
             border-bottom: 1px solid var(--border-color);
-            padding-bottom: 10px;
+            padding: 8px 10px;
+            text-align: left;
+        }
+
+        .grades-table th {
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+        }
+
+        .suivi-grid-bottom, .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 18px;
+        }
+
+        .keyword-chip {
+            background: var(--bg-input);
+            border: 1px solid var(--accent-blue-hover);
+            color: var(--text-main);
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .motivation-box, .status-box {
+            background: var(--bg-input);
+            border-left: 4px solid var(--accent-red);
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            line-height: 1.45;
         }
 
         .settings-actions {
@@ -308,37 +1145,31 @@
             flex-wrap: wrap;
         }
 
-        .github-steps-box {
-            background: var(--bg-input);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 14px;
-            font-size: 0.88rem;
-            line-height: 1.55;
-            color: var(--text-main);
-        }
-
-        .github-steps-box code {
-            background: #0b0e14;
-            padding: 2px 6px;
-            border-radius: 4px;
-            color: #93c5fd;
-        }
-
-        @media (max-width: 900px) {
-            .settings-grid {
+        @media (max-width: 1020px) {
+            .suivi-grid-top, .reviser-layout, .cours-layout, .flownotes-layout {
                 grid-template-columns: 1fr;
+                flex-direction: column;
+            }
+            .cours-sidebar, .fn-sidebar, .reviser-left {
+                width: 100%;
+                max-height: 300px;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .grade-form-row {
+                grid-template-columns: 1fr 1fr;
             }
         }
     </style>
 </head>
 <body>
 
+    <!-- ONBOARDING -->
     <div id="onboarding-screen">
         <div class="onboarding-card">
             <h1>Configuration du profil</h1>
             <p>Renseigne tes infos une seule fois. Tout est sauvegardé localement sur ton appareil.</p>
-            <form id="onboarding-form">
+            <form id="onboarding-form" action="javascript:void(0);">
                 <div class="form-group">
                     <label for="input-name">Nom / Prénom</label>
                     <input type="text" id="input-name" placeholder="Ex : Eden" required>
@@ -352,7 +1183,7 @@
                     <input type="text" id="input-school" placeholder="Ex : Lycée..." required>
                 </div>
                 <div class="form-group">
-                    <label for="input-motivation">Objectif / Motivation pour les cours</label>
+                    <label for="input-motivation">Motivation pour les cours</label>
                     <textarea id="input-motivation" placeholder="Ta phrase de motivation..." required></textarea>
                 </div>
                 <button type="submit" class="btn-primary">Accéder à mon espace</button>
@@ -360,6 +1191,7 @@
         </div>
     </div>
 
+    <!-- APPLICATION PRINCIPALE -->
     <div id="app-screen">
         <header class="top-header">
             <div class="greeting-block">
@@ -372,30 +1204,2116 @@
             </div>
         </header>
 
-        <!-- NAVIGATION 5 ONGLETS (MOTIVATION SUPPRIMÉ) -->
         <nav class="nav-tabs">
-            <button class="tab-btn" data-tab="tab-cours">1. Cours</button>
+            <button class="tab-btn active" data-tab="tab-cours">1. Cours</button>
             <button class="tab-btn" data-tab="tab-flownotes">2. FlowNotes</button>
             <button class="tab-btn" data-tab="tab-reviser">3. Réviser</button>
             <button class="tab-btn" data-tab="tab-suivi">4. Suivi</button>
-            <button class="tab-btn active" data-tab="tab-parametres">5. Paramètres</button>
+            <button class="tab-btn" data-tab="tab-parametres">5. Paramètres</button>
         </nav>
 
         <main>
-            <section id="tab-cours" class="tab-content">
-                <div class="tab-placeholder"><h2>Onglet 1 : Cours</h2></div>
-            </section>
-            <section id="tab-flownotes" class="tab-content">
-                <div class="tab-placeholder"><h2>Onglet 2 : FlowNotes</h2></div>
-            </section>
-            <section id="tab-reviser" class="tab-content">
-                <div class="tab-placeholder"><h2>Onglet 3 : Réviser</h2></div>
-            </section>
-            <section id="tab-suivi" class="tab-content">
-                <div class="tab-placeholder"><h2>Onglet 4 : Suivi</h2></div>
+            <!-- 1. COURS -->
+            <section id="tab-cours" class="tab-content active">
+                <div class="cours-layout">
+                    <aside class="cours-sidebar">
+                        <div class="sidebar-toolbar">
+                            <button class="tool-btn accent" id="btn-add-root-folder">+ Dossier</button>
+                            <button class="tool-btn" id="btn-add-root-note">+ Fiche</button>
+                            <button class="tool-btn" id="btn-import-pdf">📄 PDF</button>
+                            <input type="file" id="pdf-file-input" accept="application/pdf" style="display:none">
+                        </div>
+                        <div class="tree-container" id="cours-tree"></div>
+                    </aside>
+                    <div class="cours-editor-pane" id="cours-editor-pane">
+                        <div class="tab-placeholder">
+                            <h2>Cahier Numérique StudyFlow</h2>
+                            <p>Sélectionne un dossier ou une fiche à gauche, ou crée ta structure de matières.</p>
+                        </div>
+                    </div>
+                </div>
             </section>
 
-            <!-- ONGLET 5 : PARAMÈTRES -->
-            <section id="tab-parametres" class="tab-content active">
-                <div class="settings-grid">
-                    <!-- Carte 1 : Modifier le profil
+            <!-- 2. FLOWNOTES -->
+            <section id="tab-flownotes" class="tab-content">
+                <div class="flownotes-layout">
+                    <aside class="fn-sidebar">
+                        <div class="fn-suite-selector">
+                            <button class="fn-suite-btn active" data-suite="flowdocs">📄 FlowDocs</button>
+                            <button class="fn-suite-btn" data-suite="flowbooks">📖 FlowBooks</button>
+                            <button class="fn-suite-btn" data-suite="flowpresents">📽️ FlowPresents</button>
+                            <button class="fn-suite-btn" data-suite="flowdesigns">🔀 FlowDesigns</button>
+                            <button class="fn-suite-btn" data-suite="flowpaint" style="grid-column: span 2;">🎨 FlowPaint</button>
+                        </div>
+                        <div style="padding: 10px 12px 4px; display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:0.78rem; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Mes créations</span>
+                            <button class="tool-btn" id="fn-btn-new">+ Nouveau</button>
+                        </div>
+                        <div class="fn-saved-list" id="fn-saved-list"></div>
+                    </aside>
+
+                    <div class="fn-workspace">
+                        <div class="fn-topbar">
+                            <input type="text" class="fn-doc-title" id="fn-doc-title" placeholder="Titre de la création...">
+                            <div class="fn-export-bar">
+                                <button class="tool-btn" id="fn-btn-save">💾 Sauvegarder</button>
+                                <select class="fn-export-select" id="fn-target-folder"></select>
+                                <button class="tool-btn green" id="fn-btn-send-cours">➔ Envoyer dans Cours</button>
+                            </div>
+                        </div>
+
+                        <div id="fn-studio-container"></div>
+
+                        <div class="fn-flashcards-builder">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span style="font-size:0.85rem; font-weight:700;">Cartes de révision à envoyer avec cette création</span>
+                                <button class="tool-btn" id="fn-btn-add-fc">+ Ajouter une carte</button>
+                            </div>
+                            <div id="fn-fc-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. RÉVISER -->
+            <section id="tab-reviser" class="tab-content">
+                <div class="reviser-layout">
+                    <aside class="reviser-left">
+                        <div>
+                            <div class="reviser-section-title">Suggestions prioritaires</div>
+                            <div class="suggestion-box" id="reviser-suggestions"></div>
+                        </div>
+                        <div>
+                            <div class="reviser-section-title">Minuteur de travail (vers Suivi)</div>
+                            <div class="timer-card">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label for="timer-subject">Matière travaillée</label>
+                                    <input type="text" id="timer-subject" value="Révision générale">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label for="timer-minutes">Durée fixée (minutes)</label>
+                                    <input type="number" id="timer-minutes" min="1" max="240" value="25">
+                                </div>
+                                <div class="timer-display" id="timer-display">25:00</div>
+                                <div class="timer-controls">
+                                    <button class="tool-btn green" id="btn-timer-start">▶ Démarrer</button>
+                                    <button class="tool-btn amber" id="btn-timer-pause">⏸ Pause</button>
+                                    <button class="tool-btn" id="btn-timer-reset">↺ Reset</button>
+                                </div>
+                                <button class="tool-btn accent" id="btn-timer-save-suivi">✓ Enregistrer temps dans Suivi</button>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <div class="reviser-right">
+                        <div class="reviser-mode-bar">
+                            <button class="tool-btn accent" id="mode-btn-cards">🃏 Cartes de révision</button>
+                            <button class="tool-btn" id="mode-btn-qcm">✅ QCM</button>
+                            <button class="tool-btn" id="mode-btn-add-qcm">+ Créer un QCM</button>
+                        </div>
+
+                        <div id="reviser-cards-view" class="flashcard-stage"></div>
+                        <div id="reviser-qcm-view" class="flashcard-stage" style="display:none;"></div>
+                        <div id="reviser-create-qcm-view" class="flashcard-stage" style="display:none;">
+                            <h3>Créer un QCM</h3>
+                            <div class="form-group" style="margin-bottom:8px;">
+                                <label>Matière</label>
+                                <input type="text" id="qcm-input-subject" placeholder="Ex : Mathématiques">
+                            </div>
+                            <div class="form-group" style="margin-bottom:8px;">
+                                <label>Question</label>
+                                <input type="text" id="qcm-input-question" placeholder="Ex : Quelle est la dérivée de x² ?">
+                            </div>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                                <input type="text" id="qcm-opt-0" placeholder="Choix 1" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:10px; color:var(--text-main);">
+                                <input type="text" id="qcm-opt-1" placeholder="Choix 2" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:10px; color:var(--text-main);">
+                                <input type="text" id="qcm-opt-2" placeholder="Choix 3" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:10px; color:var(--text-main);">
+                                <input type="text" id="qcm-opt-3" placeholder="Choix 4" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:10px; color:var(--text-main);">
+                            </div>
+                            <div class="form-group" style="margin-top:10px; margin-bottom:8px;">
+                                <label>Bonne réponse</label>
+                                <select id="qcm-correct-idx">
+                                    <option value="0">Choix 1</option>
+                                    <option value="1">Choix 2</option>
+                                    <option value="2">Choix 3</option>
+                                    <option value="3">Choix 4</option>
+                                </select>
+                            </div>
+                            <button class="tool-btn green" id="btn-save-qcm">Enregistrer le QCM</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. SUIVI -->
+            <section id="tab-suivi" class="tab-content">
+                <div class="suivi-wrapper">
+                    <div class="trimester-switcher">
+                        <button class="trim-btn active" data-trim="t1">Trimestre 1</button>
+                        <button class="trim-btn" data-trim="t2">Trimestre 2</button>
+                        <button class="trim-btn" data-trim="t3">Trimestre 3</button>
+                    </div>
+
+                    <div class="suivi-grid-top">
+                        <div class="suivi-card">
+                            <h3>
+                                <span id="suivi-trim-title">Trimestre 1 — Évolution par matière</span>
+                                <span class="badge badge-class" id="suivi-general-avg">Moyenne générale : --/20</span>
+                            </h3>
+                            <canvas id="suivi-chart-canvas" class="chart-canvas" width="760" height="260"></canvas>
+                            <div class="chart-legend" id="suivi-chart-legend"></div>
+                        </div>
+
+                        <div class="suivi-card">
+                            <h3>Moyennes (barème /X ramené sur 20 & coefficients)</h3>
+                            <div class="averages-list" id="suivi-subject-averages"></div>
+                            <div style="border-top:1px solid var(--border-color); padding-top:10px; display:flex; justify-content:space-between; font-size:0.88rem;">
+                                <span style="color:var(--text-muted);">Temps de travail cumulé :</span>
+                                <strong id="suivi-total-hours">0h 00min</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="suivi-card">
+                        <h3>Ajouter une note au trimestre</h3>
+                        <div class="grade-form-row">
+                            <input type="text" id="grade-subject" placeholder="Matière (ex : Maths, PC, NSI)">
+                            <input type="number" step="0.01" id="grade-value" placeholder="Note (ex : 14)">
+                            <input type="number" step="0.5" min="1" id="grade-outof" value="20" placeholder="Sur (ex : 20, 10, 5)">
+                            <input type="number" step="0.5" min="0.5" id="grade-coeff" value="1" placeholder="Coeff (ex : 2)">
+                            <button class="tool-btn accent" id="btn-add-grade">+ Ajouter</button>
+                        </div>
+                        <table class="grades-table">
+                            <thead>
+                                <tr>
+                                    <th>Matière</th>
+                                    <th>Note brute</th>
+                                    <th>Ramenée /20</th>
+                                    <th>Coeff</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="suivi-grades-tbody"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="suivi-grid-bottom">
+                        <div class="suivi-card">
+                            <h3>Objectifs du trimestre</h3>
+                            <div class="form-group" style="margin-bottom:6px;">
+                                <label for="goal-target-avg">Moyenne cible (/20)</label>
+                                <input type="number" step="0.1" min="0" max="20" id="goal-target-avg" placeholder="Ex : 15.0">
+                            </div>
+                            <div class="form-group" style="margin-bottom:6px;">
+                                <label for="goal-notes">Objectifs à saisir</label>
+                                <textarea id="goal-notes" rows="3" placeholder="Tes objectifs pour ce trimestre..."></textarea>
+                            </div>
+                            <button class="tool-btn green" id="btn-save-goal">Enregistrer l'objectif</button>
+                        </div>
+
+                        <div class="suivi-card">
+                            <h3>
+                                <span>Bulletins & Mots-clés</span>
+                                <button class="tool-btn accent" id="btn-import-bulletin">📄 Importer bulletin</button>
+                                <input type="file" id="bulletin-file-input" accept=".pdf,.txt,.csv,.json,image/*" style="display:none">
+                            </h3>
+                            <div class="form-group" style="margin-bottom:6px;">
+                                <label for="bulletin-comment-input">Appréciations / remarques du bulletin</label>
+                                <textarea id="bulletin-comment-input" rows="2" placeholder="Texte du bulletin pour détecter les axes d'amélioration..."></textarea>
+                            </div>
+                            <button class="tool-btn" id="btn-analyze-comment">🔍 Extraire mots-clés</button>
+                            <div>
+                                <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px; font-weight:700;">MOTS-CLÉS POUR S'AMÉLIORER :</div>
+                                <div class="keywords-wrap" id="suivi-keywords-list"></div>
+                            </div>
+                            <div id="suivi-bulletins-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+                        </div>
+
+                        <div class="suivi-card">
+                            <h3>Motivation</h3>
+                            <div class="motivation-box" id="suivi-motivation-phrase"></div>
+                            <button class="tool-btn accent" id="btn-cycle-motivation">✨ Changer la phrase de motivation</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. PARAMÈTRES -->
+            <section id="tab-parametres" class="tab-content">
+                <div class="suivi-wrapper">
+                    <div class="settings-grid">
+                        <div class="settings-card">
+                            <h3>Compte, Log In / Log Out & Sauvegarde Google</h3>
+                            <div class="status-box">
+                                État : <strong id="session-state-label">Connecté</strong> — Compte : <span id="session-user-email">Local</span>
+                            </div>
+                            <div class="settings-actions">
+                                <button class="tool-btn accent" id="btn-login">Log In</button>
+                                <button class="tool-btn" id="btn-logout">Log Out</button>
+                                <button class="tool-btn green" id="btn-google-save">Sauvegarder avec Google</button>
+                                <button class="tool-btn red" id="btn-delete-account-data">Supprimer les données du compte</button>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="google-client-id-input">Google OAuth Client ID (optionnel)</label>
+                                <input type="text" id="google-client-id-input" placeholder="Ex : 1234567890-xxxx.apps.googleusercontent.com">
+                            </div>
+                            <div class="settings-actions">
+                                <button class="tool-btn" id="btn-export-json">Exporter (.json)</button>
+                                <button class="tool-btn" id="btn-import-json">Importer (.json)</button>
+                                <input type="file" id="import-json-file" accept="application/json" style="display:none">
+                                <button class="tool-btn" id="btn-edit-profile-modal">Modifier le profil</button>
+                            </div>
+                        </div>
+
+                        <div class="settings-card">
+                            <h3>Personnalisation totale des couleurs</h3>
+                            <div id="theme-customizer-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:8px;">
+                                <label class="tool-btn" style="justify-content:space-between;"><span>Fond principal</span><input type="color" data-css-var="--bg-main" value="#0b0e14"></label>
+                                <label class="tool-btn" style="justify-content:space-between;"><span>Fond cartes</span><input type="color" data-css-var="--bg-card" value="#131822"></label>
+                                <label class="tool-btn" style="justify-content:space-between;"><span>Fond champs</span><input type="color" data-css-var="--bg-input" value="#1b2230"></label>
+                                <label class="tool-btn" style="justify-content:space-between;"><span>Fond survol</span><input type="color" data-css-var="--bg-hover" value="#222b3c"></label>
+                                <label class="tool-btn" style="justify-content:space-between;"><span>Boutons (base)</span><input type="color" data-css-var="--accent-blue" value="#1e3a5f"></label>
+                                <label class="tool-btn" style="justify-content:space-between;"><span>Boutons (hover)</span><input type="color" data-css-var="--accent-blue-hover" value="#294e7d"></label>
+                                <label class="tool-btn" style="justify-content:space-between;"><span>Boutons suppr.</span><input type="color" data-css-var="--accent-red" value="#6b1d24"></label>
+                                <label class="tool-btn" style="justify-content:space-between;"><span>Boutons valider</span><input type="color" data-css-var="--accent-green" value="#194a33"></label>
+                                <label class="tool-btn" style="justify-content:space-between;"><span>Boutons pause</span><input type="color" data-css-var="--accent-amber" value="#784912"></label>
+                                <label class="tool-btn" style="justify-content:space-between;"><span>Texte principal</span><input type="color" data-css-var="--text-main" value="#e2e8f0"></label>
+                                <label class="tool-btn" style="justify-content:space-between;"><span>Texte secondaire</span><input type="color" data-css-var="--text-muted" value="#94a3b8"></label>
+                                <label class="tool-btn" style="justify-content:space-between;"><span>Bordures</span><input type="color" data-css-var="--border-color" value="#263042"></label>
+                            </div>
+                            <div class="settings-actions">
+                                <button class="tool-btn red" id="btn-reset-theme">Réinitialiser le thème</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        /* =========================================================
+           CLÉS DE STOCKAGE & CONSTANTES
+           ========================================================= */
+        const KEYS = {
+            PROFILE: 'studyflow_user_profile_v1',
+            TREE: 'studyflow_cours_tree_v1',
+            FLOWNOTES: 'studyflow_flownotes_items_v1',
+            CARD_RATINGS: 'studyflow_card_ratings_v1',
+            QCM: 'studyflow_qcm_list_v1',
+            SUIVI: 'studyflow_suivi_v2',
+            TIME: 'studyflow_suivi_time_v1',
+            THEME: 'studyflow_custom_theme_v1',
+            SESSION: 'studyflow_session_state_v1',
+            GOOGLE_CLIENT: 'studyflow_google_client_id_v1'
+        };
+
+        const MEMORY_STORE = {};
+
+        const PRESET_COLORS = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#64748b'];
+        const SUBJECT_COLORS = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#a855f7', '#06b6d4', '#ec4899', '#84cc16'];
+        const DEFAULT_THEME = {
+            '--bg-main': '#0b0e14',
+            '--bg-card': '#131822',
+            '--bg-input': '#1b2230',
+            '--bg-hover': '#222b3c',
+            '--accent-blue': '#1e3a5f',
+            '--accent-blue-hover': '#294e7d',
+            '--accent-red': '#6b1d24',
+            '--accent-green': '#194a33',
+            '--accent-amber': '#784912',
+            '--text-main': '#e2e8f0',
+            '--text-muted': '#94a3b8',
+            '--border-color': '#263042'
+        };
+        const MOTIVATION_QUOTES = [
+            "Chaque heure posée sur le bureau te rapproche de tes objectifs, même quand l'exercice résiste.",
+            "La régularité bat l'intensité ponctuelle : un peu chaque jour fait la différence sur l'année.",
+            "Les moyennes ne sont pas figées : chaque note sur un barème différent ou à fort coefficient peut remonter la tendance.",
+            "Transforme chaque remarque de bulletin en levier concret : repère le mot-clé, corrige la méthode.",
+            "Reste focus sur ta trajectoire : rigueur, clarté et persévérance."
+        ];
+
+        function generateId(prefix = 'id') {
+            return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        }
+
+        function storageGet(key) {
+            try {
+                const v = localStorage.getItem(key);
+                if (v !== null) return v;
+            } catch {}
+            return Object.prototype.hasOwnProperty.call(MEMORY_STORE, key) ? MEMORY_STORE[key] : null;
+        }
+
+        function storageSet(key, val) {
+            const str = typeof val === 'string' ? val : JSON.stringify(val);
+            MEMORY_STORE[key] = str;
+            try {
+                localStorage.setItem(key, str);
+            } catch {}
+        }
+
+        function storageRemove(key) {
+            delete MEMORY_STORE[key];
+            try {
+                localStorage.removeItem(key);
+            } catch {}
+        }
+
+        function safeJsonParse(raw, fallback) {
+            try {
+                return raw ? JSON.parse(raw) : fallback;
+            } catch {
+                return fallback;
+            }
+        }
+
+        function renderLatexIn(el) {
+            if (window.renderMathInElement && el) {
+                try {
+                    renderMathInElement(el, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false }
+                        ],
+                        throwOnError: false
+                    });
+                } catch {}
+            }
+        }
+
+        /* =========================================================
+           1. PROFIL & NAVIGATION (SÉCURISÉ CONTRE LA REMISE À ZÉRO)
+           ========================================================= */
+        const onboardingScreen = document.getElementById('onboarding-screen');
+        const appScreen = document.getElementById('app-screen');
+        const onboardingForm = document.getElementById('onboarding-form');
+
+        function readProfile() {
+            const raw = storageGet(KEYS.PROFILE);
+            const parsed = safeJsonParse(raw, null);
+            if (parsed && parsed.name) return parsed;
+            try {
+                if (window.name && window.name.startsWith('STUDYFLOW_PROFILE_V1:')) {
+                    const winParsed = JSON.parse(window.name.slice('STUDYFLOW_PROFILE_V1:'.length));
+                    if (winParsed && winParsed.name) return winParsed;
+                }
+            } catch {}
+            return null;
+        }
+
+        function writeProfile(profile) {
+            const json = JSON.stringify(profile);
+            storageSet(KEYS.PROFILE, json);
+            try {
+                window.name = 'STUDYFLOW_PROFILE_V1:' + json;
+            } catch {}
+        }
+
+        function renderHeaderProfile(profile) {
+            document.getElementById('header-greeting').textContent = `Bonjour ${profile.name}`;
+            document.getElementById('header-motivation').textContent = profile.motivation || '';
+            document.getElementById('header-class').textContent = profile.userClass || '';
+            document.getElementById('header-school').textContent = profile.school || '';
+        }
+
+        function enterMainApp(profile) {
+            renderHeaderProfile(profile);
+            onboardingScreen.style.display = 'none';
+            appScreen.style.display = 'flex';
+            try {
+                renderSuivi();
+            } catch (err) {
+                console.error('Erreur affichage Suivi :', err);
+            }
+        }
+
+        function loadProfile() {
+            const profile = readProfile();
+            if (profile && profile.name) {
+                enterMainApp(profile);
+            } else {
+                onboardingScreen.style.display = 'flex';
+                appScreen.style.display = 'none';
+            }
+        }
+
+        onboardingForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const nameVal = (document.getElementById('input-name').value || '').trim();
+            const classVal = (document.getElementById('input-class').value || '').trim();
+            const schoolVal = (document.getElementById('input-school').value || '').trim();
+            const motivationVal = (document.getElementById('input-motivation').value || '').trim();
+
+            if (!nameVal) {
+                alert('Indique ton nom ou prénom.');
+                return false;
+            }
+
+            const profile = {
+                name: nameVal,
+                userClass: classVal || 'Première Générale',
+                school: schoolVal || 'Lycée',
+                motivation: motivationVal || MOTIVATION_QUOTES[0]
+            };
+
+            writeProfile(profile);
+            enterMainApp(profile);
+            return false;
+        });
+
+        document.getElementById('btn-edit-profile-modal').onclick = () => {
+            const p = readProfile() || {};
+            document.getElementById('input-name').value = p.name || '';
+            document.getElementById('input-class').value = p.userClass || '';
+            document.getElementById('input-school').value = p.school || '';
+            document.getElementById('input-motivation').value = p.motivation || '';
+            appScreen.style.display = 'none';
+            onboardingScreen.style.display = 'flex';
+        };
+
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabButtons.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                const targetId = btn.getAttribute('data-tab');
+                const targetEl = document.getElementById(targetId);
+                if (targetEl) targetEl.classList.add('active');
+
+                if (targetId === 'tab-flownotes') refreshTargetFolderDropdown();
+                if (targetId === 'tab-reviser') refreshRevisionHub();
+                if (targetId === 'tab-suivi') renderSuivi();
+            });
+        });
+
+        /* =========================================================
+           2. INDEXEDDB PDF
+           ========================================================= */
+        let pdfDB = null;
+        function initPdfDB() {
+            return new Promise((resolve) => {
+                if (!window.indexedDB) return resolve(null);
+                try {
+                    const req = indexedDB.open('StudyFlowPDFs', 1);
+                    req.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains('pdfs')) {
+                            db.createObjectStore('pdfs', { keyPath: 'id' });
+                        }
+                    };
+                    req.onsuccess = (e) => {
+                        pdfDB = e.target.result;
+                        resolve(pdfDB);
+                    };
+                    req.onerror = () => resolve(null);
+                } catch {
+                    resolve(null);
+                }
+            });
+        }
+
+        function savePdfBlob(id, blob) {
+            return new Promise((resolve) => {
+                if (!pdfDB) return resolve();
+                try {
+                    const tx = pdfDB.transaction('pdfs', 'readwrite');
+                    tx.objectStore('pdfs').put({ id, blob });
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => resolve();
+                } catch {
+                    resolve();
+                }
+            });
+        }
+
+        function getPdfBlob(id) {
+            return new Promise((resolve) => {
+                if (!pdfDB) return resolve(null);
+                try {
+                    const tx = pdfDB.transaction('pdfs', 'readonly');
+                    const req = tx.objectStore('pdfs').get(id);
+                    req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+                    req.onerror = () => resolve(null);
+                } catch {
+                    resolve(null);
+                }
+            });
+        }
+
+        function deletePdfBlob(id) {
+            if (!pdfDB) return;
+            try {
+                const tx = pdfDB.transaction('pdfs', 'readwrite');
+                tx.objectStore('pdfs').delete(id);
+            } catch {}
+        }
+
+        /* =========================================================
+           3. ONGLET 1 : COURS
+           ========================================================= */
+        let treeData = [];
+        let selectedNodeId = null;
+
+        function loadTree() {
+            const saved = safeJsonParse(storageGet(KEYS.TREE), null);
+            if (Array.isArray(saved)) {
+                treeData = saved;
+            } else {
+                treeData = [
+                    {
+                        id: generateId('folder'),
+                        type: 'folder',
+                        title: 'Mathématiques',
+                        color: '#3b82f6',
+                        expanded: true,
+                        children: [
+                            {
+                                id: generateId('note'),
+                                type: 'note',
+                                title: 'Second degré',
+                                color: '#60a5fa',
+                                expanded: true,
+                                children: [],
+                                blocks: [{ id: generateId('blk'), text: 'Discriminant >> $\\Delta = b^2 - 4ac$' }],
+                                flashcards: []
+                            }
+                        ]
+                    },
+                    { id: generateId('folder'), type: 'folder', title: 'Physique-Chimie', color: '#10b981', expanded: false, children: [] },
+                    { id: generateId('folder'), type: 'folder', title: 'NSI', color: '#ef4444', expanded: false, children: [] }
+                ];
+                saveTree();
+            }
+        }
+
+        function saveTree() {
+            storageSet(KEYS.TREE, treeData);
+            refreshTargetFolderDropdown();
+        }
+
+        function findNodeById(nodes, id) {
+            for (const node of nodes) {
+                if (node.id === id) return node;
+                if (node.children && node.children.length) {
+                    const found = findNodeById(node.children, id);
+                    if (found) return found;
+                }
+            }
+            return null;
+        }
+
+        function deleteNodeById(nodes, id) {
+            for (let i = 0; i < nodes.length; i++) {
+                if (nodes[i].id === id) {
+                    if (nodes[i].type === 'pdf') deletePdfBlob(nodes[i].id);
+                    nodes.splice(i, 1);
+                    return true;
+                }
+                if (nodes[i].children && deleteNodeById(nodes[i].children, id)) return true;
+            }
+            return false;
+        }
+
+        function countFlashcardsInNode(node) {
+            let count = (node.flashcards ? node.flashcards.length : 0);
+            if (node.blocks) {
+                node.blocks.forEach(b => {
+                    if (b.text && b.text.includes('>>')) count++;
+                });
+            }
+            return count;
+        }
+
+        function renderTree() {
+            const container = document.getElementById('cours-tree');
+            container.innerHTML = '';
+
+            function buildNodes(nodes, parentEl) {
+                nodes.forEach(node => {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'tree-node';
+
+                    const row = document.createElement('div');
+                    row.className = 'tree-row' + (node.id === selectedNodeId ? ' selected' : '');
+                    row.style.borderLeft = `3px solid ${node.color || '#3b82f6'}`;
+
+                    const toggle = document.createElement('span');
+                    toggle.className = 'tree-toggle';
+                    const hasKids = node.children && node.children.length > 0;
+                    if (node.type === 'folder' || hasKids) {
+                        toggle.textContent = node.expanded ? '▼' : '▶';
+                        toggle.onclick = (e) => {
+                            e.stopPropagation();
+                            node.expanded = !node.expanded;
+                            saveTree();
+                            renderTree();
+                        };
+                    }
+
+                    const icon = document.createElement('span');
+                    icon.textContent = node.type === 'folder' ? '📁' : (node.type === 'pdf' ? '📕' : '📝');
+
+                    const label = document.createElement('span');
+                    label.className = 'tree-label';
+                    label.textContent = node.title;
+
+                    row.appendChild(toggle);
+                    row.appendChild(icon);
+                    row.appendChild(label);
+
+                    const fcCount = countFlashcardsInNode(node);
+                    if (fcCount > 0) {
+                        const badge = document.createElement('span');
+                        badge.className = 'tree-badge-fc';
+                        badge.textContent = `${fcCount}`;
+                        row.appendChild(badge);
+                    }
+
+                    const actions = document.createElement('div');
+                    actions.className = 'tree-actions';
+
+                    if (node.type === 'folder') {
+                        const addF = document.createElement('button');
+                        addF.className = 'mini-icon-btn';
+                        addF.title = 'Sous-dossier';
+                        addF.textContent = '+📁';
+                        addF.onclick = (e) => { e.stopPropagation(); createNode(node.id, 'folder'); };
+
+                        const addN = document.createElement('button');
+                        addN.className = 'mini-icon-btn';
+                        addN.title = 'Fiche';
+                        addN.textContent = '+📝';
+                        addN.onclick = (e) => { e.stopPropagation(); createNode(node.id, 'note'); };
+
+                        actions.appendChild(addF);
+                        actions.appendChild(addN);
+                    }
+
+                    const del = document.createElement('button');
+                    del.className = 'mini-icon-btn';
+                    del.title = 'Supprimer';
+                    del.textContent = '✕';
+                    del.onclick = (e) => {
+                        e.stopPropagation();
+                        if (confirm(`Supprimer "${node.title}" ?`)) {
+                            deleteNodeById(treeData, node.id);
+                            if (selectedNodeId === node.id) {
+                                selectedNodeId = null;
+                                renderEmptyEditor();
+                            }
+                            saveTree();
+                            renderTree();
+                        }
+                    };
+                    actions.appendChild(del);
+                    row.appendChild(actions);
+
+                    row.onclick = () => {
+                        selectedNodeId = node.id;
+                        if (node.type === 'folder') {
+                            node.expanded = true;
+                            saveTree();
+                        }
+                        renderTree();
+                        renderEditor(node);
+                    };
+
+                    wrap.appendChild(row);
+                    if (node.expanded && node.children && node.children.length > 0) {
+                        const kidsEl = document.createElement('div');
+                        kidsEl.className = 'tree-children';
+                        buildNodes(node.children, kidsEl);
+                        wrap.appendChild(kidsEl);
+                    }
+                    parentEl.appendChild(wrap);
+                });
+            }
+
+            buildNodes(treeData, container);
+        }
+
+        function createNode(parentId, type) {
+            const newNode = {
+                id: generateId(type),
+                type,
+                title: type === 'folder' ? 'Nouveau dossier' : 'Nouvelle fiche',
+                color: type === 'folder' ? '#3b82f6' : '#10b981',
+                expanded: true,
+                children: [],
+                blocks: type === 'note' ? [{ id: generateId('blk'), text: '' }] : [],
+                flashcards: []
+            };
+            const parent = parentId ? findNodeById(treeData, parentId) : null;
+            if (parent && parent.type === 'folder') {
+                parent.children.push(newNode);
+                parent.expanded = true;
+            } else {
+                treeData.push(newNode);
+            }
+            selectedNodeId = newNode.id;
+            saveTree();
+            renderTree();
+            renderEditor(newNode);
+        }
+
+        function renderEmptyEditor() {
+            document.getElementById('cours-editor-pane').innerHTML = `
+                <div class="tab-placeholder">
+                    <h2>Cahier Numérique StudyFlow</h2>
+                    <p>Sélectionne un dossier ou une fiche à gauche, ou crée ta structure de matières.</p>
+                </div>
+            `;
+        }
+
+        async function renderEditor(node) {
+            const pane = document.getElementById('cours-editor-pane');
+            pane.innerHTML = '';
+
+            const header = document.createElement('div');
+            header.className = 'editor-header';
+
+            const titleGroup = document.createElement('div');
+            titleGroup.className = 'editor-title-group';
+
+            const colorInput = document.createElement('input');
+            colorInput.type = 'color';
+            colorInput.className = 'color-picker-btn';
+            colorInput.value = node.color || '#3b82f6';
+            colorInput.oninput = (e) => {
+                node.color = e.target.value;
+                saveTree();
+                renderTree();
+            };
+
+            const titleInput = document.createElement('input');
+            titleInput.type = 'text';
+            titleInput.className = 'editor-title-input';
+            titleInput.value = node.title;
+            titleInput.oninput = (e) => {
+                node.title = e.target.value || 'Sans titre';
+                saveTree();
+                renderTree();
+            };
+
+            titleGroup.appendChild(colorInput);
+            titleGroup.appendChild(titleInput);
+
+            const swatches = document.createElement('div');
+            swatches.className = 'color-swatches';
+            PRESET_COLORS.forEach(hex => {
+                const s = document.createElement('div');
+                s.className = 'swatch';
+                s.style.backgroundColor = hex;
+                s.onclick = () => {
+                    node.color = hex;
+                    colorInput.value = hex;
+                    saveTree();
+                    renderTree();
+                };
+                swatches.appendChild(s);
+            });
+
+            header.appendChild(titleGroup);
+            header.appendChild(swatches);
+            pane.appendChild(header);
+
+            const body = document.createElement('div');
+            body.className = 'editor-body';
+
+            if (node.type === 'folder') {
+                const bar = document.createElement('div');
+                bar.style.display = 'flex';
+                bar.style.gap = '10px';
+                bar.style.flexWrap = 'wrap';
+
+                const b1 = document.createElement('button');
+                b1.className = 'tool-btn accent';
+                b1.textContent = '+ Sous-dossier';
+                b1.onclick = () => createNode(node.id, 'folder');
+
+                const b2 = document.createElement('button');
+                b2.className = 'tool-btn';
+                b2.textContent = '+ Fiche de cours';
+                b2.onclick = () => createNode(node.id, 'note');
+
+                const b3 = document.createElement('button');
+                b3.className = 'tool-btn';
+                b3.textContent = '📄 Importer PDF';
+                b3.onclick = () => triggerPdfImport(node.id);
+
+                bar.appendChild(b1);
+                bar.appendChild(b2);
+                bar.appendChild(b3);
+                body.appendChild(bar);
+            }
+
+            if (node.type === 'note') {
+                if (node.drawingDataUrl) {
+                    const img = document.createElement('img');
+                    img.src = node.drawingDataUrl;
+                    img.style.maxWidth = '100%';
+                    img.style.borderRadius = '8px';
+                    img.style.border = '1px solid var(--border-color)';
+                    body.appendChild(img);
+                }
+
+                const topBar = document.createElement('div');
+                topBar.style.display = 'flex';
+                topBar.style.justifyContent = 'space-between';
+                topBar.style.alignItems = 'center';
+                topBar.style.flexWrap = 'wrap';
+                topBar.style.gap = '8px';
+
+                const tip = document.createElement('span');
+                tip.style.fontSize = '0.82rem';
+                tip.style.color = 'var(--text-muted)';
+                tip.textContent = 'Utilise "Question >> Réponse" pour une carte auto, et "$...$" pour le LaTeX.';
+
+                const addBlk = document.createElement('button');
+                addBlk.className = 'tool-btn accent';
+                addBlk.textContent = '+ Bloc';
+                addBlk.onclick = () => {
+                    node.blocks = node.blocks || [];
+                    node.blocks.push({ id: generateId('blk'), text: '' });
+                    saveTree();
+                    renderEditor(node);
+                };
+
+                topBar.appendChild(tip);
+                topBar.appendChild(addBlk);
+                body.appendChild(topBar);
+
+                const list = document.createElement('div');
+                list.className = 'rem-list';
+                if (!node.blocks || node.blocks.length === 0) node.blocks = [{ id: generateId('blk'), text: '' }];
+
+                node.blocks.forEach((blk, idx) => {
+                    const line = document.createElement('div');
+                    line.className = 'rem-line';
+
+                    const bullet = document.createElement('div');
+                    bullet.className = 'rem-bullet';
+                    bullet.style.backgroundColor = node.color || '#3b82f6';
+
+                    const wrap = document.createElement('div');
+                    wrap.className = 'rem-content-wrapper';
+
+                    const ta = document.createElement('textarea');
+                    ta.className = 'rem-input';
+                    ta.rows = 1;
+                    ta.value = blk.text || '';
+
+                    const fcTag = document.createElement('div');
+                    fcTag.className = 'rem-flashcard-tag';
+                    fcTag.style.display = 'none';
+
+                    const prev = document.createElement('div');
+                    prev.className = 'rem-preview';
+                    prev.style.display = 'none';
+
+                    function refreshLine() {
+                        ta.style.height = 'auto';
+                        ta.style.height = ta.scrollHeight + 'px';
+
+                        if (blk.text.includes('>>')) {
+                            const parts = blk.text.split('>>');
+                            fcTag.style.display = 'inline-flex';
+                            fcTag.textContent = `Carte : ${parts[0].trim()} ➔ ${parts.slice(1).join('>>').trim()}`;
+                        } else {
+                            fcTag.style.display = 'none';
+                        }
+
+                        if (blk.text.includes('$')) {
+                            prev.style.display = 'block';
+                            prev.textContent = blk.text;
+                            renderLatexIn(prev);
+                        } else {
+                            prev.style.display = 'none';
+                        }
+                    }
+
+                    ta.oninput = (e) => {
+                        blk.text = e.target.value;
+                        saveTree();
+                        refreshLine();
+                    };
+
+                    ta.onkeydown = (e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            node.blocks.splice(idx + 1, 0, { id: generateId('blk'), text: '' });
+                            saveTree();
+                            renderEditor(node);
+                            setTimeout(() => {
+                                const inputs = list.querySelectorAll('.rem-input');
+                                if (inputs[idx + 1]) inputs[idx + 1].focus();
+                            }, 10);
+                        }
+                    };
+
+                    const delBlk = document.createElement('button');
+                    delBlk.className = 'mini-icon-btn';
+                    delBlk.textContent = '✕';
+                    delBlk.onclick = () => {
+                        if (node.blocks.length > 1) {
+                            node.blocks.splice(idx, 1);
+                            saveTree();
+                            renderEditor(node);
+                            renderTree();
+                        }
+                    };
+
+                    wrap.appendChild(ta);
+                    wrap.appendChild(fcTag);
+                    wrap.appendChild(prev);
+                    line.appendChild(bullet);
+                    line.appendChild(wrap);
+                    line.appendChild(delBlk);
+                    list.appendChild(line);
+
+                    setTimeout(refreshLine, 0);
+                });
+
+                body.appendChild(list);
+
+                if (node.flashcards && node.flashcards.length > 0) {
+                    const box = document.createElement('div');
+                    box.className = 'linked-flashcards-box';
+                    box.innerHTML = `<h4>Cartes jointes depuis FlowNotes (${node.flashcards.length})</h4>`;
+                    const grid = document.createElement('div');
+                    grid.className = 'fc-grid';
+                    node.flashcards.forEach(fc => {
+                        const c = document.createElement('div');
+                        c.className = 'fc-card-mini';
+                        c.innerHTML = `<div style="font-weight:700;">${fc.q}</div><div style="color:var(--text-muted); margin-top:4px;">${fc.a}</div>`;
+                        grid.appendChild(c);
+                    });
+                    box.appendChild(grid);
+                    body.appendChild(box);
+                }
+            }
+
+            if (node.type === 'pdf') {
+                const blob = await getPdfBlob(node.id);
+                if (blob) {
+                    const url = URL.createObjectURL(blob);
+                    const iframe = document.createElement('iframe');
+                    iframe.className = 'pdf-viewer-frame';
+                    iframe.src = url;
+                    body.appendChild(iframe);
+                } else {
+                    body.innerHTML += `<p style="color:var(--text-muted);">PDF non disponible sur cet appareil.</p>`;
+                }
+            }
+
+            pane.appendChild(body);
+        }
+
+        let targetFolderForPdf = null;
+        const pdfInput = document.getElementById('pdf-file-input');
+
+        function triggerPdfImport(folderId) {
+            targetFolderForPdf = folderId;
+            pdfInput.click();
+        }
+
+        document.getElementById('btn-import-pdf').onclick = () => {
+            const cur = findNodeById(treeData, selectedNodeId);
+            triggerPdfImport(cur && cur.type === 'folder' ? cur.id : null);
+        };
+
+        pdfInput.onchange = async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const id = generateId('pdf');
+            await savePdfBlob(id, file);
+            const pdfNode = {
+                id,
+                type: 'pdf',
+                title: file.name.replace(/\.pdf$/i, ''),
+                color: '#ef4444',
+                expanded: false,
+                children: []
+            };
+            const folder = targetFolderForPdf ? findNodeById(treeData, targetFolderForPdf) : null;
+            if (folder && folder.type === 'folder') {
+                folder.children.push(pdfNode);
+                folder.expanded = true;
+            } else {
+                treeData.push(pdfNode);
+            }
+            selectedNodeId = id;
+            saveTree();
+            renderTree();
+            renderEditor(pdfNode);
+            pdfInput.value = '';
+        };
+
+        document.getElementById('btn-add-root-folder').onclick = () => createNode(null, 'folder');
+        document.getElementById('btn-add-root-note').onclick = () => createNode(null, 'note');
+
+        /* =========================================================
+           4. ONGLET 2 : FLOWNOTES
+           ========================================================= */
+        let fnItems = [];
+        let currentSuite = 'flowdocs';
+        let activeDoc = createBlankDoc('flowdocs');
+
+        function createBlankDoc(suite) {
+            return {
+                id: generateId('fn'),
+                suite,
+                title: `Nouveau ${suite}`,
+                textContent: '',
+                pages: ['Page 1\n\nContenu du livret...'],
+                currentPageIndex: 0,
+                slides: [{ title: 'Diapositive 1', body: 'Contenu de la diapositive...' }],
+                currentSlideIndex: 0,
+                diagramNodes: [{ id: generateId('d'), text: 'Bloc 1', x: 50, y: 60, color: '#3b82f6' }],
+                paintDataUrl: null,
+                flashcards: []
+            };
+        }
+
+        function loadFlowNotes() {
+            fnItems = safeJsonParse(storageGet(KEYS.FLOWNOTES), []);
+            renderFnSavedList();
+            refreshTargetFolderDropdown();
+            renderFnStudio();
+            renderFnFlashcardsBuilder();
+        }
+
+        function saveFnStorage() {
+            storageSet(KEYS.FLOWNOTES, fnItems);
+            renderFnSavedList();
+        }
+
+        function refreshTargetFolderDropdown() {
+            const sel = document.getElementById('fn-target-folder');
+            if (!sel) return;
+            const list = [];
+            function walk(nodes, prefix = '') {
+                nodes.forEach(n => {
+                    if (n.type === 'folder') {
+                        list.push({ id: n.id, path: prefix + n.title });
+                        if (n.children) walk(n.children, prefix + n.title + ' / ');
+                    }
+                });
+            }
+            walk(treeData);
+            sel.innerHTML = `<option value="">-- Racine de Cours --</option>`;
+            list.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.id;
+                opt.textContent = `📁 ${item.path}`;
+                sel.appendChild(opt);
+            });
+        }
+
+        function renderFnSavedList() {
+            const el = document.getElementById('fn-saved-list');
+            el.innerHTML = '';
+            const items = fnItems.filter(x => x.suite === currentSuite);
+            if (!items.length) {
+                el.innerHTML = `<p style="font-size:0.8rem; color:var(--text-muted); padding:8px;">Aucune création ${currentSuite}.</p>`;
+                return;
+            }
+            items.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'fn-saved-item' + (item.id === activeDoc.id ? ' active' : '');
+                row.innerHTML = `<div style="overflow:hidden;"><div style="font-size:0.88rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.title}</div><div style="font-size:0.72rem; color:var(--text-muted);">${item.suite.toUpperCase()}</div></div>`;
+
+                const del = document.createElement('button');
+                del.className = 'mini-icon-btn';
+                del.textContent = '✕';
+                del.onclick = (e) => {
+                    e.stopPropagation();
+                    fnItems = fnItems.filter(x => x.id !== item.id);
+                    saveFnStorage();
+                    if (activeDoc.id === item.id) {
+                        activeDoc = createBlankDoc(currentSuite);
+                        document.getElementById('fn-doc-title').value = activeDoc.title;
+                        renderFnStudio();
+                        renderFnFlashcardsBuilder();
+                    }
+                };
+                row.appendChild(del);
+
+                row.onclick = () => {
+                    activeDoc = JSON.parse(JSON.stringify(item));
+                    document.getElementById('fn-doc-title').value = activeDoc.title;
+                    renderFnSavedList();
+                    renderFnStudio();
+                    renderFnFlashcardsBuilder();
+                };
+                el.appendChild(row);
+            });
+        }
+
+        document.querySelectorAll('.fn-suite-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.fn-suite-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentSuite = btn.getAttribute('data-suite');
+                activeDoc = createBlankDoc(currentSuite);
+                document.getElementById('fn-doc-title').value = activeDoc.title;
+                renderFnSavedList();
+                renderFnStudio();
+                renderFnFlashcardsBuilder();
+            };
+        });
+
+        document.getElementById('fn-btn-new').onclick = () => {
+            activeDoc = createBlankDoc(currentSuite);
+            document.getElementById('fn-doc-title').value = activeDoc.title;
+            renderFnStudio();
+            renderFnFlashcardsBuilder();
+        };
+
+        document.getElementById('fn-doc-title').oninput = (e) => {
+            activeDoc.title = e.target.value || 'Sans titre';
+        };
+
+        function capturePaintIfNeeded() {
+            const canvas = document.getElementById('flowpaint-canvas');
+            if (canvas && activeDoc.suite === 'flowpaint') {
+                activeDoc.paintDataUrl = canvas.toDataURL('image/png');
+            }
+        }
+
+        document.getElementById('fn-btn-save').onclick = () => {
+            capturePaintIfNeeded();
+            activeDoc.title = document.getElementById('fn-doc-title').value.trim() || 'Sans titre';
+            const idx = fnItems.findIndex(x => x.id === activeDoc.id);
+            if (idx >= 0) fnItems[idx] = JSON.parse(JSON.stringify(activeDoc));
+            else fnItems.unshift(JSON.parse(JSON.stringify(activeDoc)));
+            saveFnStorage();
+            alert('Sauvegardé dans FlowNotes.');
+        };
+
+        document.getElementById('fn-btn-send-cours').onclick = () => {
+            capturePaintIfNeeded();
+            const title = document.getElementById('fn-doc-title').value.trim() || `Création ${activeDoc.suite}`;
+            const folderId = document.getElementById('fn-target-folder').value || null;
+
+            let blocksText = [];
+            let drawingDataUrl = null;
+            let color = '#8b5cf6';
+
+            if (activeDoc.suite === 'flowdocs') {
+                color = '#3b82f6';
+                blocksText = (activeDoc.textContent || '').split('\n').filter(Boolean);
+            } else if (activeDoc.suite === 'flowbooks') {
+                color = '#10b981';
+                blocksText = activeDoc.pages.map((p, i) => `Page ${i + 1} : ${p.replace(/\n+/g, ' — ')}`);
+            } else if (activeDoc.suite === 'flowpresents') {
+                color = '#f59e0b';
+                blocksText = activeDoc.slides.map((s, i) => `Diapo ${i + 1} [${s.title}] : ${s.body}`);
+            } else if (activeDoc.suite === 'flowdesigns') {
+                color = '#06b6d4';
+                blocksText = activeDoc.diagramNodes.map(n => `Bloc : ${n.text}`);
+            } else if (activeDoc.suite === 'flowpaint') {
+                color = '#ec4899';
+                blocksText = [`Dessin FlowPaint : ${title}`];
+                drawingDataUrl = activeDoc.paintDataUrl;
+            }
+
+            if (!blocksText.length) blocksText = [title];
+
+            const newNote = {
+                id: generateId('note'),
+                type: 'note',
+                title: `[${activeDoc.suite.toUpperCase()}] ${title}`,
+                color,
+                expanded: true,
+                children: [],
+                blocks: blocksText.map(t => ({ id: generateId('blk'), text: t })),
+                flashcards: (activeDoc.flashcards || []).filter(fc => fc.q || fc.a),
+                drawingDataUrl
+            };
+
+            const target = folderId ? findNodeById(treeData, folderId) : null;
+            if (target && target.type === 'folder') {
+                target.children.push(newNote);
+                target.expanded = true;
+            } else {
+                treeData.push(newNote);
+            }
+
+            selectedNodeId = newNote.id;
+            saveTree();
+            renderTree();
+            renderEditor(newNote);
+            alert('Envoyé dans l’onglet Cours.');
+        };
+
+        function renderFnFlashcardsBuilder() {
+            const wrap = document.getElementById('fn-fc-list');
+            wrap.innerHTML = '';
+            (activeDoc.flashcards || []).forEach((fc, idx) => {
+                const row = document.createElement('div');
+                row.className = 'fn-fc-row';
+                row.innerHTML = `<input type="text" placeholder="Question" value="${fc.q || ''}"><input type="text" placeholder="Réponse" value="${fc.a || ''}">`;
+                const ins = row.querySelectorAll('input');
+                ins[0].oninput = (e) => fc.q = e.target.value;
+                ins[1].oninput = (e) => fc.a = e.target.value;
+
+                const del = document.createElement('button');
+                del.className = 'tool-btn red';
+                del.textContent = '✕';
+                del.onclick = () => {
+                    activeDoc.flashcards.splice(idx, 1);
+                    renderFnFlashcardsBuilder();
+                };
+                row.appendChild(del);
+                wrap.appendChild(row);
+            });
+        }
+
+        document.getElementById('fn-btn-add-fc').onclick = () => {
+            activeDoc.flashcards = activeDoc.flashcards || [];
+            activeDoc.flashcards.push({ q: '', a: '' });
+            renderFnFlashcardsBuilder();
+        };
+
+        let activeDiagramDragCleanup = null;
+
+        function renderFnStudio() {
+            if (activeDiagramDragCleanup) {
+                activeDiagramDragCleanup();
+                activeDiagramDragCleanup = null;
+            }
+            const c = document.getElementById('fn-studio-container');
+            c.innerHTML = '';
+
+            if (currentSuite === 'flowdocs') {
+                c.innerHTML = `<textarea class="flowdocs-editor" id="flowdocs-ta" placeholder="Écris ton document...">${activeDoc.textContent || ''}</textarea>`;
+                document.getElementById('flowdocs-ta').oninput = (e) => activeDoc.textContent = e.target.value;
+            }
+
+            if (currentSuite === 'flowbooks') {
+                const idx = activeDoc.currentPageIndex || 0;
+                const tot = activeDoc.pages.length;
+                c.innerHTML = `
+                    <div class="page-nav-controls">
+                        <div class="page-arrows">
+                            <button class="arrow-btn" id="book-prev" ${idx <= 0 ? 'disabled' : ''}>◀ Page précédente</button>
+                            <button class="arrow-btn" id="book-next" ${idx >= tot - 1 ? 'disabled' : ''}>Page suivante ▶</button>
+                        </div>
+                        <strong>Page ${idx + 1} / ${tot}</strong>
+                        <div style="display:flex; gap:6px;">
+                            <button class="tool-btn accent" id="book-add">+ Page</button>
+                            <button class="tool-btn red" id="book-del" ${tot <= 1 ? 'disabled' : ''}>Suppr.</button>
+                        </div>
+                    </div>
+                    <div class="book-page-frame">
+                        <textarea class="flowdocs-editor" id="book-ta" style="min-height:280px; background:transparent; border:none;">${activeDoc.pages[idx] || ''}</textarea>
+                    </div>
+                `;
+                document.getElementById('book-ta').oninput = (e) => activeDoc.pages[idx] = e.target.value;
+                document.getElementById('book-prev').onclick = () => { activeDoc.currentPageIndex--; renderFnStudio(); };
+                document.getElementById('book-next').onclick = () => { activeDoc.currentPageIndex++; renderFnStudio(); };
+                document.getElementById('book-add').onclick = () => {
+                    activeDoc.pages.push('');
+                    activeDoc.currentPageIndex = activeDoc.pages.length - 1;
+                    renderFnStudio();
+                };
+                document.getElementById('book-del').onclick = () => {
+                    activeDoc.pages.splice(idx, 1);
+                    activeDoc.currentPageIndex = Math.max(0, idx - 1);
+                    renderFnStudio();
+                };
+            }
+
+            if (currentSuite === 'flowpresents') {
+                const idx = activeDoc.currentSlideIndex || 0;
+                const slide = activeDoc.slides[idx] || { title: '', body: '' };
+                const tot = activeDoc.slides.length;
+                c.innerHTML = `
+                    <div class="page-nav-controls">
+                        <div class="page-arrows">
+                            <button class="arrow-btn" id="sl-prev" ${idx <= 0 ? 'disabled' : ''}>◀ Diapo précédente</button>
+                            <button class="arrow-btn" id="sl-next" ${idx >= tot - 1 ? 'disabled' : ''}>Diapo suivante ▶</button>
+                        </div>
+                        <strong>Diapo ${idx + 1} / ${tot}</strong>
+                        <div style="display:flex; gap:6px;">
+                            <button class="tool-btn accent" id="sl-add">+ Diapo</button>
+                            <button class="tool-btn red" id="sl-del" ${tot <= 1 ? 'disabled' : ''}>Suppr.</button>
+                        </div>
+                    </div>
+                    <div class="slide-frame">
+                        <input type="text" id="sl-title" value="${slide.title}" placeholder="Titre de la diapositive..." style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:10px; color:var(--text-main); font-size:1.2rem; font-weight:700;">
+                        <textarea id="sl-body" placeholder="Contenu..." style="min-height:210px; background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:12px; color:var(--text-main); resize:vertical;">${slide.body}</textarea>
+                    </div>
+                `;
+                document.getElementById('sl-title').oninput = (e) => activeDoc.slides[idx].title = e.target.value;
+                document.getElementById('sl-body').oninput = (e) => activeDoc.slides[idx].body = e.target.value;
+                document.getElementById('sl-prev').onclick = () => { activeDoc.currentSlideIndex--; renderFnStudio(); };
+                document.getElementById('sl-next').onclick = () => { activeDoc.currentSlideIndex++; renderFnStudio(); };
+                document.getElementById('sl-add').onclick = () => {
+                    activeDoc.slides.push({ title: `Diapositive ${activeDoc.slides.length + 1}`, body: '' });
+                    activeDoc.currentSlideIndex = activeDoc.slides.length - 1;
+                    renderFnStudio();
+                };
+                document.getElementById('sl-del').onclick = () => {
+                    activeDoc.slides.splice(idx, 1);
+                    activeDoc.currentSlideIndex = Math.max(0, idx - 1);
+                    renderFnStudio();
+                };
+            }
+
+            if (currentSuite === 'flowdesigns') {
+                c.innerHTML = `
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <input type="text" id="diag-txt" placeholder="Texte du bloc..." style="background:var(--bg-input); border:1px solid var(--border-color); border-radius:6px; padding:7px 10px; color:var(--text-main);">
+                        <button class="tool-btn accent" id="diag-add">+ Bloc de schéma</button>
+                    </div>
+                    <div class="designs-canvas" id="designs-canvas"></div>
+                `;
+                const canvas = document.getElementById('designs-canvas');
+                let draggingNode = null, ox = 0, oy = 0;
+
+                const onMove = (e) => {
+                    if (!draggingNode) return;
+                    const rect = canvas.getBoundingClientRect();
+                    draggingNode.data.x = Math.max(0, Math.min(e.clientX - ox, rect.width - draggingNode.el.offsetWidth));
+                    draggingNode.data.y = Math.max(0, Math.min(e.clientY - oy, rect.height - draggingNode.el.offsetHeight));
+                    draggingNode.el.style.left = draggingNode.data.x + 'px';
+                    draggingNode.el.style.top = draggingNode.data.y + 'px';
+                };
+                const onUp = () => { draggingNode = null; };
+                window.addEventListener('mousemove', onMove);
+                window.addEventListener('mouseup', onUp);
+                activeDiagramDragCleanup = () => {
+                    window.removeEventListener('mousemove', onMove);
+                    window.removeEventListener('mouseup', onUp);
+                };
+
+                function drawNodes() {
+                    canvas.innerHTML = '';
+                    (activeDoc.diagramNodes || []).forEach(dn => {
+                        const el = document.createElement('div');
+                        el.className = 'diagram-node';
+                        el.style.left = dn.x + 'px';
+                        el.style.top = dn.y + 'px';
+                        el.style.borderColor = dn.color || '#3b82f6';
+                        el.textContent = dn.text;
+
+                        const del = document.createElement('button');
+                        del.className = 'del-node';
+                        del.textContent = '✕';
+                        del.onclick = (e) => {
+                            e.stopPropagation();
+                            activeDoc.diagramNodes = activeDoc.diagramNodes.filter(x => x.id !== dn.id);
+                            drawNodes();
+                        };
+                        el.appendChild(del);
+
+                        el.onmousedown = (e) => {
+                            if (e.target === del) return;
+                            draggingNode = { data: dn, el };
+                            ox = e.clientX - el.offsetLeft;
+                            oy = e.clientY - el.offsetTop;
+                        };
+                        canvas.appendChild(el);
+                    });
+                }
+
+                document.getElementById('diag-add').onclick = () => {
+                    const inp = document.getElementById('diag-txt');
+                    activeDoc.diagramNodes.push({
+                        id: generateId('d'),
+                        text: inp.value.trim() || 'Nouveau bloc',
+                        x: 40 + (activeDoc.diagramNodes.length * 24) % 240,
+                        y: 40 + (activeDoc.diagramNodes.length * 24) % 180,
+                        color: PRESET_COLORS[activeDoc.diagramNodes.length % PRESET_COLORS.length]
+                    });
+                    inp.value = '';
+                    drawNodes();
+                };
+                drawNodes();
+            }
+
+            if (currentSuite === 'flowpaint') {
+                c.innerHTML = `
+                    <div class="paint-toolbar">
+                        <label style="font-size:0.82rem;">Couleur : <input type="color" id="p-color" value="#0f172a"></label>
+                        <label style="font-size:0.82rem;">Taille : <input type="range" id="p-size" min="1" max="24" value="4"></label>
+                        <button class="tool-btn" id="p-brush">✏️ Pinceau</button>
+                        <button class="tool-btn" id="p-eraser">🧹 Gomme</button>
+                        <button class="tool-btn red" id="p-clear">Effacer</button>
+                    </div>
+                    <canvas class="paint-canvas" id="flowpaint-canvas" width="900" height="410"></canvas>
+                `;
+                const canvas = document.getElementById('flowpaint-canvas');
+                const ctx = canvas.getContext('2d');
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                if (activeDoc.paintDataUrl) {
+                    const img = new Image();
+                    img.onload = () => ctx.drawImage(img, 0, 0);
+                    img.src = activeDoc.paintDataUrl;
+                }
+                let drawing = false, eraser = false;
+                function pos(e) {
+                    const r = canvas.getBoundingClientRect();
+                    return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
+                }
+                canvas.onmousedown = (e) => { drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+                canvas.onmousemove = (e) => {
+                    if (!drawing) return;
+                    const p = pos(e);
+                    ctx.strokeStyle = eraser ? '#ffffff' : document.getElementById('p-color').value;
+                    ctx.lineWidth = document.getElementById('p-size').value;
+                    ctx.lineTo(p.x, p.y);
+                    ctx.stroke();
+                };
+                const stopDraw = () => {
+                    if (drawing) {
+                        drawing = false;
+                        activeDoc.paintDataUrl = canvas.toDataURL('image/png');
+                    }
+                };
+                window.addEventListener('mouseup', stopDraw);
+                activeDiagramDragCleanup = () => window.removeEventListener('mouseup', stopDraw);
+                document.getElementById('p-brush').onclick = () => eraser = false;
+                document.getElementById('p-eraser').onclick = () => eraser = true;
+                document.getElementById('p-clear').onclick = () => {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    activeDoc.paintDataUrl = null;
+                };
+            }
+        }
+
+        /* =========================================================
+           5. ONGLET 3 : RÉVISER & 6. ONGLET 4 : SUIVI
+           ========================================================= */
+        let suiviData = safeJsonParse(storageGet(KEYS.SUIVI), null);
+        if (!suiviData) {
+            suiviData = {
+                t1: { label: 'Trimestre 1', grades: [], goalAvg: '', goalNotes: '', bulletins: [], commentsText: '', keywords: [] },
+                t2: { label: 'Trimestre 2', grades: [], goalAvg: '', goalNotes: '', bulletins: [], commentsText: '', keywords: [] },
+                t3: { label: 'Trimestre 3', grades: [], goalAvg: '', goalNotes: '', bulletins: [], commentsText: '', keywords: [] }
+            };
+            storageSet(KEYS.SUIVI, suiviData);
+        }
+
+        let activeTrim = 't1';
+        let quoteIndex = 0;
+
+        function normalizeOn20(val, outOf) {
+            const denom = Number(outOf) > 0 ? Number(outOf) : 20;
+            return (Number(val) / denom) * 20;
+        }
+
+        function computeTrimStats(trimObj) {
+            const bySubj = {};
+            (trimObj.grades || []).forEach(g => {
+                if (!bySubj[g.subject]) bySubj[g.subject] = [];
+                bySubj[g.subject].push(g);
+            });
+
+            const subjectStats = [];
+            let gSum = 0, gCoeff = 0;
+
+            Object.keys(bySubj).forEach((subj, i) => {
+                let wSum = 0, cSum = 0;
+                const seriesPoints = [];
+                bySubj[subj].forEach(g => {
+                    const n20 = normalizeOn20(g.value, g.outOf);
+                    const c = Number(g.coeff) > 0 ? Number(g.coeff) : 1;
+                    wSum += n20 * c;
+                    cSum += c;
+                    seriesPoints.push(+(wSum / cSum).toFixed(2));
+                });
+                const avg = cSum > 0 ? +(wSum / cSum).toFixed(2) : 0;
+                gSum += avg * cSum;
+                gCoeff += cSum;
+                subjectStats.push({
+                    subject: subj,
+                    average: avg,
+                    coeffTotal: cSum,
+                    color: SUBJECT_COLORS[i % SUBJECT_COLORS.length],
+                    seriesPoints
+                });
+            });
+
+            return {
+                subjectStats,
+                generalAvg: gCoeff > 0 ? +(gSum / gCoeff).toFixed(2) : null
+            };
+        }
+
+        function recordStudyTime(subject, seconds) {
+            if (!seconds || seconds <= 0) return;
+            const logs = safeJsonParse(storageGet(KEYS.TIME), []);
+            logs.unshift({ id: generateId('t'), subject: subject || 'Révision', seconds: Math.round(seconds), date: new Date().toLocaleDateString('fr-FR') });
+            storageSet(KEYS.TIME, logs);
+        }
+
+        let cardRatings = safeJsonParse(storageGet(KEYS.CARD_RATINGS), {});
+        let qcmList = safeJsonParse(storageGet(KEYS.QCM), []);
+        let currentCardIndex = 0;
+        let showAnswer = false;
+        let currentQcmIndex = 0;
+
+        function collectCards() {
+            const cards = [];
+            function walk(nodes, subj) {
+                nodes.forEach(n => {
+                    const s = (n.type === 'folder' && !subj) ? n.title : (subj || 'Cours');
+                    (n.blocks || []).forEach((b, idx) => {
+                        if (b.text && b.text.includes('>>')) {
+                            const parts = b.text.split('>>');
+                            const key = `${n.id}_b_${idx}`;
+                            cards.push({ key, subject: s, source: n.title, q: parts[0].trim(), a: parts.slice(1).join('>>').trim(), rating: cardRatings[key] || null });
+                        }
+                    });
+                    (n.flashcards || []).forEach((fc, idx) => {
+                        if (fc.q || fc.a) {
+                            const key = `${n.id}_fc_${idx}`;
+                            cards.push({ key, subject: s, source: n.title, q: fc.q, a: fc.a, rating: cardRatings[key] || null });
+                        }
+                    });
+                    if (n.children) walk(n.children, s);
+                });
+            }
+            walk(treeData, '');
+            if (!cards.length) {
+                cards.push({ key: 'sample_1', subject: 'Général', source: 'Exemple', q: 'Comment créer une carte dans Cours ?', a: 'Écris Question >> Réponse dans un bloc.', rating: cardRatings['sample_1'] || null });
+            }
+            const score = (r) => r === 'unknown' ? 0 : (r === 'hard' ? 1 : (!r ? 2 : 3));
+            cards.sort((a, b) => score(a.rating) - score(b.rating));
+            return cards;
+        }
+
+        function renderSuggestions() {
+            const box = document.getElementById('reviser-suggestions');
+            box.innerHTML = '';
+            const { subjectStats } = computeTrimStats(suiviData[activeTrim]);
+            const sortedSubj = [...subjectStats].sort((a, b) => a.average - b.average);
+            const cards = collectCards();
+            const hardCards = cards.filter(c => c.rating === 'unknown' || c.rating === 'hard');
+            const failedQcm = qcmList.filter(q => q.failed);
+
+            let any = false;
+            if (sortedSubj.length) {
+                any = true;
+                box.innerHTML += `<div class="suggestion-pill"><strong>Moyenne la plus basse :</strong> ${sortedSubj[0].subject} (${sortedSubj[0].average}/20)</div>`;
+            }
+            if (hardCards.length) {
+                any = true;
+                box.innerHTML += `<div class="suggestion-pill"><strong>Cartes non maîtrisées :</strong> ${hardCards.length} carte(s) en Difficile / Je sais pas</div>`;
+            }
+            if (failedQcm.length) {
+                any = true;
+                box.innerHTML += `<div class="suggestion-pill"><strong>QCM à revoir :</strong> ${failedQcm.length} question(s) ratée(s)</div>`;
+            }
+            if (!any) {
+                box.innerHTML = `<div class="suggestion-pill ok">Aucune notion bloquante détectée.</div>`;
+            }
+        }
+
+        function renderFlashcardsStage() {
+            const stage = document.getElementById('reviser-cards-view');
+            const cards = collectCards();
+            if (currentCardIndex >= cards.length) currentCardIndex = 0;
+            const c = cards[currentCardIndex];
+            const tag = c.rating === 'easy' ? 'Facile' : (c.rating === 'hard' ? 'Difficile' : (c.rating === 'unknown' ? 'Je sais pas' : 'À évaluer'));
+
+            stage.innerHTML = `
+                <div class="fc-meta-row">
+                    <span><strong>${c.subject}</strong> — ${c.source}</span>
+                    <span>Carte ${currentCardIndex + 1}/${cards.length} • <strong>${tag}</strong></span>
+                </div>
+                <div class="fc-question-box">${c.q}</div>
+                ${showAnswer ? `<div class="fc-answer-box">${c.a}</div>` : ''}
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <button class="tool-btn accent" id="btn-ans">${showAnswer ? 'Masquer réponse' : 'Voir réponse'}</button>
+                    <div class="difficulty-actions">
+                        <button class="tool-btn green" id="rate-easy">Facile</button>
+                        <button class="tool-btn amber" id="rate-hard">Difficile</button>
+                        <button class="tool-btn red" id="rate-unknown">Je sais pas</button>
+                    </div>
+                </div>
+            `;
+            renderLatexIn(stage);
+            document.getElementById('btn-ans').onclick = () => { showAnswer = !showAnswer; renderFlashcardsStage(); };
+            const setRate = (val) => {
+                cardRatings[c.key] = val;
+                storageSet(KEYS.CARD_RATINGS, cardRatings);
+                showAnswer = false;
+                currentCardIndex = (currentCardIndex + 1) % cards.length;
+                renderFlashcardsStage();
+                renderSuggestions();
+            };
+            document.getElementById('rate-easy').onclick = () => setRate('easy');
+            document.getElementById('rate-hard').onclick = () => setRate('hard');
+            document.getElementById('rate-unknown').onclick = () => setRate('unknown');
+        }
+
+        function renderQcmStage() {
+            const stage = document.getElementById('reviser-qcm-view');
+            if (!qcmList.length) {
+                stage.innerHTML = `<p style="color:var(--text-muted);">Aucun QCM. Clique sur « + Créer un QCM ».</p>`;
+                return;
+            }
+            if (currentQcmIndex >= qcmList.length) currentQcmIndex = 0;
+            const q = qcmList[currentQcmIndex];
+            stage.innerHTML = `
+                <div class="fc-meta-row"><span><strong>${q.subject}</strong></span><span>QCM ${currentQcmIndex + 1}/${qcmList.length}</span></div>
+                <div class="fc-question-box">${q.question}</div>
+                <div id="qcm-opts" style="display:flex; flex-direction:column; gap:8px;"></div>
+                <div style="display:flex; justify-content:flex-end;"><button class="tool-btn accent" id="qcm-next">Suivant →</button></div>
+            `;
+            const opts = document.getElementById('qcm-opts');
+            q.options.forEach((opt, i) => {
+                const b = document.createElement('button');
+                b.className = 'qcm-option-btn';
+                b.textContent = opt;
+                b.onclick = () => {
+                    opts.querySelectorAll('button').forEach(x => x.disabled = true);
+                    if (i === q.correctIndex) { b.classList.add('correct'); q.failed = false; }
+                    else { b.classList.add('wrong'); if (opts.children[q.correctIndex]) opts.children[q.correctIndex].classList.add('correct'); q.failed = true; }
+                    storageSet(KEYS.QCM, qcmList);
+                    renderSuggestions();
+                };
+                opts.appendChild(b);
+            });
+            document.getElementById('qcm-next').onclick = () => { currentQcmIndex = (currentQcmIndex + 1) % qcmList.length; renderQcmStage(); };
+        }
+
+        function switchReviserView(mode) {
+            document.getElementById('reviser-cards-view').style.display = mode === 'cards' ? 'flex' : 'none';
+            document.getElementById('reviser-qcm-view').style.display = mode === 'qcm' ? 'flex' : 'none';
+            document.getElementById('reviser-create-qcm-view').style.display = mode === 'create' ? 'flex' : 'none';
+        }
+
+        document.getElementById('mode-btn-cards').onclick = () => { switchReviserView('cards'); renderFlashcardsStage(); };
+        document.getElementById('mode-btn-qcm').onclick = () => { switchReviserView('qcm'); renderQcmStage(); };
+        document.getElementById('mode-btn-add-qcm').onclick = () => switchReviserView('create');
+
+        document.getElementById('btn-save-qcm').onclick = () => {
+            const subject = document.getElementById('qcm-input-subject').value.trim() || 'Général';
+            const question = document.getElementById('qcm-input-question').value.trim();
+            const options = [0, 1, 2, 3].map(i => document.getElementById(`qcm-opt-${i}`).value.trim()).filter(Boolean);
+            const correctIndex = Math.min(Number(document.getElementById('qcm-correct-idx').value), Math.max(0, options.length - 1));
+            if (!question || options.length < 2) return alert('Indique une question et au moins 2 choix.');
+            qcmList.push({ id: generateId('qcm'), subject, question, options, correctIndex, failed: false });
+            storageSet(KEYS.QCM, qcmList);
+            document.getElementById('qcm-input-question').value = '';
+            [0, 1, 2, 3].forEach(i => document.getElementById(`qcm-opt-${i}`).value = '');
+            switchReviserView('qcm');
+            currentQcmIndex = qcmList.length - 1;
+            renderQcmStage();
+        };
+
+        let timerId = null;
+        let remainingSec = 25 * 60;
+        let elapsedSec = 0;
+        const timerDisp = document.getElementById('timer-display');
+        const timerMinsInp = document.getElementById('timer-minutes');
+
+        function renderClock() {
+            const m = Math.floor(remainingSec / 60).toString().padStart(2, '0');
+            const s = (remainingSec % 60).toString().padStart(2, '0');
+            timerDisp.textContent = `${m}:${s}`;
+        }
+
+        timerMinsInp.onchange = () => {
+            if (timerId) return;
+            remainingSec = Math.max(1, Number(timerMinsInp.value) || 25) * 60;
+            elapsedSec = 0;
+            renderClock();
+        };
+
+        document.getElementById('btn-timer-start').onclick = () => {
+            if (timerId) return;
+            timerId = setInterval(() => {
+                if (remainingSec > 0) {
+                    remainingSec--;
+                    elapsedSec++;
+                    renderClock();
+                } else {
+                    clearInterval(timerId);
+                    timerId = null;
+                    recordStudyTime(document.getElementById('timer-subject').value.trim(), elapsedSec);
+                    elapsedSec = 0;
+                    alert('Temps enregistré dans Suivi.');
+                }
+            }, 1000);
+        };
+
+        document.getElementById('btn-timer-pause').onclick = () => { clearInterval(timerId); timerId = null; };
+        document.getElementById('btn-timer-reset').onclick = () => {
+            clearInterval(timerId); timerId = null;
+            remainingSec = Math.max(1, Number(timerMinsInp.value) || 25) * 60;
+            elapsedSec = 0;
+            renderClock();
+        };
+        document.getElementById('btn-timer-save-suivi').onclick = () => {
+            clearInterval(timerId); timerId = null;
+            const configured = Math.max(1, Number(timerMinsInp.value) || 25) * 60;
+            const sec = elapsedSec > 0 ? elapsedSec : (configured - remainingSec > 0 ? configured - remainingSec : configured);
+            recordStudyTime(document.getElementById('timer-subject').value.trim(), sec);
+            alert(`${Math.max(1, Math.round(sec / 60))} min enregistrées dans Suivi.`);
+            elapsedSec = 0;
+            remainingSec = configured;
+            renderClock();
+        };
+
+        function refreshRevisionHub() {
+            renderSuggestions();
+            renderFlashcardsStage();
+            renderQcmStage();
+            renderClock();
+        }
+
+        const LEXICON = ['méthode', 'méthodologie', 'rigueur', 'régularité', 'irrégulier', 'approfondir', 'calculs', 'rédaction', 'attention', 'concentration', 'participation', 'bases', 'exercices', 'organisation', 'précision', 'autonomie', 'relecture'];
+
+        function extractKeywords(txt) {
+            if (!txt) return [];
+            const low = txt.toLowerCase();
+            const set = new Set();
+            LEXICON.forEach(w => { if (low.includes(w)) set.add(w); });
+            if (!set.size) {
+                const words = low.match(/[a-zàâäéèêëïîôùûüç]{6,}/g) || [];
+                const stop = ['travail', 'trimestre', 'élève', 'résultats', 'ensemble', 'niveau'];
+                words.forEach(w => { if (!stop.includes(w) && set.size < 6) set.add(w); });
+            }
+            return Array.from(set);
+        }
+
+        function drawSuiviChart(stats) {
+            const canvas = document.getElementById('suivi-chart-canvas');
+            const legend = document.getElementById('suivi-chart-legend');
+            if (!canvas || !legend) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            legend.innerHTML = '';
+
+            const pL = 44, pR = 20, pT = 18, pB = 30;
+            const plotW = canvas.width - pL - pR;
+            const plotH = canvas.height - pT - pB;
+
+            ctx.font = '11px sans-serif';
+            for (let m = 0; m <= 20; m += 5) {
+                const y = pT + plotH - (m / 20) * plotH;
+                ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--border-color').trim() || '#263042';
+                ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(canvas.width - pR, y); ctx.stroke();
+                ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim() || '#94a3b8';
+                ctx.fillText(`${m}/20`, 6, y + 4);
+            }
+
+            if (!stats.length) return;
+            const maxLen = Math.max(...stats.map(s => s.seriesPoints.length), 1);
+
+            stats.forEach(st => {
+                const item = document.createElement('div');
+                item.className = 'legend-item';
+                item.innerHTML = `<span class="legend-swatch" style="background:${st.color}"></span><span>${st.subject} (${st.average}/20)</span>`;
+                legend.appendChild(item);
+
+                ctx.strokeStyle = st.color;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                st.seriesPoints.forEach((v, i) => {
+                    const x = maxLen === 1 ? pL + plotW / 2 : pL + (i / (maxLen - 1)) * plotW;
+                    const y = pT + plotH - (Math.max(0, Math.min(20, v)) / 20) * plotH;
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+
+                st.seriesPoints.forEach((v, i) => {
+                    const x = maxLen === 1 ? pL + plotW / 2 : pL + (i / (maxLen - 1)) * plotW;
+                    const y = pT + plotH - (Math.max(0, Math.min(20, v)) / 20) * plotH;
+                    ctx.fillStyle = st.color;
+                    ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+                });
+            });
+        }
+
+        function renderSuivi() {
+            const tObj = suiviData[activeTrim];
+            if (!tObj) return;
+            document.getElementById('suivi-trim-title').textContent = `${tObj.label} — Évolution par matière`;
+            const { subjectStats, generalAvg } = computeTrimStats(tObj);
+            document.getElementById('suivi-general-avg').textContent = generalAvg !== null ? `Moyenne : ${generalAvg}/20` : 'Moyenne : --/20';
+            drawSuiviChart(subjectStats);
+
+            const avgBox = document.getElementById('suivi-subject-averages');
+            avgBox.innerHTML = subjectStats.length ? '' : `<p style="color:var(--text-muted); font-size:0.85rem;">Aucune note sur ce trimestre.</p>`;
+            subjectStats.forEach(s => {
+                avgBox.innerHTML += `<div class="avg-row"><span><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:${s.color}; margin-right:8px;"></span><strong>${s.subject}</strong> <small style="color:var(--text-muted);">(coeff ${s.coeffTotal})</small></span><strong>${s.average}/20</strong></div>`;
+            });
+
+            const logs = safeJsonParse(storageGet(KEYS.TIME), []);
+            const totSec = logs.reduce((acc, x) => acc + (Number(x.seconds) || 0), 0);
+            document.getElementById('suivi-total-hours').textContent = `${Math.floor(totSec / 3600)}h ${Math.floor((totSec % 3600) / 60).toString().padStart(2, '0')}min`;
+
+            const tbody = document.getElementById('suivi-grades-tbody');
+            tbody.innerHTML = '';
+            (tObj.grades || []).forEach(g => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${g.subject}</td><td>${g.value}/${g.outOf}</td><td>${normalizeOn20(g.value, g.outOf).toFixed(2)}/20</td><td>${g.coeff}</td><td><button class="tool-btn red" style="padding:4px 8px;">✕</button></td>`;
+                tr.querySelector('button').onclick = () => {
+                    tObj.grades = tObj.grades.filter(x => x.id !== g.id);
+                    storageSet(KEYS.SUIVI, suiviData);
+                    renderSuivi();
+                };
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('goal-target-avg').value = tObj.goalAvg || '';
+            document.getElementById('goal-notes').value = tObj.goalNotes || '';
+            document.getElementById('bulletin-comment-input').value = tObj.commentsText || '';
+
+            const kwEl = document.getElementById('suivi-keywords-list');
+            kwEl.innerHTML = (tObj.keywords && tObj.keywords.length)
+                ? tObj.keywords.map(k => `<span class="keyword-chip">${k}</span>`).join('')
+                : `<span style="font-size:0.8rem; color:var(--text-muted);">Aucun mot-clé.</span>`;
+
+            const bList = document.getElementById('suivi-bulletins-list');
+            bList.innerHTML = '';
+            (tObj.bulletins || []).forEach(b => {
+                bList.innerHTML += `<div class="bulletin-item"><span>📄 ${b.name}</span><span style="color:var(--text-muted);">${b.date}</span></div>`;
+            });
+
+            const p = readProfile() || {};
+            document.getElementById('suivi-motivation-phrase').textContent = p.motivation || MOTIVATION_QUOTES[quoteIndex];
+        }
+
+        document.querySelectorAll('.trim-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.trim-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeTrim = btn.getAttribute('data-trim');
+                renderSuivi();
+            };
+        });
+
+        document.getElementById('btn-add-grade').onclick = () => {
+            const subject = document.getElementById('grade-subject').value.trim();
+            const value = parseFloat(document.getElementById('grade-value').value);
+            const outOf = parseFloat(document.getElementById('grade-outof').value);
+            const coeff = parseFloat(document.getElementById('grade-coeff').value);
+            if (!subject || isNaN(value) || isNaN(outOf) || outOf <= 0 || isNaN(coeff) || coeff <= 0) return alert('Champs de note invalides.');
+            suiviData[activeTrim].grades.push({ id: generateId('g'), subject, value, outOf, coeff });
+            storageSet(KEYS.SUIVI, suiviData);
+            document.getElementById('grade-subject').value = '';
+            document.getElementById('grade-value').value = '';
+            renderSuivi();
+        };
+
+        document.getElementById('btn-save-goal').onclick = () => {
+            suiviData[activeTrim].goalAvg = document.getElementById('goal-target-avg').value;
+            suiviData[activeTrim].goalNotes = document.getElementById('goal-notes').value;
+            storageSet(KEYS.SUIVI, suiviData);
+            alert('Objectif enregistré.');
+        };
+
+        document.getElementById('btn-analyze-comment').onclick = () => {
+            const txt = document.getElementById('bulletin-comment-input').value;
+            suiviData[activeTrim].commentsText = txt;
+            suiviData[activeTrim].keywords = extractKeywords(txt);
+            storageSet(KEYS.SUIVI, suiviData);
+            renderSuivi();
+        };
+
+        const bulletinInput = document.getElementById('bulletin-file-input');
+        document.getElementById('btn-import-bulletin').onclick = () => bulletinInput.click();
+        bulletinInput.onchange = async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            let txt = file.name;
+            if (file.type.startsWith('text/') || /\.(csv|json|txt)$/i.test(file.name)) {
+                txt += ' ' + await file.text();
+            }
+            const tObj = suiviData[activeTrim];
+            tObj.bulletins = tObj.bulletins || [];
+            tObj.bulletins.unshift({ name: file.name, date: new Date().toLocaleDateString('fr-FR') });
+            tObj.commentsText = `${tObj.commentsText || ''} ${txt}`.trim();
+            tObj.keywords = extractKeywords(tObj.commentsText);
+            storageSet(KEYS.SUIVI, suiviData);
+            renderSuivi();
+            bulletinInput.value = '';
+        };
+
+        document.getElementById('btn-cycle-motivation').onclick = () => {
+            quoteIndex = (quoteIndex + 1) % MOTIVATION_QUOTES.length;
+            const phrase = MOTIVATION_QUOTES[quoteIndex];
+            document.getElementById('suivi-motivation-phrase').textContent = phrase;
+            document.getElementById('header-motivation').textContent = phrase;
+            const p = readProfile();
+            if (p) {
+                p.motivation = phrase;
+                writeProfile(p);
+            }
+        };
+
+        /* =========================================================
+           7. ONGLET 5 : PARAMÈTRES (COULEURS + COMPTE + GOOGLE)
+           ========================================================= */
+        function applyTheme(themeObj) {
+            const merged = { ...DEFAULT_THEME, ...(themeObj || {}) };
+            Object.entries(merged).forEach(([cssVar, hex]) => {
+                document.documentElement.style.setProperty(cssVar, hex);
+                const inp = document.querySelector(`#theme-customizer-grid input[data-css-var="${cssVar}"]`);
+                if (inp) inp.value = hex;
+            });
+            try { renderSuivi(); } catch {}
+        }
+
+        function initTheme() {
+            applyTheme(safeJsonParse(storageGet(KEYS.THEME), null));
+            document.querySelectorAll('#theme-customizer-grid input[type="color"]').forEach(inp => {
+                inp.addEventListener('input', (e) => {
+                    const v = e.target.getAttribute('data-css-var');
+                    document.documentElement.style.setProperty(v, e.target.value);
+                    const cur = safeJsonParse(storageGet(KEYS.THEME), {});
+                    cur[v] = e.target.value;
+                    storageSet(KEYS.THEME, cur);
+                    try { renderSuivi(); } catch {}
+                });
+            });
+            document.getElementById('btn-reset-theme').onclick = () => {
+                storageRemove(KEYS.THEME);
+                applyTheme(DEFAULT_THEME);
+            };
+        }
+
+        function updateSessionUI() {
+            const s = safeJsonParse(storageGet(KEYS.SESSION), { loggedIn: true, email: 'Local' });
+            document.getElementById('session-state-label').textContent = s.loggedIn ? 'Connecté' : 'Déconnecté';
+            document.getElementById('session-user-email').textContent = s.email || 'Local';
+        }
+
+        document.getElementById('btn-login').onclick = () => {
+            const email = prompt('Identifiant / Email :', 'eden@studyflow.local');
+            if (!email) return;
+            storageSet(KEYS.SESSION, { loggedIn: true, email: email.trim() });
+            updateSessionUI();
+            loadProfile();
+        };
+
+        document.getElementById('btn-logout').onclick = () => {
+            const s = safeJsonParse(storageGet(KEYS.SESSION), { loggedIn: true, email: 'Local' });
+            storageSet(KEYS.SESSION, { ...s, loggedIn: false });
+            updateSessionUI();
+            alert('Déconnecté (Log Out).');
+        };
+
+        function buildBackup() {
+            const dump = { ...MEMORY_STORE };
+            try {
+                for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    if (k && k.startsWith('studyflow_')) dump[k] = localStorage.getItem(k);
+                }
+            } catch {}
+            return { app: 'StudyFlow', exportedAt: new Date().toISOString(), data: dump };
+        }
+
+        document.getElementById('btn-google-save').onclick = () => {
+            const clientId = document.getElementById('google-client-id-input').value.trim();
+            if (clientId) storageSet(KEYS.GOOGLE_CLIENT, clientId);
+            const blob = new Blob([JSON.stringify(buildBackup(), null, 2)], { type: 'application/json' });
+
+            if (clientId && window.google && window.google.accounts && window.google.accounts.oauth2) {
+                const tc = window.google.accounts.oauth2.initTokenClient({
+                    client_id: clientId,
+                    scope: 'https://www.googleapis.com/auth/drive.file profile email',
+                    callback: async (resp) => {
+                        if (resp && resp.access_token) {
+                            const meta = { name: `studyflow-google-${Date.now()}.json`, mimeType: 'application/json' };
+                            const form = new FormData();
+                            form.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
+                            form.append('file', blob);
+                            const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+                                method: 'POST',
+                                headers: { Authorization: `Bearer ${resp.access_token}` },
+                                body: form
+                            });
+                            if (r.ok) {
+                                storageSet(KEYS.SESSION, { loggedIn: true, email: 'Compte Google' });
+                                updateSessionUI();
+                                return alert('Sauvegarde envoyée sur Google Drive.');
+                            }
+                        }
+                        alert('Connexion Google non aboutie.');
+                    }
+                });
+                tc.requestAccessToken();
+                return;
+            }
+
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `studyflow-google-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            alert('Fichier de sauvegarde téléchargé (prêt pour Google Drive).');
+        };
+
+        document.getElementById('btn-delete-account-data').onclick = () => {
+            if (!confirm('Supprimer définitivement toutes les données du compte ?')) return;
+            Object.values(KEYS).forEach(k => storageRemove(k));
+            try { window.name = ''; } catch {}
+            if (window.indexedDB && indexedDB.deleteDatabase) {
+                try { indexedDB.deleteDatabase('StudyFlowPDFs'); } catch {}
+            }
+            location.reload();
+        };
+
+        document.getElementById('btn-export-json').onclick = () => {
+            const blob = new Blob([JSON.stringify(buildBackup(), null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'studyflow-backup.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        };
+
+        const importJsonEl = document.getElementById('import-json-file');
+        document.getElementById('btn-import-json').onclick = () => importJsonEl.click();
+        importJsonEl.onchange = async (e) => {
+            const f = e.target.files[0];
+            if (!f) return;
+            try {
+                const parsed = JSON.parse(await f.text());
+                const map = parsed.data || parsed;
+                Object.entries(map).forEach(([k, v]) => {
+                    if (k.startsWith('studyflow_')) storageSet(k, typeof v === 'string' ? v : JSON.stringify(v));
+                });
+                location.reload();
+            } catch {
+                alert('Fichier JSON invalide.');
+            }
+        };
+
+        /* =========================================================
+           DÉMARRAGE GLOBAL
+           ========================================================= */
+        (async function init() {
+            loadProfile();
+            await initPdfDB();
+            loadTree();
+            renderTree();
+            loadFlowNotes();
+            refreshRevisionHub();
+            initTheme();
+            updateSessionUI();
+            const savedCid = storageGet(KEYS.GOOGLE_CLIENT);
+            if (savedCid) document.getElementById('google-client-id-input').value = savedCid;
+        })();
+    </script>
+</body>
+</html>
