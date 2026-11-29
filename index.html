@@ -169,16 +169,27 @@
             background: var(--bg-input);
             border: 1px solid var(--border-color);
             color: var(--text-main);
-            padding: 7px 11px;
+            padding: 6px 10px;
             border-radius: 7px;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             font-weight: 600;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
+            line-height: 1.25;
             transition: background 0.15s ease;
         }
+
+        .tool-btn sup,
+        .tool-btn sub {
+            font-size: 0.7em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+        }
+        .tool-btn sup { top: -0.42em; }
+        .tool-btn sub { bottom: -0.22em; }
 
         .tool-btn:hover { background: var(--bg-hover); }
         .tool-btn.accent { background: var(--accent-blue); border-color: var(--accent-blue-hover); }
@@ -203,8 +214,8 @@
         .cours-layout { display: flex; flex: 1; min-height: calc(100vh - 110px); }
 
         .cours-sidebar {
-            width: 320px;
-            min-width: 250px;
+            width: 310px;
+            min-width: 240px;
             background: var(--bg-menu-1);
             border-right: 1px solid var(--border-color);
             display: flex;
@@ -321,7 +332,7 @@
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
         }
 
         .editor-title-group { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 220px; flex-wrap: wrap; }
@@ -345,12 +356,12 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 4px;
-            max-width: 560px;
+            max-width: 540px;
         }
 
         .swatch {
-            width: 15px;
-            height: 15px;
+            width: 14px;
+            height: 14px;
             border-radius: 50%;
             border: 1.5px solid rgba(255, 255, 255, 0.35);
             cursor: pointer;
@@ -359,7 +370,7 @@
 
         .swatch:hover { transform: scale(1.18); }
 
-        .editor-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; max-width: 980px; width: 100%; margin: 0 auto; }
+        .editor-body { padding: 18px; display: flex; flex-direction: column; gap: 12px; max-width: 980px; width: 100%; margin: 0 auto; }
         .rem-list { display: flex; flex-direction: column; gap: 8px; }
 
         .rem-line {
@@ -368,6 +379,7 @@
             gap: 8px;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
+            border-left-width: 3px;
             border-radius: 8px;
             padding: 8px 10px;
         }
@@ -410,15 +422,16 @@
         .libre-doc-surface sub { bottom: -0.22em; }
 
         .libre-doc-surface {
-            min-height: 220px;
+            min-height: 150px;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
+            border-left-width: 4px;
             border-radius: 10px;
-            padding: 16px 20px;
+            padding: 14px 18px;
             color: var(--text-main);
-            font-size: 0.98rem;
+            font-size: 0.96rem;
             outline: none;
-            line-height: 1.6;
+            line-height: 1.55;
         }
 
         .libre-doc-surface:focus {
@@ -426,13 +439,17 @@
         }
 
         .libre-doc-surface p {
-            margin-bottom: 10px;
+            margin-bottom: 8px;
+        }
+
+        .libre-doc-surface p:last-child {
+            margin-bottom: 0;
         }
 
         .libre-doc-surface table.inline-doc-table {
             width: 100%;
             border-collapse: collapse;
-            margin: 14px 0;
+            margin: 10px 0;
             font-size: 0.9rem;
             background: var(--bg-menu-2);
         }
@@ -440,8 +457,8 @@
         .libre-doc-surface table.inline-doc-table th,
         .libre-doc-surface table.inline-doc-table td {
             border: 1px solid var(--border-color);
-            padding: 8px 10px;
-            min-width: 90px;
+            padding: 7px 10px;
+            min-width: 80px;
             vertical-align: top;
         }
 
@@ -464,7 +481,7 @@
         }
 
         .linked-flashcards-box {
-            margin-top: 6px;
+            margin-top: 4px;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 10px;
@@ -1168,8 +1185,8 @@
     <script>
         const KEYS = {
             PROFILE: 'studyflow_user_profile_v1',
-            TREE: 'studyflow_cours_tree_v5',
-            FLOWNOTES: 'studyflow_flownotes_v4',
+            TREE: 'studyflow_cours_tree_v6',
+            FLOWNOTES: 'studyflow_flownotes_v5',
             EDT: 'studyflow_timetable_v1',
             WORK_HOURS: 'studyflow_work_hours_v1',
             CARD_RATINGS: 'studyflow_card_ratings_v1',
@@ -1446,7 +1463,7 @@
                             { id: 'fn_line_1', text: 'Ligne FlowNote : Δ = b<sup>2</sup> - 4ac', flashcard: { q: 'Discriminant ?', a: 'b<sup>2</sup> - 4ac' } },
                             { id: 'fn_line_2', text: 'Formule chimique de l’eau : H<sub>2</sub>O', flashcard: null }
                         ],
-                        htmlContent: '<p>Zone de document FlowNote : clique sur <strong>▦ Tableau</strong> pour insérer un tableau directement à l’endroit du curseur.</p><table class="inline-doc-table"><thead><tr><th>Grandeur</th><th>Symbole</th><th>Unité</th></tr></thead><tbody><tr><td>Vitesse</td><td>v</td><td>m·s<sup>-1</sup></td></tr><tr><td>Eau</td><td>H<sub>2</sub>O</td><td>mol</td></tr></tbody></table><p>Suite du texte après le tableau.</p>'
+                        htmlContent: '<p>Texte FlowNote : clique sur <strong>▦ Tableau</strong> pour insérer un tableau à l’endroit du curseur.</p>'
                     }
                 ]
             };
@@ -1769,7 +1786,7 @@
                 </div>
                 <div class="editor-body">
                     <div class="rem-list" id="fn-items-list"></div>
-                    <div class="libre-doc-surface" id="fn-doc-surface" contenteditable="true">${sheet.htmlContent}</div>
+                    <div class="libre-doc-surface" id="fn-doc-surface" style="border-left-color:${sheetColor};" contenteditable="true">${sheet.htmlContent}</div>
                     <div class="linked-flashcards-box">
                         <h4>FlowCards liées à ce document</h4>
                         <div class="fc-grid" id="fn-linked-flashcards"></div>
@@ -1938,6 +1955,7 @@
             sheet.items.forEach((item, idx) => {
                 const line = document.createElement('div');
                 line.className = 'rem-line';
+                line.style.borderLeftColor = sheetColor;
                 const bullet = document.createElement('span');
                 bullet.className = 'rem-bullet';
                 bullet.style.background = sheetColor;
@@ -2242,7 +2260,7 @@
             let linkedCount = 0;
 
             node.items.forEach((item, idx) => {
-                const line = document.createElement('div'); line.className = 'rem-line';
+                const line = document.createElement('div'); line.className = 'rem-line'; line.style.borderLeftColor = node.color || '#3b82f6';
                 const bullet = document.createElement('span'); bullet.className = 'rem-bullet'; bullet.style.background = node.color || '#3b82f6';
                 line.appendChild(bullet);
 
