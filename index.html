@@ -250,7 +250,6 @@
         .fc-card-mini { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px; font-size: 0.85rem; }
         .pdf-viewer-frame { width: 100%; height: 75vh; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: #1a1f2b; }
 
-        /* FlowNotes */
         .fn-sidebar { width: 265px; display: flex; flex-direction: column; }
         .fn-suite-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 12px; border-bottom: 1px solid var(--border-color); }
         .fn-suite-btn {
@@ -275,54 +274,32 @@
         .fn-export-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
         .fn-export-select { background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-main); padding: 6px 10px; border-radius: var(--radius-sm); font-size: 0.82rem; }
 
-        /* Barre LibreOffice / Word */
         .lo-toolbar {
             display: flex; flex-direction: column; gap: 6px;
             background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 8px 12px;
         }
-        .lo-row {
-            display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
-        }
-        .lo-sep {
-            width: 1px; height: 22px; background: var(--border-color); margin: 0 3px;
-        }
+        .lo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+        .lo-sep { width: 1px; height: 22px; background: var(--border-color); margin: 0 3px; }
         .sci-helper-bar {
             display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
             background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 8px 12px; font-size: 0.82rem;
         }
         .sci-helper-bar input { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--text-main); padding: 5px 8px; width: 70px; font-size: 0.82rem; }
 
-        /* Bureau & Feuille A4 LibreOffice / Word */
         .a4-desk {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px 12px;
-            background: #1a202c;
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-md);
-            overflow-x: auto;
+            display: flex; flex-direction: column; align-items: center;
+            padding: 20px 12px; background: #1a202c;
+            border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow-x: auto;
         }
 
         .a4-sheet {
-            width: 210mm;
-            max-width: 100%;
-            min-height: 297mm;
-            background-color: var(--bg-sheet);
-            color: var(--text-sheet);
-            padding: 22mm 20mm;
-            border-radius: 2px;
-            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
-            border: 1px solid #cbd5e1;
-            outline: none;
-            word-wrap: break-word;
-            overflow-wrap: break-word;
+            width: 210mm; max-width: 100%; min-height: 297mm;
+            background-color: var(--bg-sheet); color: var(--text-sheet);
+            padding: 22mm 20mm; border-radius: 2px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65); border: 1px solid #cbd5e1;
+            outline: none; word-wrap: break-word; overflow-wrap: break-word;
         }
-        .a4-sheet:empty::before {
-            content: attr(data-placeholder);
-            opacity: 0.45;
-            pointer-events: none;
-        }
+        .a4-sheet:empty::before { content: attr(data-placeholder); opacity: 0.45; pointer-events: none; }
         .a4-sheet h1 { font-size: 1.8em; margin-bottom: 0.4em; }
         .a4-sheet h2 { font-size: 1.4em; margin-bottom: 0.35em; }
         .a4-sheet h3 { font-size: 1.15em; margin-bottom: 0.3em; }
@@ -342,18 +319,12 @@
         .arrow-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
         .book-page-frame {
-            width: 210mm;
-            max-width: 100%;
-            min-height: 297mm;
-            background-color: var(--bg-sheet);
-            color: var(--text-sheet);
-            border-radius: 3px 12px 12px 3px;
-            padding: 22mm 20mm;
+            width: 210mm; max-width: 100%; min-height: 297mm;
+            background-color: var(--bg-sheet); color: var(--text-sheet);
+            border-radius: 3px 12px 12px 3px; padding: 22mm 20mm;
             box-shadow: inset 12px 0 22px rgba(0, 0, 0, 0.14), 0 14px 32px rgba(0, 0, 0, 0.55);
-            border: 1px solid #cbd5e1;
-            border-left: 8px solid var(--accent-blue);
-            transform-origin: left center;
-            outline: none;
+            border: 1px solid #cbd5e1; border-left: 8px solid var(--accent-blue);
+            transform-origin: left center; outline: none;
         }
         .turn-next { animation: pageTurnNext 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
         .turn-prev { animation: pageTurnPrev 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -537,7 +508,6 @@
                             </div>
                         </div>
 
-                        <!-- Barre complète type LibreOffice Writer / Word -->
                         <div class="lo-toolbar">
                             <div class="lo-row">
                                 <select class="fn-export-select" id="lo-block-style" title="Style de paragraphe">
@@ -602,7 +572,6 @@
 
                                 <span class="lo-sep"></span>
 
-                                <!-- Réglage direct du fond de feuille juste au-dessus -->
                                 <label class="tool-btn accent" title="Changer le fond de la feuille">
                                     <span>📄 Fond feuille</span>
                                     <input type="color" id="fn-sheet-bg" value="#ffffff" style="width:20px; height:18px; border:none; background:transparent; cursor:pointer;">
@@ -1036,9 +1005,6 @@
             });
         }
 
-        /* =========================================================
-           ÉTAT GLOBAL EN MÉMOIRE POUR L'ARBORESCENCE COURS (FIABLE 100%)
-           ========================================================= */
         function createDefaultTree() {
             return [
                 {
@@ -1484,9 +1450,6 @@
             r.readAsDataURL(f);
         };
 
-        /* =========================================================
-           FLOWNOTES (ÉDITEUR LIBREOFFICE WYSIWYG + ENVOI DIRECT COURS)
-           ========================================================= */
         let activeSuite = 'flowdocs', currentDraft = null, bookPageIndex = 0, slideIndex = 0, pageTurnAnimClass = '', fnPendingFlashcards = [];
 
         function createEmptyDraft(suite) {
@@ -1719,13 +1682,14 @@
             renderFlownotesSidebar();
         };
 
-        /* ENVOI GARANTI VERS L'ARBORESCENCE COURS */
         document.getElementById('fn-btn-send-cours').onclick = () => {
             syncDraftFromDom();
-            const title = (document.getElementById('fn-doc-title').value || currentDraft.title || '').trim() || `Cours ${new Date().toLocaleDateString('fr-FR')}`;
-            const tfId = document.getElementById('fn-target-folder').value;
+            const titleInput = document.getElementById('fn-doc-title');
+            const title = ((titleInput && titleInput.value) || (currentDraft && currentDraft.title) || '').trim() || `Cours ${new Date().toLocaleTimeString('fr-FR')}`;
+            const targetSelect = document.getElementById('fn-target-folder');
+            const tfId = targetSelect ? targetSelect.value : '';
 
-            const fcItems = fnPendingFlashcards
+            const fcItems = (fnPendingFlashcards || [])
                 .filter(fc => (fc.q || '').trim() && (fc.a || '').trim())
                 .map(fc => ({
                     id: generateId('rem'),
@@ -1736,7 +1700,7 @@
             let htmlContent = '';
             if (activeSuite === 'flowdocs') {
                 const ed = document.getElementById('a4-sheet-editor');
-                htmlContent = (ed ? ed.innerHTML : currentDraft.docHtml) || '<p>(Cours vide)</p>';
+                htmlContent = (ed ? ed.innerHTML : currentDraft.docHtml) || '<p></p>';
             } else if (activeSuite === 'flowbooks') {
                 htmlContent = (currentDraft.pages || []).map((p, i) => `<h3>Page ${i + 1}</h3><div>${p}</div><hr>`).join('');
             } else if (activeSuite === 'flowpresents') {
@@ -1758,7 +1722,7 @@
                 id: generateId('note'),
                 type: 'rich_doc',
                 title: title,
-                color: targetFolder?.color || '#3b82f6',
+                color: (targetFolder && targetFolder.color) || '#3b82f6',
                 expanded: true,
                 htmlContent: htmlContent,
                 sheetBg: sheetBg,
@@ -1768,9 +1732,9 @@
             };
 
             if (targetFolder && targetFolder.type === 'folder') {
-                targetFolder.children = targetFolder.children || [];
+                targetFolder.children = Array.isArray(targetFolder.children) ? targetFolder.children : [];
                 targetFolder.expanded = true;
-                targetFolder.children.push(newCourseNode);
+                targetFolder.children.unshift(newCourseNode);
             } else {
                 tree.unshift(newCourseNode);
             }
@@ -1786,11 +1750,18 @@
             renderTree();
             renderEditor();
 
+            const pane = document.getElementById('cours-editor-pane');
+            if (pane) {
+                const notice = document.createElement('div');
+                notice.style.cssText = 'background:#194a33;color:#e2e8f0;padding:10px 16px;font-size:0.88rem;font-weight:600;border-bottom:1px solid #2e7d57;';
+                notice.textContent = `Ajouté dans l'arborescence Cours : "${title}"`;
+                pane.prepend(notice);
+            }
+
             const rowEl = document.querySelector(`.tree-row[data-node-id="${newCourseNode.id}"]`);
             if (rowEl) rowEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
         };
 
-        /* Commandes LibreOffice */
         document.querySelectorAll('[data-exec]').forEach(btn => {
             btn.addEventListener('mousedown', (e) => e.preventDefault());
             btn.addEventListener('click', () => execLibreOfficeCmd(btn.getAttribute('data-exec')));
@@ -1819,7 +1790,6 @@
         document.getElementById('fn-insert-vec').onclick = () => insertTextInActiveEditor('$\\vec{u}$');
         document.getElementById('fn-sym-select').onchange = (e) => { if (e.target.value) { insertTextInActiveEditor(e.target.value); e.target.value = ''; } };
 
-        /* Réviser */
         function collectAllFlashcardsFromTree(nodes, folderTitle = 'Général', out = []) {
             for (const n of (nodes || [])) {
                 const cf = n.type === 'folder' ? n.title : folderTitle;
@@ -1932,7 +1902,6 @@
             storageSet(KEYS.TIME, td); renderSuivi();
         };
 
-        /* Suivi */
         let currentTrimester = 't1', motivationIndex = 0;
         function getSuiviData() {
             const dt = () => ({ grades: [], targetAvg: '', goalNotes: '', keywords: [], bulletins: [] });
@@ -2061,7 +2030,6 @@
         };
         document.getElementById('btn-cycle-motivation').onclick = () => { motivationIndex = (motivationIndex + 1) % MOTIVATION_QUOTES.length; renderSuivi(); };
 
-        /* Profil, Session & Paramètres */
         const getSessionState = () => safeJsonParse(storageGet(KEYS.SESSION), { loggedIn: true, email: 'Local', provider: 'local' });
         function renderSessionStatus() {
             const st = getSessionState();
