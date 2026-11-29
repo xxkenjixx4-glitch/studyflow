@@ -331,7 +331,7 @@
             color: var(--page-fg, #0f172a);
             border: 1px solid var(--page-border, #cbd5e1);
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-            padding: 16mm 18mm 12mm;
+            padding: 15mm 18mm 10mm;
             display: flex;
             flex-direction: column;
             overflow: hidden;
@@ -343,35 +343,48 @@
         .paper-sheet[data-style="flowdesigns"] {
             --paper-w: 210mm;
             --paper-h: 148mm;
-            padding: 11mm 14mm 9mm;
+            padding: 10mm 14mm 8mm;
         }
 
-        /* FlowBooks : effet cahier (spirales à gauche + format configurable) */
+        /* FlowBooks : effet cahier (spirales + marge + interligne cahier) */
         .paper-sheet[data-style="flowbooks"] {
-            padding: 16mm 18mm 12mm 28mm;
-            background-image: radial-gradient(circle, rgba(15, 23, 42, 0.16) 1px, transparent 1px);
+            padding: 15mm 18mm 10mm 30mm;
+            background-image: linear-gradient(to bottom, rgba(148, 163, 184, 0.24) 1px, transparent 1px);
             background-size: 100% 24px;
+        }
+
+        .paper-sheet[data-style="flowbooks"]::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 24px;
+            width: 1px;
+            background: rgba(220, 38, 38, 0.45);
+            pointer-events: none;
+            z-index: 2;
         }
 
         .notebook-rings {
             position: absolute;
-            top: 12px;
-            bottom: 12px;
-            left: 8px;
-            width: 14px;
+            top: 10px;
+            bottom: 10px;
+            left: 6px;
+            width: 15px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             pointer-events: none;
+            z-index: 4;
         }
 
         .notebook-ring {
-            width: 14px;
+            width: 15px;
             height: 8px;
             border-radius: 4px;
-            border: 2px solid #475569;
-            background: #94a3b8;
-            box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.25);
+            border: 2px solid #334155;
+            background: linear-gradient(90deg, #64748b, #cbd5e1, #475569);
+            box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
         }
 
         .paper-stage-wrap {
@@ -423,20 +436,20 @@
             inset: 0;
             width: 100%;
             height: 100%;
-            z-index: 5;
+            z-index: 6;
             pointer-events: none;
             touch-action: none;
         }
         .design-draw-canvas.drawing-active {
             pointer-events: auto;
             cursor: crosshair;
-            z-index: 10;
+            z-index: 15;
         }
 
         /* Numéro de page en bas de feuille */
         .paper-page-footer {
             font-size: 10.5px;
-            opacity: 0.65;
+            opacity: 0.7;
             text-align: center;
             padding-top: 4px;
             margin-top: 4px;
@@ -444,7 +457,7 @@
             user-select: none;
             flex-shrink: 0;
             position: relative;
-            z-index: 6;
+            z-index: 8;
         }
 
         .lo-media-item {
@@ -453,6 +466,7 @@
             margin: 4px 6px;
             position: relative;
             max-width: 100%;
+            z-index: 7;
         }
         .lo-media-item img {
             display: block;
@@ -470,6 +484,7 @@
             vertical-align: middle;
             margin: 4px 6px;
             position: relative;
+            z-index: 7;
         }
         .lo-shape-box svg { width: 100%; height: 100%; display: block; }
 
@@ -542,6 +557,7 @@
             border-radius: 6px;
             padding: 28px 36px;
             overflow-y: auto;
+            position: relative;
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
         }
 
@@ -1114,7 +1130,6 @@
         let selectedCoursId = null;
         let currentFocusedEditor = null;
         let currentFocusedPageIdx = 0;
-        let activeDocForMedia = null;
         let activeSaveForMedia = null;
         let activeRerenderForMedia = null;
         let drawModeEnabled = false;
@@ -1327,7 +1342,6 @@
             return `<svg viewBox="0 0 120 80"><rect x="8" y="10" width="104" height="60" rx="4" fill="${fillHex}" stroke="${strokeHex}" stroke-width="3"/></svg>`;
         }
 
-        /* Insertion d'image via fichier */
         document.getElementById('inline-img-file-input').onchange = (e) => {
             const f = e.target.files[0];
             e.target.value = '';
@@ -1366,7 +1380,12 @@
             slideEl.style.color = presentDoc.pageFg;
             slideEl.style.borderColor = presentDoc.pageBorder;
             slideEl.style.fontFamily = presentDoc.fontFamily;
-            slideEl.innerHTML = `${pg.html || ''}${pg.drawing ? `<img src="${pg.drawing}" style="max-width:100%; height:auto; margin-top:8px; display:block;" alt="">` : ''}`;
+            slideEl.innerHTML = `
+                <div style="position:relative;">
+                    <div>${pg.html || ''}</div>
+                    ${pg.drawing ? `<img src="${pg.drawing}" style="position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none;" alt="">` : ''}
+                </div>
+            `;
             renderTex(slideEl);
 
             slideEl.classList.remove('tr-fade', 'tr-slide', 'tr-zoom');
@@ -1524,7 +1543,6 @@
 
             const rerenderSelf = () => renderLibreOfficeSheetView(host, doc, onSave, onSidebarUpdate);
 
-            activeDocForMedia = doc;
             activeSaveForMedia = commitPages;
             activeRerenderForMedia = rerenderSelf;
 
@@ -1575,7 +1593,7 @@
                 if (isDesign) {
                     const canvas = document.createElement('canvas');
                     canvas.className = 'design-draw-canvas' + (drawModeEnabled ? ' drawing-active' : '');
-                    canvas.width = 740;
+                    canvas.width = 720;
                     canvas.height = 420;
                     const ctx = canvas.getContext('2d');
                     if (pg.drawing) {
@@ -1639,7 +1657,6 @@
                     stageWrap.appendChild(canvas);
                 }
 
-                /* Numéro de page en bas */
                 const footerNum = document.createElement('div');
                 footerNum.className = 'paper-page-footer';
                 footerNum.textContent = `Page ${idx + 1} / ${doc.pages.length}`;
