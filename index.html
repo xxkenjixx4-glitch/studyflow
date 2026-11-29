@@ -188,7 +188,6 @@
         .tool-btn.amber { background: var(--accent-amber); border-color: #9e6118; }
         .tool-btn.active-toggle { outline: 2px solid var(--text-main); }
 
-        /* 1. COURS & FLOWNOTES */
         .cours-layout { display: flex; flex: 1; min-height: calc(100vh - 110px); }
 
         .cours-sidebar {
@@ -260,19 +259,19 @@
         .folder-svg-icon { width: 18px; height: 18px; flex-shrink: 0; display: inline-block; }
 
         .sheet-icon-badge {
-            width: 20px;
+            width: 22px;
             height: 20px;
             border-radius: 5px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: 700;
             flex-shrink: 0;
             border: 1px solid rgba(255, 255, 255, 0.16);
         }
 
-        .sheet-icon-badge.large { width: 26px; height: 26px; border-radius: 7px; font-size: 0.9rem; }
+        .sheet-icon-badge.large { width: 28px; height: 26px; border-radius: 7px; font-size: 0.85rem; }
         .tree-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
 
         .tree-badge-fc {
@@ -401,7 +400,6 @@
             bottom: -0.22em;
         }
 
-        /* TABLEAUX DANS FLOWNOTES */
         .note-tables-section {
             display: flex;
             flex-direction: column;
@@ -495,7 +493,6 @@
 
         .pdf-viewer-frame { width: 100%; height: 72vh; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); }
 
-        /* 2. EMPLOI DU TEMPS & HEURES DE TRAVAIL */
         .edt-wrapper {
             padding: 20px;
             display: flex;
@@ -606,7 +603,6 @@
             flex-wrap: wrap;
         }
 
-        /* 3. RÉVISER */
         .reviser-layout { display: flex; flex: 1; min-height: calc(100vh - 110px); }
 
         .reviser-left {
@@ -685,7 +681,6 @@
         .qcm-option-btn.correct { background: var(--accent-green); border-color: #2e8b5e; }
         .qcm-option-btn.wrong { background: var(--accent-red); border-color: #a8323c; }
 
-        /* 4. SUIVI */
         .suivi-wrapper { padding: 20px; display: flex; flex-direction: column; gap: 18px; max-width: 1200px; width: 100%; margin: 0 auto; }
         .trimester-switcher { display: flex; gap: 8px; flex-wrap: wrap; }
 
@@ -761,7 +756,6 @@
 
         .motivation-box { background: var(--bg-input); border-left: 4px solid var(--accent-blue-hover); border-radius: 8px; padding: 14px; font-size: 0.95rem; font-style: italic; }
 
-        /* 5. PARAMÈTRES */
         .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .settings-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
         .settings-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -855,7 +849,6 @@
             <button class="tab-btn" data-tab="tab-parametres">6. Paramètres</button>
         </nav>
 
-        <!-- 1. COURS -->
         <section id="tab-cours" class="tab-content active">
             <div class="cours-layout">
                 <aside class="cours-sidebar">
@@ -875,7 +868,6 @@
             </div>
         </section>
 
-        <!-- 2. FLOWNOTES (ONGLET DIRECT) -->
         <section id="tab-flownotes-top" class="tab-content">
             <div class="cours-layout">
                 <aside class="cours-sidebar">
@@ -888,7 +880,6 @@
             </div>
         </section>
 
-        <!-- 3. EMPLOI DU TEMPS & HEURES DE TRAVAIL -->
         <section id="tab-edt" class="tab-content">
             <div class="edt-wrapper">
                 <div class="edt-grid-top">
@@ -951,7 +942,6 @@
             </div>
         </section>
 
-        <!-- 4. RÉVISER -->
         <section id="tab-reviser" class="tab-content">
             <div class="reviser-layout">
                 <aside class="reviser-left">
@@ -1021,7 +1011,6 @@
             </div>
         </section>
 
-        <!-- 5. SUIVI -->
         <section id="tab-suivi" class="tab-content">
             <div class="suivi-wrapper">
                 <div class="trimester-switcher">
@@ -1114,7 +1103,6 @@
             </div>
         </section>
 
-        <!-- 6. PARAMÈTRES -->
         <section id="tab-parametres" class="tab-content">
             <div class="suivi-wrapper">
                 <div class="settings-grid">
@@ -1401,7 +1389,7 @@
                     children: [{
                         id: 'note_second_degre', type: 'note', title: 'Second degré et discriminant', color: '#2563eb', expanded: true,
                         items: [
-                            { id: 'rem_1', text: 'Formule du discriminant : x<sup>2</sup> → Δ = b<sup>2</sup> - 4ac', flashcard: { q: 'Formule du discriminant ?', a: 'Δ = b<sup>2</sup> - 4ac' } },
+                            { id: 'rem_1', text: 'Formule du discriminant : x<sup>2</sup> -> Δ = b<sup>2</sup> - 4ac', flashcard: { q: 'Formule du discriminant ?', a: 'Δ = b<sup>2</sup> - 4ac' } },
                             { id: 'rem_2', text: 'Si Δ > 0, deux racines réelles distinctes.', flashcard: { q: 'Racines si Δ > 0 ?', a: 'Deux racines réelles distinctes.' } }
                         ],
                         children: []
@@ -1457,7 +1445,7 @@
             storageSet(KEYS.TREE, APP_TREE);
         }
 
-        let coursSubMode = 'cours'; // 'cours' | 'flownotes'
+        let coursSubMode = 'cours';
         let selectedNodeId = 'note_second_degre';
         let previewMode = false;
         let lastActiveTextarea = null;
@@ -2126,7 +2114,7 @@
                 if (item.flashcard && item.flashcard.q && item.flashcard.a) {
                     linkedCount++;
                     const tag = document.createElement('span'); tag.className = 'rem-flashcard-tag';
-                    tag.innerHTML = `🃏 ${formatNoteLineForPreview(item.flashcard.q)} → ${formatNoteLineForPreview(item.flashcard.a)}`;
+                    tag.innerHTML = `🃏 ${formatNoteLineForPreview(item.flashcard.q)} -> ${formatNoteLineForPreview(item.flashcard.a)}`;
                     wrapper.appendChild(tag);
 
                     const mc = document.createElement('div'); mc.className = 'fc-card-mini';
@@ -2194,7 +2182,6 @@
             r.readAsDataURL(f);
         };
 
-        /* 3. EMPLOI DU TEMPS & AJUSTEMENT DES HEURES DE TRAVAIL (:30 SUPPORTÉ) */
         let selectedEdtDay = 'Lundi';
 
         function getEdtData() {
@@ -2356,7 +2343,6 @@
             renderEdt();
         };
 
-        /* 4. RÉVISER */
         function collectAllFlashcardsFromTree(nodes, folderTitle = 'Général', out = []) {
             for (const n of (nodes || [])) {
                 const cf = n.type === 'folder' ? n.title : folderTitle;
@@ -2469,7 +2455,6 @@
             storageSet(KEYS.TIME, td); renderSuivi();
         };
 
-        /* 5. SUIVI */
         let currentTrimester = 't1', motivationIndex = 0;
         function getSuiviData() {
             const dt = () => ({ grades: [], targetAvg: '', goalNotes: '', keywords: [], bulletins: [] });
@@ -2598,7 +2583,6 @@
         };
         document.getElementById('btn-cycle-motivation').onclick = () => { motivationIndex = (motivationIndex + 1) % MOTIVATION_QUOTES.length; renderSuivi(); };
 
-        /* 6. PARAMÈTRES */
         const getSessionState = () => safeJsonParse(storageGet(KEYS.SESSION), { loggedIn: true, email: 'Local', provider: 'local' });
         function renderSessionStatus() {
             const st = getSessionState();
