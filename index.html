@@ -15,7 +15,7 @@
             --bg-card: #131822;
             --bg-input: #1b2230;
             --bg-hover: #222b3c;
-            --bg-sheet: #f8fafc;
+            --bg-sheet: #ffffff;
             --text-sheet: #0f172a;
             --chart-color: #38bdf8;
             --chart-grid: #334155;
@@ -118,7 +118,6 @@
         }
         .badge-class { color: var(--text-main); border-color: var(--accent-blue); }
 
-        /* Menu 1 : barre d'onglets principale */
         nav.nav-tabs {
             background: var(--bg-menu-1);
             border-bottom: 1px solid var(--border-color);
@@ -147,7 +146,6 @@
 
         .cours-layout, .flownotes-layout, .reviser-layout { display: flex; flex: 1; min-height: calc(100vh - 116px); }
 
-        /* Menu 2 : sidebars / menus secondaires */
         .cours-sidebar, .fn-sidebar, .reviser-left {
             background: var(--bg-menu-2);
             border-right: 1px solid var(--border-color);
@@ -174,18 +172,6 @@
         .tool-btn.red { background: var(--accent-red); }
         .tool-btn.green { background: var(--accent-green); }
         .tool-btn.amber { background: var(--accent-amber); }
-
-        .toast-banner {
-            display: none;
-            background: var(--accent-green);
-            border: 1px solid #2e7d57;
-            color: var(--text-main);
-            padding: 9px 14px;
-            border-radius: var(--radius-sm);
-            font-size: 0.86rem;
-            font-weight: 600;
-        }
-        .toast-banner.show { display: flex; justify-content: space-between; align-items: center; }
 
         .tree-container { flex: 1; overflow-y: auto; padding: 10px 8px 24px 8px; }
         .tree-node { user-select: none; }
@@ -244,6 +230,20 @@
         }
         .rem-preview { padding: 8px 12px; background: var(--bg-card); border-left: 3px solid var(--accent-blue-hover); border-radius: 4px; font-size: 0.95rem; }
 
+        .cours-rich-sheet {
+            background-color: var(--bg-sheet);
+            color: var(--text-sheet);
+            padding: 20mm;
+            border-radius: 6px;
+            max-width: 210mm;
+            width: 100%;
+            min-height: 220mm;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+            border: 1px solid var(--border-color);
+        }
+        .cours-rich-sheet table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+        .cours-rich-sheet td, .cours-rich-sheet th { border: 1px solid #94a3b8; padding: 6px 10px; }
+
         .linked-flashcards-box { margin-top: 12px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px; }
         .linked-flashcards-box h4 { font-size: 0.9rem; margin-bottom: 10px; color: var(--text-muted); }
         .fc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
@@ -266,7 +266,7 @@
         }
         .fn-saved-item:hover, .fn-saved-item.active { border-color: var(--accent-blue-hover); background: var(--bg-hover); }
 
-        .fn-workspace { flex: 1; display: flex; flex-direction: column; padding: 18px 24px; gap: 10px; overflow-y: auto; }
+        .fn-workspace { flex: 1; display: flex; flex-direction: column; padding: 16px 22px; gap: 10px; overflow-y: auto; }
         .fn-topbar {
             display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
             background: var(--bg-card); padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--border-color);
@@ -275,71 +275,66 @@
         .fn-export-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
         .fn-export-select { background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-main); padding: 6px 10px; border-radius: var(--radius-sm); font-size: 0.82rem; }
 
-        .fn-format-toolbar, .sci-helper-bar {
-            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 9px 12px; font-size: 0.82rem;
+        /* Barre LibreOffice / Word */
+        .lo-toolbar {
+            display: flex; flex-direction: column; gap: 6px;
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 8px 12px;
         }
-        .fn-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-        .sci-helper-bar { justify-content: flex-start; gap: 6px; }
-        .sci-helper-bar input { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--text-main); padding: 5px 8px; width: 74px; font-size: 0.82rem; }
+        .lo-row {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+        }
+        .lo-sep {
+            width: 1px; height: 22px; background: var(--border-color); margin: 0 3px;
+        }
+        .sci-helper-bar {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 8px 12px; font-size: 0.82rem;
+        }
+        .sci-helper-bar input { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--text-main); padding: 5px 8px; width: 70px; font-size: 0.82rem; }
 
-        /* Feuille format LibreOffice / Word A4 */
+        /* Bureau & Feuille A4 LibreOffice / Word */
         .a4-desk {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 14px;
-            padding: 16px 8px;
-            background: var(--bg-main);
+            padding: 20px 12px;
+            background: #1a202c;
             border: 1px solid var(--border-color);
             border-radius: var(--radius-md);
+            overflow-x: auto;
         }
 
         .a4-sheet {
-            width: 100%;
-            max-width: 210mm;
+            width: 210mm;
+            max-width: 100%;
             min-height: 297mm;
             background-color: var(--bg-sheet);
             color: var(--text-sheet);
             padding: 22mm 20mm;
-            border-radius: 4px;
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
-            border: 1px solid rgba(148, 163, 184, 0.35);
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .flowdocs-editor {
-            width: 100%;
-            min-height: 155mm;
-            background: transparent;
-            border: 1px dashed rgba(100, 116, 139, 0.35);
-            border-radius: var(--radius-sm);
-            padding: 14px;
-            color: inherit;
-            resize: vertical;
+            border-radius: 2px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+            border: 1px solid #cbd5e1;
             outline: none;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
         }
-        .flowdocs-editor:focus {
-            border-style: solid;
-            border-color: var(--accent-blue-hover);
+        .a4-sheet:empty::before {
+            content: attr(data-placeholder);
+            opacity: 0.45;
+            pointer-events: none;
         }
-
-        .fn-live-render {
-            background: transparent;
-            border-top: 1px solid rgba(100, 116, 139, 0.3);
-            padding: 14px 4px;
-            min-height: 70px;
-            color: inherit;
-        }
-        .fn-live-render blockquote { border-left: 3px solid var(--accent-blue-hover); padding-left: 12px; margin: 6px 0; opacity: 0.85; font-style: italic; }
-        .fn-live-render hr { border: none; border-top: 1px solid rgba(100, 116, 139, 0.4); margin: 10px 0; }
+        .a4-sheet h1 { font-size: 1.8em; margin-bottom: 0.4em; }
+        .a4-sheet h2 { font-size: 1.4em; margin-bottom: 0.35em; }
+        .a4-sheet h3 { font-size: 1.15em; margin-bottom: 0.3em; }
+        .a4-sheet ul, .a4-sheet ol { margin-left: 24px; margin-bottom: 8px; }
+        .a4-sheet blockquote { border-left: 3px solid #3b82f6; padding-left: 12px; margin: 8px 0; opacity: 0.85; font-style: italic; }
+        .a4-sheet table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+        .a4-sheet td, .a4-sheet th { border: 1px solid #94a3b8; padding: 6px 10px; min-width: 40px; }
 
         .notebook-stage { perspective: 1400px; width: 100%; display: flex; flex-direction: column; align-items: center; }
         .page-nav-controls {
             display: flex; align-items: center; justify-content: space-between; background: var(--bg-card);
-            padding: 10px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 10px; gap: 10px; flex-wrap: wrap; width: 100%; max-width: 210mm;
+            padding: 10px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 10px; gap: 10px; flex-wrap: wrap; width: 210mm; max-width: 100%;
         }
         .page-arrows { display: flex; gap: 8px; }
         .arrow-btn { background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-main); padding: 7px 14px; border-radius: var(--radius-sm); cursor: pointer; font-weight: 700; font-size: 0.88rem; }
@@ -347,17 +342,18 @@
         .arrow-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
         .book-page-frame {
-            width: 100%;
-            max-width: 210mm;
+            width: 210mm;
+            max-width: 100%;
             min-height: 297mm;
             background-color: var(--bg-sheet);
             color: var(--text-sheet);
-            border-radius: 4px 12px 12px 4px;
+            border-radius: 3px 12px 12px 3px;
             padding: 22mm 20mm;
-            box-shadow: inset 12px 0 22px rgba(0, 0, 0, 0.16), 0 14px 32px rgba(0, 0, 0, 0.48);
-            border: 1px solid rgba(148, 163, 184, 0.35);
+            box-shadow: inset 12px 0 22px rgba(0, 0, 0, 0.14), 0 14px 32px rgba(0, 0, 0, 0.55);
+            border: 1px solid #cbd5e1;
             border-left: 8px solid var(--accent-blue);
             transform-origin: left center;
+            outline: none;
         }
         .turn-next { animation: pageTurnNext 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
         .turn-prev { animation: pageTurnPrev 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -436,7 +432,7 @@
         .bulletin-item { background: var(--bg-input); border: 1px solid var(--border-color); padding: 7px 10px; border-radius: var(--radius-sm); font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
         .motivation-box { background: var(--bg-input); border-left: 4px solid var(--accent-blue-hover); padding: 14px; border-radius: var(--radius-sm); font-style: italic; font-size: 0.94rem; }
 
-        .settings-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; }
+        .settings-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 18px; }
         .settings-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
         .settings-actions { display: flex; flex-wrap: wrap; gap: 8px; }
         .status-box { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.85rem; }
@@ -446,7 +442,7 @@
             .cours-layout, .flownotes-layout, .reviser-layout { flex-direction: column; }
             .cours-sidebar, .fn-sidebar, .reviser-left { width: 100%; max-width: none; border-right: none; border-bottom: 1px solid var(--border-color); }
             .suivi-grid-top, .suivi-grid-bottom, .settings-grid, .grade-form-row { grid-template-columns: 1fr; }
-            .a4-sheet, .book-page-frame { padding: 18px; min-height: auto; }
+            .a4-sheet, .book-page-frame, .cours-rich-sheet { padding: 18px; min-height: auto; }
         }
     </style>
 </head>
@@ -532,137 +528,131 @@
                     </aside>
 
                     <div class="fn-workspace">
-                        <div class="toast-banner" id="fn-toast">
-                            <span id="fn-toast-text"></span>
-                            <button class="tool-btn" id="fn-toast-open-cours">Voir dans Cours →</button>
-                        </div>
-
                         <div class="fn-topbar">
-                            <input type="text" class="fn-doc-title" id="fn-doc-title" placeholder="Titre du document / cours...">
+                            <input type="text" class="fn-doc-title" id="fn-doc-title" placeholder="Titre du cours / document...">
                             <div class="fn-export-bar">
                                 <button class="tool-btn" id="fn-btn-save">💾 Sauvegarder</button>
-                                <select class="fn-export-select" id="fn-target-folder" title="Dossier cible dans Cours"></select>
+                                <select class="fn-export-select" id="fn-target-folder" title="Dossier de destination dans Cours"></select>
                                 <button class="tool-btn green" id="fn-btn-send-cours">➔ Mettre dans mon cours</button>
                             </div>
                         </div>
 
-                        <!-- Barre type LibreOffice / Word + Fond de feuille direct -->
-                        <div class="fn-format-toolbar" id="fn-format-toolbar">
-                            <div class="fn-toolbar-group">
-                                <select class="fn-export-select" id="fn-font-family" title="Police">
-                                    <option value="Liberation Sans, 'Segoe UI', Roboto, sans-serif">Liberation / Sans</option>
-                                    <option value="Liberation Serif, Georgia, 'Times New Roman', serif">Liberation / Serif</option>
-                                    <option value="Liberation Mono, 'Courier New', monospace">Monospace</option>
-                                    <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
-                                    <option value="Arial, sans-serif">Arial</option>
+                        <!-- Barre complète type LibreOffice Writer / Word -->
+                        <div class="lo-toolbar">
+                            <div class="lo-row">
+                                <select class="fn-export-select" id="lo-block-style" title="Style de paragraphe">
+                                    <option value="P">Corps de texte</option>
+                                    <option value="H1">Titre 1</option>
+                                    <option value="H2">Titre 2</option>
+                                    <option value="H3">Titre 3</option>
+                                    <option value="BLOCKQUOTE">Citation</option>
                                 </select>
-                                <select class="fn-export-select" id="fn-font-size" title="Taille police">
-                                    <option value="11">11 pt</option>
-                                    <option value="12">12 pt</option>
-                                    <option value="14">14 pt</option>
-                                    <option value="16" selected>16 pt</option>
-                                    <option value="18">18 pt</option>
-                                    <option value="20">20 pt</option>
-                                    <option value="24">24 pt</option>
-                                    <option value="28">28 pt</option>
+                                <select class="fn-export-select" id="lo-font-family" title="Police">
+                                    <option value="Liberation Sans, Arial, sans-serif">Liberation Sans</option>
+                                    <option value="Liberation Serif, Georgia, 'Times New Roman', serif">Liberation Serif</option>
+                                    <option value="Liberation Mono, 'Courier New', monospace">Liberation Mono</option>
+                                    <option value="'Segoe UI', Roboto, sans-serif">Segoe UI</option>
+                                    <option value="Verdana, sans-serif">Verdana</option>
                                 </select>
-                                <select class="fn-export-select" id="fn-line-height" title="Interligne">
-                                    <option value="1.25">Interligne 1.25</option>
-                                    <option value="1.5" selected>Interligne 1.5</option>
-                                    <option value="1.8">Interligne 1.8</option>
-                                    <option value="2.1">Interligne 2.0</option>
+                                <select class="fn-export-select" id="lo-font-size" title="Taille police">
+                                    <option value="2">10 pt</option>
+                                    <option value="3" selected>12 pt</option>
+                                    <option value="4">14 pt</option>
+                                    <option value="5">18 pt</option>
+                                    <option value="6">24 pt</option>
+                                    <option value="7">32 pt</option>
                                 </select>
-                            </div>
 
-                            <div class="fn-toolbar-group">
-                                <button class="tool-btn" id="fn-style-bold" title="Gras (Ctrl+B)"><strong>G</strong></button>
-                                <button class="tool-btn" id="fn-style-italic" title="Italique (Ctrl+I)"><em>I</em></button>
-                                <button class="tool-btn" id="fn-style-underline" title="Souligner"><span style="text-decoration:underline;">S</span></button>
-                                <button class="tool-btn" id="fn-style-strike" title="Barré"><span style="text-decoration:line-through;">ab</span></button>
-                                <button class="tool-btn" id="fn-style-sub" title="Indice">X<sub>2</sub></button>
-                                <button class="tool-btn" id="fn-style-sup" title="Exposant">X<sup>2</sup></button>
-                                <label class="tool-btn" title="Couleur du texte">
-                                    <span>Texte</span>
-                                    <input type="color" id="fn-text-color" value="#0f172a" style="width:18px; height:18px; border:none; background:transparent; cursor:pointer;">
+                                <span class="lo-sep"></span>
+
+                                <button class="tool-btn" data-exec="bold" title="Gras"><strong>G</strong></button>
+                                <button class="tool-btn" data-exec="italic" title="Italique"><em>I</em></button>
+                                <button class="tool-btn" data-exec="underline" title="Souligné"><span style="text-decoration:underline;">S</span></button>
+                                <button class="tool-btn" data-exec="strikeThrough" title="Barré"><span style="text-decoration:line-through;">ab</span></button>
+                                <button class="tool-btn" data-exec="subscript" title="Indice">X<sub>2</sub></button>
+                                <button class="tool-btn" data-exec="superscript" title="Exposant">X<sup>2</sup></button>
+                                <button class="tool-btn" data-exec="removeFormat" title="Effacer le formatage">Tx</button>
+
+                                <span class="lo-sep"></span>
+
+                                <label class="tool-btn" title="Couleur de police">
+                                    <span>A</span>
+                                    <input type="color" id="lo-fore-color" value="#0f172a" style="width:18px; height:18px; border:none; background:transparent; cursor:pointer;">
                                 </label>
-                                <button class="tool-btn" id="fn-apply-color">Couleur</button>
-                                <label class="tool-btn" title="Surlignage">
+                                <label class="tool-btn" title="Couleur de surbrillance">
                                     <span>Surligner</span>
-                                    <input type="color" id="fn-highlight-color" value="#fef08a" style="width:18px; height:18px; border:none; background:transparent; cursor:pointer;">
+                                    <input type="color" id="lo-hilite-color" value="#fef08a" style="width:18px; height:18px; border:none; background:transparent; cursor:pointer;">
                                 </label>
-                                <button class="tool-btn" id="fn-apply-highlight">Surligner</button>
-                                <button class="tool-btn" id="fn-clear-format" title="Effacer mise en forme">Tx</button>
                             </div>
 
-                            <div class="fn-toolbar-group">
-                                <button class="tool-btn" id="fn-align-left" title="Aligner à gauche">≡L</button>
-                                <button class="tool-btn" id="fn-align-center" title="Centrer">≡C</button>
-                                <button class="tool-btn" id="fn-align-right" title="Aligner à droite">≡R</button>
-                                <button class="tool-btn" id="fn-align-justify" title="Justifier">≡J</button>
-                                <button class="tool-btn" id="fn-insert-bullet" title="Liste à puces">• Liste</button>
-                                <button class="tool-btn" id="fn-insert-num" title="Liste numérotée">1. Liste</button>
-                                <button class="tool-btn" id="fn-insert-quote" title="Citation">❝ Bloc</button>
-                                <button class="tool-btn" id="fn-insert-hr" title="Séparateur">— Ligne</button>
-                                <button class="tool-btn" id="fn-insert-date" title="Insérer date">📅 Date</button>
-                            </div>
+                            <div class="lo-row">
+                                <button class="tool-btn" data-exec="justifyLeft" title="Aligner à gauche">≡ Gauche</button>
+                                <button class="tool-btn" data-exec="justifyCenter" title="Centrer">≡ Centre</button>
+                                <button class="tool-btn" data-exec="justifyRight" title="Aligner à droite">≡ Droite</button>
+                                <button class="tool-btn" data-exec="justifyFull" title="Justifier">≡ Justifié</button>
 
-                            <!-- Fond de la feuille directement au-dessus -->
-                            <div class="fn-toolbar-group">
-                                <label class="tool-btn accent" title="Fond de la feuille A4">
+                                <span class="lo-sep"></span>
+
+                                <button class="tool-btn" data-exec="insertUnorderedList" title="Liste à puces">• Puces</button>
+                                <button class="tool-btn" data-exec="insertOrderedList" title="Liste numérotée">1. Numéros</button>
+                                <button class="tool-btn" data-exec="outdent" title="Diminuer le retrait">⇤</button>
+                                <button class="tool-btn" data-exec="indent" title="Augmenter le retrait">⇥</button>
+                                <button class="tool-btn" id="lo-insert-table" title="Insérer un tableau">⊞ Tableau</button>
+                                <button class="tool-btn" data-exec="insertHorizontalRule" title="Ligne horizontale">— Ligne</button>
+
+                                <span class="lo-sep"></span>
+
+                                <!-- Réglage direct du fond de feuille juste au-dessus -->
+                                <label class="tool-btn accent" title="Changer le fond de la feuille">
                                     <span>📄 Fond feuille</span>
-                                    <input type="color" id="fn-sheet-bg" value="#f8fafc" style="width:20px; height:18px; border:none; background:transparent; cursor:pointer;">
+                                    <input type="color" id="fn-sheet-bg" value="#ffffff" style="width:20px; height:18px; border:none; background:transparent; cursor:pointer;">
                                 </label>
-                                <label class="tool-btn" title="Couleur écriture sur la feuille">
+                                <label class="tool-btn" title="Couleur de texte par défaut de la feuille">
                                     <span>Encre</span>
                                     <input type="color" id="fn-sheet-text" value="#0f172a" style="width:18px; height:18px; border:none; background:transparent; cursor:pointer;">
                                 </label>
-                                <button class="tool-btn" data-sheet-preset="#f8fafc|#0f172a" title="Blanc cassé">Blanc</button>
-                                <button class="tool-btn" data-sheet-preset="#fef9c3|#1e293b" title="Jaune pastel">Crème</button>
-                                <button class="tool-btn" data-sheet-preset="#dcfce7|#052e16" title="Vert pastel">Menthe</button>
-                                <button class="tool-btn" data-sheet-preset="#131822|#e2e8f0" title="Mode sombre feuille">Sombre</button>
-                            </div>
+                                <button class="tool-btn" data-sheet-preset="#ffffff|#0f172a">Blanc</button>
+                                <button class="tool-btn" data-sheet-preset="#fef9c3|#1e293b">Crème</button>
+                                <button class="tool-btn" data-sheet-preset="#dcfce7|#052e16">Vert doux</button>
+                                <button class="tool-btn" data-sheet-preset="#131822|#e2e8f0">Sombre</button>
 
-                            <div class="fn-toolbar-group">
-                                <span style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">Son feuille :</span>
-                                <select class="fn-export-select" id="fn-page-sound-type">
-                                    <option value="light-paper">Papier léger</option>
-                                    <option value="thick-book">Cahier épais</option>
-                                    <option value="crisp-snap">Cliquetis sec</option>
-                                    <option value="soft-rustle">Bruissement doux</option>
-                                    <option value="silent">Silencieux</option>
+                                <span class="lo-sep"></span>
+
+                                <select class="fn-export-select" id="fn-page-sound-type" title="Son de page">
+                                    <option value="light-paper">Son : Papier léger</option>
+                                    <option value="thick-book">Son : Cahier épais</option>
+                                    <option value="crisp-snap">Son : Cliquetis sec</option>
+                                    <option value="silent">Son : Muet</option>
                                 </select>
-                                <button class="tool-btn" id="fn-test-sound">🔊 Tester</button>
                             </div>
                         </div>
 
                         <div class="sci-helper-bar">
-                            <strong style="color:var(--text-main);">Notation scientifique :</strong>
+                            <strong>Notation scientifique :</strong>
                             <input type="number" step="any" id="sci-mantissa" value="3.0" placeholder="a">
                             <span>&times; 10<sup>n</sup> n =</span>
                             <input type="number" step="1" id="sci-exponent" value="8" placeholder="n">
                             <input type="text" id="sci-unit" value="m/s" placeholder="unité" style="width:68px;">
-                            <button class="tool-btn accent" id="fn-insert-sci">+ a×10^n</button>
-                            <button class="tool-btn" id="fn-insert-power">+ 10^n</button>
+                            <button class="tool-btn accent" id="fn-insert-sci">+ a×10ⁿ</button>
                             <button class="tool-btn" id="fn-insert-frac">+ Fraction</button>
                             <button class="tool-btn" id="fn-insert-sqrt">+ √x</button>
                             <button class="tool-btn" id="fn-insert-delta">+ Δ</button>
                             <button class="tool-btn" id="fn-insert-vec">+ Vecteur</button>
-                            <button class="tool-btn" id="fn-insert-chem">+ Chimie</button>
-                            <select class="fn-export-select" id="fn-sym-select" title="Symboles scientifiques">
+                            <select class="fn-export-select" id="fn-sym-select">
                                 <option value="">Symboles...</option>
-                                <option value="$\\times$">× (fois)</option>
-                                <option value="$\\div$">÷ (divisé)</option>
-                                <option value="$\\approx$">≈ (environ)</option>
-                                <option value="$\\neq$">≠ (différent)</option>
-                                <option value="$\\le$">≤ (inférieur ou égal)</option>
-                                <option value="$\\ge$">≥ (supérieur ou égal)</option>
-                                <option value="$\\infty$">∞ (infini)</option>
-                                <option value="$\\pi$">π (pi)</option>
-                                <option value="$\\mu$">μ (micro)</option>
-                                <option value="$\\Omega$">Ω (ohm)</option>
-                                <option value="$\\lambda$">λ (lambda)</option>
-                                <option value="$\\alpha$">α (alpha)</option>
-                                <option value="$\\beta$">β (bêta)</option>
+                                <option value="×">×</option>
+                                <option value="÷">÷</option>
+                                <option value="≈">≈</option>
+                                <option value="≠">≠</option>
+                                <option value="≤">≤</option>
+                                <option value="≥">≥</option>
+                                <option value="∞">∞</option>
+                                <option value="π">π</option>
+                                <option value="μ">μ</option>
+                                <option value="Ω">Ω</option>
+                                <option value="λ">λ</option>
+                                <option value="α">α</option>
+                                <option value="β">β</option>
                             </select>
                         </div>
 
@@ -875,7 +865,7 @@
                                 <label class="tool-btn" style="justify-content:space-between;"><span>Fond cartes</span><input type="color" data-css-var="--bg-card" value="#131822"></label>
                                 <label class="tool-btn" style="justify-content:space-between;"><span>Fond champs</span><input type="color" data-css-var="--bg-input" value="#1b2230"></label>
                                 <label class="tool-btn" style="justify-content:space-between;"><span>Fond survol</span><input type="color" data-css-var="--bg-hover" value="#222b3c"></label>
-                                <label class="tool-btn" style="justify-content:space-between;"><span>Fond feuille A4</span><input type="color" data-css-var="--bg-sheet" value="#f8fafc"></label>
+                                <label class="tool-btn" style="justify-content:space-between;"><span>Fond feuille A4</span><input type="color" data-css-var="--bg-sheet" value="#ffffff"></label>
                                 <label class="tool-btn" style="justify-content:space-between;"><span>Texte feuille A4</span><input type="color" data-css-var="--text-sheet" value="#0f172a"></label>
                                 <label class="tool-btn" style="justify-content:space-between;"><span>Couleur graphique</span><input type="color" data-css-var="--chart-color" value="#38bdf8"></label>
                                 <label class="tool-btn" style="justify-content:space-between;"><span>Grille graphique</span><input type="color" data-css-var="--chart-grid" value="#334155"></label>
@@ -901,8 +891,8 @@
     <script>
         const KEYS = {
             PROFILE: 'studyflow_user_profile_v1',
-            TREE: 'studyflow_cours_tree_v1',
-            FLOWNOTES: 'studyflow_flownotes_items_v1',
+            TREE: 'studyflow_cours_tree_v2',
+            FLOWNOTES: 'studyflow_flownotes_items_v2',
             CARD_RATINGS: 'studyflow_card_ratings_v1',
             QCM: 'studyflow_qcm_list_v1',
             SUIVI: 'studyflow_suivi_v2',
@@ -921,7 +911,7 @@
             '--bg-card': '#131822',
             '--bg-input': '#1b2230',
             '--bg-hover': '#222b3c',
-            '--bg-sheet': '#f8fafc',
+            '--bg-sheet': '#ffffff',
             '--text-sheet': '#0f172a',
             '--chart-color': '#38bdf8',
             '--chart-grid': '#334155',
@@ -968,19 +958,6 @@
             else if (tabId === 'tab-suivi') { renderSuivi(); }
         }
 
-        function showFlownotesToast(message) {
-            const toast = document.getElementById('fn-toast');
-            const text = document.getElementById('fn-toast-text');
-            if (!toast || !text) return;
-            text.textContent = message;
-            toast.classList.add('show');
-        }
-
-        document.getElementById('fn-toast-open-cours').onclick = () => {
-            document.getElementById('fn-toast').classList.remove('show');
-            switchTab('tab-cours');
-        };
-
         function createColoredFolderSvg(colorHex = '#3b82f6') {
             const c = colorHex || '#3b82f6';
             return `<svg class="folder-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4.1c.55 0 1.07.22 1.45.6l1.15 1.15c.19.19.45.25.72.25H18.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11z" fill="${c}"/><path d="M3 9.5h18v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-8z" fill="#ffffff" fill-opacity="0.18"/></svg>`;
@@ -990,36 +967,6 @@
             if (window.renderMathInElement && el) {
                 try { renderMathInElement(el, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch {}
             }
-        }
-
-        function formatRichTextHtml(raw = '') {
-            const lines = String(raw).split('\n');
-            const out = [];
-            let inUl = false, inOl = false;
-            const closeLists = () => { if (inUl) { out.push('</ul>'); inUl = false; } if (inOl) { out.push('</ol>'); inOl = false; } };
-            const inline = (line) => {
-                let s = escapeHtml(line);
-                s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-                s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-                s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
-                s = s.replace(/\[u\]([\s\S]*?)\[\/u\]/gi, '<u>$1</u>');
-                s = s.replace(/\[sub\]([\s\S]*?)\[\/sub\]/gi, '<sub>$1</sub>');
-                s = s.replace(/\[sup\]([\s\S]*?)\[\/sup\]/gi, '<sup>$1</sup>');
-                s = s.replace(/\[color=(#[0-9a-fA-F]{3,8})\]([\s\S]*?)\[\/color\]/gi, '<span style="color:$1">$2</span>');
-                s = s.replace(/\[hl=(#[0-9a-fA-F]{3,8})\]([\s\S]*?)\[\/hl\]/gi, '<mark style="background:$1; color:#0b0e14; padding:0 3px; border-radius:2px;">$2</mark>');
-                s = s.replace(/\[align=(left|center|right|justify)\]([\s\S]*?)\[\/align\]/gi, '<div style="text-align:$1">$2</div>');
-                return s;
-            };
-            for (const rawLine of lines) {
-                const t = rawLine.trim();
-                if (t === '---') { closeLists(); out.push('<hr>'); }
-                else if (/^>\s?/.test(t)) { closeLists(); out.push(`<blockquote>${inline(t.replace(/^>\s?/, ''))}</blockquote>`); }
-                else if (/^[-•*]\s+/.test(t)) { if (!inUl) { closeLists(); out.push('<ul style="margin-left:20px;">'); inUl = true; } out.push(`<li>${inline(t.replace(/^[-•*]\s+/, ''))}</li>`); }
-                else if (/^\d+\.\s+/.test(t)) { if (!inOl) { closeLists(); out.push('<ol style="margin-left:20px;">'); inOl = true; } out.push(`<li>${inline(t.replace(/^\d+\.\s+/, ''))}</li>`); }
-                else { closeLists(); out.push(inline(rawLine) + '<br>'); }
-            }
-            closeLists();
-            return out.join('');
         }
 
         let audioCtx = null;
@@ -1033,8 +980,7 @@
                 const cfgs = {
                     'light-paper': { d: 0.14, f: 1450, q: 1.6, g: 0.11 },
                     'thick-book': { d: 0.24, f: 820, q: 1.1, g: 0.16 },
-                    'crisp-snap': { d: 0.08, f: 2300, q: 2.8, g: 0.13 },
-                    'soft-rustle': { d: 0.20, f: 1100, q: 0.9, g: 0.08 }
+                    'crisp-snap': { d: 0.08, f: 2300, q: 2.8, g: 0.13 }
                 };
                 const cfg = cfgs[selected] || cfgs['light-paper'];
                 const len = Math.floor(audioCtx.sampleRate * cfg.d);
@@ -1048,13 +994,6 @@
             } catch {}
         }
 
-        function syncSheetControlsFromTheme(m) {
-            const sheetBg = document.getElementById('fn-sheet-bg');
-            const sheetText = document.getElementById('fn-sheet-text');
-            if (sheetBg && m['--bg-sheet']) sheetBg.value = m['--bg-sheet'];
-            if (sheetText && m['--text-sheet']) sheetText.value = m['--text-sheet'];
-        }
-
         function applyTheme(t) {
             const m = { ...DEFAULT_THEME, ...(t || {}) };
             Object.entries(m).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
@@ -1062,10 +1001,11 @@
                 const v = m[inp.getAttribute('data-css-var')];
                 if (v) inp.value = v;
             });
-            syncSheetControlsFromTheme(m);
-            if (document.getElementById('tab-suivi')?.classList.contains('active')) {
-                renderSuivi();
-            }
+            const sheetBg = document.getElementById('fn-sheet-bg');
+            const sheetText = document.getElementById('fn-sheet-text');
+            if (sheetBg && m['--bg-sheet']) sheetBg.value = m['--bg-sheet'];
+            if (sheetText && m['--text-sheet']) sheetText.value = m['--text-sheet'];
+            if (document.getElementById('tab-suivi')?.classList.contains('active')) renderSuivi();
         }
 
         function setThemeVar(cssVar, hexValue) {
@@ -1096,144 +1036,39 @@
             });
         }
 
-        const getSessionState = () => safeJsonParse(storageGet(KEYS.SESSION), { loggedIn: true, email: 'Local', provider: 'local' });
-        function renderSessionStatus() {
-            const st = getSessionState();
-            const l = document.getElementById('session-state-label');
-            const e = document.getElementById('session-user-email');
-            if (l) l.textContent = st.loggedIn ? 'Connecté' : 'Déconnecté';
-            if (e) e.textContent = st.email || 'Local';
+        /* =========================================================
+           ÉTAT GLOBAL EN MÉMOIRE POUR L'ARBORESCENCE COURS (FIABLE 100%)
+           ========================================================= */
+        function createDefaultTree() {
+            return [
+                {
+                    id: 'folder_maths', type: 'folder', title: 'Mathématiques', color: '#3b82f6', expanded: true,
+                    children: [{
+                        id: 'note_second_degre', type: 'note', title: 'Second degré et discriminant', color: '#3b82f6', expanded: true,
+                        items: [
+                            { id: 'rem_1', text: 'Formule du discriminant : $\\Delta = b^2 - 4ac$', flashcard: { q: 'Formule du discriminant ?', a: '$\\Delta = b^2 - 4ac$' } },
+                            { id: 'rem_2', text: 'Si $\\Delta > 0$, deux racines réelles distinctes.', flashcard: { q: 'Racines si $\\Delta > 0$ ?', a: 'Deux racines réelles distinctes.' } }
+                        ]
+                    }]
+                },
+                { id: 'folder_pc', type: 'folder', title: 'Physique-Chimie', color: '#10b981', expanded: true, children: [] }
+            ];
         }
 
-        document.getElementById('btn-login').onclick = () => {
-            const email = prompt('Adresse e-mail ou pseudo :', getSessionState().email || 'eden@studyflow.local');
-            if (email && email.trim()) { storageSet(KEYS.SESSION, { loggedIn: true, email: email.trim(), provider: 'local' }); renderSessionStatus(); }
-        };
-        document.getElementById('btn-logout').onclick = () => { storageSet(KEYS.SESSION, { loggedIn: false, email: 'Déconnecté', provider: 'none' }); renderSessionStatus(); };
-        document.getElementById('btn-google-save').onclick = () => {
-            const cid = (document.getElementById('google-client-id-input').value || storageGet(KEYS.GOOGLE_CLIENT) || '').trim();
-            if (cid) storageSet(KEYS.GOOGLE_CLIENT, cid);
-            const payload = { exportedAt: new Date().toISOString(), profile: readProfile(), tree: getTree(), flownotes: getFlownotes(), suivi: getSuiviData(), time: getTimeData(), qcm: getQcmList() };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); a.href = url; a.download = `studyflow-google-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url);
-        };
-        document.getElementById('btn-delete-account-data').onclick = () => {
-            if (!confirm('Supprimer définitivement toutes les données ?')) return;
-            Object.values(KEYS).forEach(k => storageRemove(k));
-            try { window.name = ''; } catch {}
-            location.reload();
-        };
-        document.getElementById('btn-export-json').onclick = () => {
-            const dump = {};
-            Object.entries(KEYS).forEach(([k, sk]) => { dump[k] = safeJsonParse(storageGet(sk), storageGet(sk)); });
-            const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); a.href = url; a.download = 'studyflow-backup.json'; a.click(); URL.revokeObjectURL(url);
-        };
-        document.getElementById('btn-import-json').onclick = () => document.getElementById('import-json-file').click();
-        document.getElementById('import-json-file').onchange = (e) => {
-            const f = e.target.files[0]; if (!f) return;
-            const r = new FileReader();
-            r.onload = () => {
-                const p = safeJsonParse(r.result, null); if (!p) return;
-                Object.entries(KEYS).forEach(([k, sk]) => { if (p[k] !== undefined && p[k] !== null) storageSet(sk, p[k]); });
-                location.reload();
-            };
-            r.readAsText(f);
-        };
-
-        const onboardingScreen = document.getElementById('onboarding-screen');
-        const appScreen = document.getElementById('app-screen');
-
-        function readProfile() {
-            const p = safeJsonParse(storageGet(KEYS.PROFILE), null);
-            if (p && p.name) return p;
-            try {
-                if (window.name && window.name.startsWith('STUDYFLOW_PROFILE_V1:')) {
-                    const wp = JSON.parse(window.name.slice('STUDYFLOW_PROFILE_V1:'.length));
-                    if (wp && wp.name) return wp;
-                }
-            } catch {}
-            return null;
-        }
-
-        function writeProfile(profile) {
-            const j = JSON.stringify(profile);
-            storageSet(KEYS.PROFILE, j);
-            try { window.name = 'STUDYFLOW_PROFILE_V1:' + j; } catch {}
-        }
-
-        function enterMainApp(profile) {
-            document.getElementById('header-greeting').textContent = `Bonjour ${profile.name}`;
-            document.getElementById('header-motivation').textContent = profile.motivation || '';
-            document.getElementById('header-class').textContent = profile.userClass || '';
-            document.getElementById('header-school').textContent = profile.school || '';
-            onboardingScreen.style.display = 'none';
-            appScreen.style.display = 'flex';
-            renderTree();
-            renderEditor();
-            renderFlownotesSidebar();
-            renderFlownotesTargetFolders();
-            renderFlownotesStudio();
-            renderReviser();
-            renderSuivi();
-        }
-
-        function loadProfile() {
-            const p = readProfile();
-            if (p && p.name) enterMainApp(p);
-            else { onboardingScreen.style.display = 'flex'; appScreen.style.display = 'none'; }
-        }
-
-        document.getElementById('onboarding-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const nameVal = (document.getElementById('input-name').value || '').trim();
-            if (!nameVal) return;
-            const profile = {
-                name: nameVal,
-                userClass: (document.getElementById('input-class').value || '').trim() || 'Première Générale',
-                school: (document.getElementById('input-school').value || '').trim() || 'Lycée',
-                motivation: (document.getElementById('input-motivation').value || '').trim() || MOTIVATION_QUOTES[0]
-            };
-            writeProfile(profile);
-            enterMainApp(profile);
-        });
-
-        document.getElementById('btn-edit-profile-modal').onclick = () => {
-            const p = readProfile() || {};
-            document.getElementById('input-name').value = p.name || '';
-            document.getElementById('input-class').value = p.userClass || '';
-            document.getElementById('input-school').value = p.school || '';
-            document.getElementById('input-motivation').value = p.motivation || '';
-            appScreen.style.display = 'none';
-            onboardingScreen.style.display = 'flex';
-        };
-
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
-        });
-
-        const DEFAULT_TREE = [
-            {
-                id: 'folder_maths', type: 'folder', title: 'Mathématiques', color: '#3b82f6', expanded: true,
-                children: [{
-                    id: 'note_second_degre', type: 'note', title: 'Second degré et discriminant', color: '#3b82f6', expanded: true,
-                    items: [
-                        { id: 'rem_1', text: 'Formule du discriminant : $\\Delta = b^2 - 4ac$', flashcard: { q: 'Formule du discriminant ?', a: '$\\Delta = b^2 - 4ac$' } },
-                        { id: 'rem_2', text: 'Si $\\Delta > 0$, deux racines réelles distinctes.', flashcard: { q: 'Racines si $\\Delta > 0$ ?', a: 'Deux racines réelles distinctes.' } }
-                    ]
-                }]
-            },
-            { id: 'folder_pc', type: 'folder', title: 'Physique-Chimie', color: '#10b981', expanded: true, children: [] }
-        ];
+        let APP_TREE = null;
 
         function getTree() {
-            const p = safeJsonParse(storageGet(KEYS.TREE), null);
-            return Array.isArray(p) && p.length > 0 ? p : DEFAULT_TREE;
+            if (!Array.isArray(APP_TREE)) {
+                const saved = safeJsonParse(storageGet(KEYS.TREE), null);
+                APP_TREE = (Array.isArray(saved) && saved.length > 0) ? saved : createDefaultTree();
+                storageSet(KEYS.TREE, APP_TREE);
+            }
+            return APP_TREE;
         }
+
         function saveTree(tree) {
-            storageSet(KEYS.TREE, tree);
+            if (Array.isArray(tree)) APP_TREE = tree;
+            storageSet(KEYS.TREE, APP_TREE);
             renderFlownotesTargetFolders();
         }
 
@@ -1241,26 +1076,46 @@
         let previewMode = false;
 
         function findNodeById(nodes, id) {
-            for (const n of nodes) {
+            for (const n of (nodes || [])) {
                 if (n.id === id) return n;
-                if (n.children && n.children.length) { const f = findNodeById(n.children, id); if (f) return f; }
+                if (Array.isArray(n.children) && n.children.length) {
+                    const f = findNodeById(n.children, id);
+                    if (f) return f;
+                }
             }
             return null;
         }
+
+        function expandAncestors(nodes, targetId) {
+            for (const n of (nodes || [])) {
+                if (n.id === targetId) return true;
+                if (Array.isArray(n.children) && expandAncestors(n.children, targetId)) {
+                    n.expanded = true;
+                    return true;
+                }
+            }
+            return false;
+        }
+
         function findParentArray(nodes, id) {
-            for (let i = 0; i < nodes.length; i++) {
+            for (let i = 0; i < (nodes || []).length; i++) {
                 if (nodes[i].id === id) return { arr: nodes, index: i };
-                if (nodes[i].children && nodes[i].children.length) { const r = findParentArray(nodes[i].children, id); if (r) return r; }
+                if (Array.isArray(nodes[i].children) && nodes[i].children.length) {
+                    const r = findParentArray(nodes[i].children, id);
+                    if (r) return r;
+                }
             }
             return null;
         }
+
         function collectFolders(nodes, depth = 0, out = []) {
-            for (const n of nodes) {
+            for (const n of (nodes || [])) {
                 if (n.type === 'folder') out.push({ id: n.id, title: `${'— '.repeat(depth)}${n.title}` });
-                if (n.children && n.children.length) collectFolders(n.children, depth + 1, out);
+                if (Array.isArray(n.children) && n.children.length) collectFolders(n.children, depth + 1, out);
             }
             return out;
         }
+
         function countFlashcardsInNode(node) {
             let t = Array.isArray(node.items) ? node.items.filter(i => i.flashcard && i.flashcard.q && i.flashcard.a).length : 0;
             if (Array.isArray(node.children)) node.children.forEach(c => { t += countFlashcardsInNode(c); });
@@ -1278,6 +1133,7 @@
                 wrap.className = 'tree-node';
                 const row = document.createElement('div');
                 row.className = 'tree-row' + (node.id === selectedNodeId ? ' selected' : '');
+                row.setAttribute('data-node-id', node.id);
 
                 const hasCh = Array.isArray(node.children) && node.children.length > 0;
                 const toggle = document.createElement('span');
@@ -1298,7 +1154,7 @@
                     const fb = document.createElement('span');
                     fb.style.color = node.color || '#94a3b8';
                     fb.style.fontWeight = '700';
-                    fb.textContent = node.type === 'pdf' ? 'PDF' : '✎';
+                    fb.textContent = node.type === 'pdf' ? 'PDF' : (node.type === 'rich_doc' ? '📄' : '✎');
                     row.appendChild(fb);
                 }
 
@@ -1432,7 +1288,7 @@
                 } else {
                     subNotes.forEach(sn => {
                         const c = document.createElement('div'); c.className = 'fc-card-mini'; c.style.cursor = 'pointer';
-                        c.innerHTML = `<strong>${escapeHtml(sn.title)}</strong><div style="color:var(--text-muted); font-size:0.78rem; margin-top:4px;">${sn.type === 'pdf' ? 'PDF' : `${(sn.items || []).length} ligne(s)`}</div>`;
+                        c.innerHTML = `<strong>${escapeHtml(sn.title)}</strong><div style="color:var(--text-muted); font-size:0.78rem; margin-top:4px;">${sn.type === 'pdf' ? 'PDF' : sn.type === 'rich_doc' ? 'Document A4 FlowNotes' : `${(sn.items || []).length} ligne(s)`}</div>`;
                         c.onclick = () => { selectedNodeId = sn.id; renderTree(); renderEditor(); };
                         listEl.appendChild(c);
                     });
@@ -1448,6 +1304,56 @@
                     <div class="editor-body"><iframe class="pdf-viewer-frame" src="${node.pdfDataUrl || ''}"></iframe></div>
                 `;
                 document.getElementById('edit-node-title').oninput = (e) => { node.title = e.target.value; saveTree(tree); renderTree(); };
+                return;
+            }
+
+            if (node.type === 'rich_doc') {
+                pane.innerHTML = `
+                    <div class="editor-header">
+                        <div class="editor-title-group"><input type="text" class="editor-title-input" id="edit-node-title" value="${escapeHtml(node.title)}"></div>
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <div class="color-swatches" id="node-swatches"></div>
+                            <button class="tool-btn accent" id="btn-open-in-flownotes">✎ Modifier dans FlowNotes</button>
+                        </div>
+                    </div>
+                    <div class="editor-body">
+                        <div class="cours-rich-sheet" id="cours-rich-sheet-view" style="background-color:${node.sheetBg || 'var(--bg-sheet)'}; color:${node.sheetText || 'var(--text-sheet)'};">${node.htmlContent || ''}</div>
+                        <div class="linked-flashcards-box">
+                            <h4>FlowCards liées à ce cours</h4>
+                            <div class="fc-grid" id="note-linked-flashcards"></div>
+                        </div>
+                    </div>
+                `;
+                const swBox = document.getElementById('node-swatches');
+                PRESET_COLORS.forEach(col => {
+                    const sw = document.createElement('span'); sw.className = 'swatch'; sw.style.background = col;
+                    sw.onclick = () => { node.color = col; saveTree(tree); renderTree(); renderEditor(); };
+                    swBox.appendChild(sw);
+                });
+                document.getElementById('edit-node-title').oninput = (e) => { node.title = e.target.value; saveTree(tree); renderTree(); };
+                const sheetView = document.getElementById('cours-rich-sheet-view');
+                sheetView.contentEditable = "true";
+                sheetView.oninput = () => { node.htmlContent = sheetView.innerHTML; saveTree(tree); };
+                renderLatexIn(sheetView);
+
+                document.getElementById('btn-open-in-flownotes').onclick = () => {
+                    activeSuite = 'flowdocs';
+                    document.querySelectorAll('.fn-suite-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-suite') === 'flowdocs'));
+                    currentDraft = createEmptyDraft('flowdocs');
+                    currentDraft.title = node.title;
+                    currentDraft.docHtml = node.htmlContent || '';
+                    switchTab('tab-flownotes');
+                };
+
+                const fcGridEl = document.getElementById('note-linked-flashcards');
+                const linked = (node.items || []).filter(i => i.flashcard && i.flashcard.q && i.flashcard.a);
+                if (linked.length === 0) fcGridEl.innerHTML = `<div class="fc-card-mini" style="color:var(--text-muted);">Aucune FlowCard liée à ce cours.</div>`;
+                else linked.forEach(it => {
+                    const mc = document.createElement('div'); mc.className = 'fc-card-mini';
+                    mc.innerHTML = `<strong>Q :</strong> ${escapeHtml(it.flashcard.q)}<br><strong>R :</strong> ${escapeHtml(it.flashcard.a)}`;
+                    renderLatexIn(mc);
+                    fcGridEl.appendChild(mc);
+                });
                 return;
             }
 
@@ -1493,7 +1399,7 @@
                 const wrapper = document.createElement('div'); wrapper.className = 'rem-content-wrapper';
                 if (previewMode) {
                     const prev = document.createElement('div'); prev.className = 'rem-preview';
-                    prev.innerHTML = formatRichTextHtml(item.text || '(Ligne vide)');
+                    prev.innerHTML = escapeHtml(item.text || '(Ligne vide)').replace(/\n/g, '<br>');
                     renderLatexIn(prev);
                     wrapper.appendChild(prev);
                 } else {
@@ -1578,13 +1484,18 @@
             r.readAsDataURL(f);
         };
 
-        /* FlowNotes */
+        /* =========================================================
+           FLOWNOTES (ÉDITEUR LIBREOFFICE WYSIWYG + ENVOI DIRECT COURS)
+           ========================================================= */
         let activeSuite = 'flowdocs', currentDraft = null, bookPageIndex = 0, slideIndex = 0, pageTurnAnimClass = '', fnPendingFlashcards = [];
 
         function createEmptyDraft(suite) {
             return {
-                id: generateId('fn'), suite, title: '', docText: '',
-                pages: ['Page 1 — Écris ici le contenu de ta feuille...'],
+                id: generateId('fn'),
+                suite,
+                title: '',
+                docHtml: '',
+                pages: ['<div>Page 1 — Écris ici ton cours...</div>'],
                 slides: [{ title: 'Diapositive 1', bullets: 'Point clé 1\nPoint clé 2' }],
                 nodes: [{ id: generateId('nd'), text: 'Idée centrale', x: 60, y: 60 }, { id: generateId('nd'), text: 'Point lié', x: 260, y: 140 }],
                 paintDataUrl: null
@@ -1595,10 +1506,11 @@
         const saveFlownotes = (l) => storageSet(KEYS.FLOWNOTES, l);
 
         function renderFlownotesTargetFolders() {
-            const sel = document.getElementById('fn-target-folder'); if (!sel) return;
+            const sel = document.getElementById('fn-target-folder');
+            if (!sel) return;
             const prevVal = sel.value;
             const folders = collectFolders(getTree());
-            sel.innerHTML = `<option value="">Racine de Cours</option>` + folders.map(f => `<option value="${f.id}">${escapeHtml(f.title)}</option>`).join('');
+            sel.innerHTML = `<option value="">Racine de Cours (en haut)</option>` + folders.map(f => `<option value="${f.id}">${escapeHtml(f.title)}</option>`).join('');
             if (prevVal && folders.some(f => f.id === prevVal)) sel.value = prevVal;
         }
 
@@ -1627,11 +1539,11 @@
             const titleEl = document.getElementById('fn-doc-title');
             if (titleEl) currentDraft.title = titleEl.value;
             if (activeSuite === 'flowdocs') {
-                const ta = document.getElementById('flowdocs-textarea');
-                if (ta) currentDraft.docText = ta.value;
+                const sheet = document.getElementById('a4-sheet-editor');
+                if (sheet) currentDraft.docHtml = sheet.innerHTML;
             } else if (activeSuite === 'flowbooks') {
                 const pe = document.getElementById('flowbooks-page-editor');
-                if (pe) currentDraft.pages[bookPageIndex] = pe.value;
+                if (pe) currentDraft.pages[bookPageIndex] = pe.innerHTML;
             } else if (activeSuite === 'flowpresents') {
                 const ti = document.getElementById('slide-title-input');
                 const bi = document.getElementById('slide-bullets-input');
@@ -1645,52 +1557,45 @@
             }
         }
 
-        function insertIntoActiveTextEditor(snippet) {
-            if (!currentDraft) currentDraft = createEmptyDraft(activeSuite);
-            const el = activeSuite === 'flowbooks' ? document.getElementById('flowbooks-page-editor') : document.getElementById('flowdocs-textarea');
-            if (el) {
-                const s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? el.value.length;
-                el.value = el.value.slice(0, s) + snippet + el.value.slice(e);
-                if (activeSuite === 'flowbooks') currentDraft.pages[bookPageIndex] = el.value; else currentDraft.docText = el.value;
-                renderFlownotesStudio();
-            } else if (activeSuite === 'flowpresents') {
-                const sl = currentDraft.slides[slideIndex] || { title: '', bullets: '' };
-                sl.bullets = (sl.bullets || '') + snippet;
-                renderFlownotesStudio();
-            }
+        function getActiveRichEditor() {
+            if (activeSuite === 'flowdocs') return document.getElementById('a4-sheet-editor');
+            if (activeSuite === 'flowbooks') return document.getElementById('flowbooks-page-editor');
+            return null;
         }
 
-        function wrapSelectionInActiveEditor(prefix, suffix) {
-            const el = activeSuite === 'flowbooks' ? document.getElementById('flowbooks-page-editor') : document.getElementById('flowdocs-textarea');
-            if (!el) return;
-            const s = el.selectionStart ?? 0, e = el.selectionEnd ?? 0;
-            const sel = el.value.slice(s, e) || 'texte';
-            el.value = el.value.slice(0, s) + prefix + sel + suffix + el.value.slice(e);
-            if (activeSuite === 'flowbooks') currentDraft.pages[bookPageIndex] = el.value; else currentDraft.docText = el.value;
-            renderFlownotesStudio();
+        function execLibreOfficeCmd(cmd, value = null) {
+            const ed = getActiveRichEditor();
+            if (ed) ed.focus();
+            try { document.execCommand(cmd, false, value); } catch {}
+            syncDraftFromDom();
+        }
+
+        function insertTextInActiveEditor(txt) {
+            const ed = getActiveRichEditor();
+            if (ed) {
+                ed.focus();
+                try { document.execCommand('insertText', false, txt); } catch { ed.innerHTML += escapeHtml(txt); }
+                syncDraftFromDom();
+            } else if (activeSuite === 'flowpresents') {
+                const bi = document.getElementById('slide-bullets-input');
+                if (bi) { bi.value += txt; syncDraftFromDom(); }
+            }
         }
 
         function renderFlownotesStudio() {
             if (!currentDraft || currentDraft.suite !== activeSuite) currentDraft = createEmptyDraft(activeSuite);
             const titleInp = document.getElementById('fn-doc-title'); if (titleInp) titleInp.value = currentDraft.title || '';
             const container = document.getElementById('fn-studio-container'); if (!container) return;
-            const fontFam = document.getElementById('fn-font-family')?.value || "Liberation Sans, 'Segoe UI', Roboto, sans-serif";
-            const fontSize = document.getElementById('fn-font-size')?.value || "16";
-            const lineHeight = document.getElementById('fn-line-height')?.value || "1.5";
 
             if (activeSuite === 'flowdocs') {
                 container.innerHTML = `
                     <div class="a4-desk">
-                        <div class="a4-sheet" id="a4-sheet-doc" style="font-family:${fontFam}; font-size:${fontSize}px; line-height:${lineHeight};">
-                            <textarea class="flowdocs-editor" id="flowdocs-textarea" style="font-family:inherit; font-size:inherit; line-height:inherit;" placeholder="Rédige ton cours sur la feuille A4, tes formules LaTeX ($...$) ou tes fiches...">${escapeHtml(currentDraft.docText || '')}</textarea>
-                            <div class="fn-live-render" id="flowdocs-live-preview" style="font-family:inherit; font-size:inherit; line-height:inherit;"></div>
-                        </div>
+                        <div class="a4-sheet" id="a4-sheet-editor" contenteditable="true" data-placeholder="Écris ton cours directement sur cette feuille A4 comme dans LibreOffice Writer...">${currentDraft.docHtml || ''}</div>
                     </div>`;
-                const ta = document.getElementById('flowdocs-textarea'), prev = document.getElementById('flowdocs-live-preview');
-                const upd = () => { currentDraft.docText = ta.value; prev.innerHTML = formatRichTextHtml(ta.value); renderLatexIn(prev); };
-                ta.oninput = upd; upd();
+                const sheet = document.getElementById('a4-sheet-editor');
+                sheet.oninput = () => { currentDraft.docHtml = sheet.innerHTML; };
             } else if (activeSuite === 'flowbooks') {
-                currentDraft.pages = Array.isArray(currentDraft.pages) && currentDraft.pages.length > 0 ? currentDraft.pages : ['Page 1'];
+                currentDraft.pages = Array.isArray(currentDraft.pages) && currentDraft.pages.length > 0 ? currentDraft.pages : [''];
                 if (bookPageIndex >= currentDraft.pages.length) bookPageIndex = currentDraft.pages.length - 1;
                 container.innerHTML = `
                     <div class="notebook-stage">
@@ -1702,18 +1607,14 @@
                             <span>Page <strong>${bookPageIndex + 1}</strong> / ${currentDraft.pages.length}</span>
                             <button class="tool-btn accent" id="btn-add-book-page">+ Nouvelle page</button>
                         </div>
-                        <div class="book-page-frame ${pageTurnAnimClass}" style="font-family:${fontFam}; font-size:${fontSize}px; line-height:${lineHeight};">
-                            <textarea class="flowdocs-editor" id="flowbooks-page-editor" style="min-height:170mm; font-family:inherit; font-size:inherit; line-height:inherit;">${escapeHtml(currentDraft.pages[bookPageIndex] || '')}</textarea>
-                            <div class="fn-live-render" id="flowbooks-page-preview" style="margin-top:12px; font-family:inherit; font-size:inherit; line-height:inherit;"></div>
-                        </div>
+                        <div class="book-page-frame ${pageTurnAnimClass}" id="flowbooks-page-editor" contenteditable="true">${currentDraft.pages[bookPageIndex] || ''}</div>
                     </div>`;
                 pageTurnAnimClass = '';
-                const pe = document.getElementById('flowbooks-page-editor'), pp = document.getElementById('flowbooks-page-preview');
-                const syncP = () => { currentDraft.pages[bookPageIndex] = pe.value; pp.innerHTML = formatRichTextHtml(pe.value); renderLatexIn(pp); };
-                pe.oninput = syncP; syncP();
-                document.getElementById('btn-prev-page').onclick = () => { if (bookPageIndex > 0) { bookPageIndex--; pageTurnAnimClass = 'turn-prev'; playPageSound(); renderFlownotesStudio(); } };
-                document.getElementById('btn-next-page').onclick = () => { if (bookPageIndex < currentDraft.pages.length - 1) { bookPageIndex++; pageTurnAnimClass = 'turn-next'; playPageSound(); renderFlownotesStudio(); } };
-                document.getElementById('btn-add-book-page').onclick = () => { currentDraft.pages.push(''); bookPageIndex = currentDraft.pages.length - 1; pageTurnAnimClass = 'turn-next'; playPageSound(); renderFlownotesStudio(); };
+                const pe = document.getElementById('flowbooks-page-editor');
+                pe.oninput = () => { currentDraft.pages[bookPageIndex] = pe.innerHTML; };
+                document.getElementById('btn-prev-page').onclick = () => { syncDraftFromDom(); if (bookPageIndex > 0) { bookPageIndex--; pageTurnAnimClass = 'turn-prev'; playPageSound(); renderFlownotesStudio(); } };
+                document.getElementById('btn-next-page').onclick = () => { syncDraftFromDom(); if (bookPageIndex < currentDraft.pages.length - 1) { bookPageIndex++; pageTurnAnimClass = 'turn-next'; playPageSound(); renderFlownotesStudio(); } };
+                document.getElementById('btn-add-book-page').onclick = () => { syncDraftFromDom(); currentDraft.pages.push(''); bookPageIndex = currentDraft.pages.length - 1; pageTurnAnimClass = 'turn-next'; playPageSound(); renderFlownotesStudio(); };
             } else if (activeSuite === 'flowpresents') {
                 currentDraft.slides = Array.isArray(currentDraft.slides) && currentDraft.slides.length > 0 ? currentDraft.slides : [{ title: 'Diapositive 1', bullets: '' }];
                 if (slideIndex >= currentDraft.slides.length) slideIndex = currentDraft.slides.length - 1;
@@ -1729,13 +1630,11 @@
                     </div>
                     <div class="slide-frame ${pageTurnAnimClass}">
                         <input type="text" id="slide-title-input" value="${escapeHtml(sl.title || '')}" placeholder="Titre de la diapositive..." style="background:var(--bg-input); border:1px solid var(--border-color); border-radius:6px; padding:10px; color:var(--text-main); font-size:1.2rem; font-weight:700;">
-                        <textarea id="slide-bullets-input" rows="5" placeholder="Points clés..." style="background:var(--bg-input); border:1px solid var(--border-color); border-radius:6px; padding:10px; color:var(--text-main); font-family:${fontFam}; font-size:${fontSize}px; line-height:${lineHeight};">${escapeHtml(sl.bullets || '')}</textarea>
-                        <div class="fn-live-render" id="slide-preview" style="font-family:${fontFam}; font-size:${fontSize}px; line-height:${lineHeight};"></div>
+                        <textarea id="slide-bullets-input" rows="7" placeholder="Contenu de la diapositive..." style="background:var(--bg-input); border:1px solid var(--border-color); border-radius:6px; padding:10px; color:var(--text-main); font-size:1rem;">${escapeHtml(sl.bullets || '')}</textarea>
                     </div>`;
                 pageTurnAnimClass = '';
-                const ti = document.getElementById('slide-title-input'), bi = document.getElementById('slide-bullets-input'), sp = document.getElementById('slide-preview');
-                const syncS = () => { sl.title = ti.value; sl.bullets = bi.value; sp.innerHTML = formatRichTextHtml(bi.value); renderLatexIn(sp); };
-                ti.oninput = syncS; bi.oninput = syncS; syncS();
+                document.getElementById('slide-title-input').oninput = (e) => { sl.title = e.target.value; };
+                document.getElementById('slide-bullets-input').oninput = (e) => { sl.bullets = e.target.value; };
                 document.getElementById('btn-prev-slide').onclick = () => { if (slideIndex > 0) { slideIndex--; pageTurnAnimClass = 'turn-prev'; playPageSound(); renderFlownotesStudio(); } };
                 document.getElementById('btn-next-slide').onclick = () => { if (slideIndex < currentDraft.slides.length - 1) { slideIndex++; pageTurnAnimClass = 'turn-next'; playPageSound(); renderFlownotesStudio(); } };
                 document.getElementById('btn-add-slide').onclick = () => { currentDraft.slides.push({ title: `Diapositive ${currentDraft.slides.length + 1}`, bullets: '' }); slideIndex = currentDraft.slides.length - 1; pageTurnAnimClass = 'turn-next'; playPageSound(); renderFlownotesStudio(); };
@@ -1751,7 +1650,6 @@
                 currentDraft.nodes.forEach(nd => {
                     const el = document.createElement('div'); el.className = 'diagram-node'; el.style.left = `${nd.x}px`; el.style.top = `${nd.y}px`;
                     el.innerHTML = `<span>${escapeHtml(nd.text)}</span><button class="del-node">×</button>`;
-                    renderLatexIn(el);
                     el.querySelector('.del-node').onclick = (e) => { e.stopPropagation(); currentDraft.nodes = currentDraft.nodes.filter(x => x.id !== nd.id); renderFlownotesStudio(); };
                     el.ondblclick = () => { const u = prompt('Modifier :', nd.text); if (u !== null) { nd.text = u; renderFlownotesStudio(); } };
                     let drag = false, ox = 0, oy = 0;
@@ -1814,127 +1712,116 @@
 
         document.getElementById('fn-btn-save').onclick = () => {
             syncDraftFromDom();
-            currentDraft.title = (currentDraft.title || '').trim() || `Création ${new Date().toLocaleDateString('fr-FR')}`;
+            currentDraft.title = (currentDraft.title || '').trim() || `Cours ${new Date().toLocaleDateString('fr-FR')}`;
             const all = getFlownotes(), idx = all.findIndex(x => x.id === currentDraft.id);
             if (idx >= 0) all[idx] = JSON.parse(JSON.stringify(currentDraft)); else all.unshift(JSON.parse(JSON.stringify(currentDraft)));
             saveFlownotes(all);
             renderFlownotesSidebar();
-            showFlownotesToast(`"${currentDraft.title}" sauvegardé dans Mes créations.`);
         };
 
+        /* ENVOI GARANTI VERS L'ARBORESCENCE COURS */
         document.getElementById('fn-btn-send-cours').onclick = () => {
             syncDraftFromDom();
-            const title = (currentDraft.title || '').trim() || `Cours ${new Date().toLocaleDateString('fr-FR')}`;
+            const title = (document.getElementById('fn-doc-title').value || currentDraft.title || '').trim() || `Cours ${new Date().toLocaleDateString('fr-FR')}`;
             const tfId = document.getElementById('fn-target-folder').value;
 
-            let rawLines = [];
-            if (currentDraft.suite === 'flowdocs') {
-                rawLines = (currentDraft.docText || '').split('\n').filter(l => l.trim() !== '');
-            } else if (currentDraft.suite === 'flowbooks') {
-                rawLines = (currentDraft.pages || []).flatMap((p, i) =>
-                    p.split('\n').filter(l => l.trim() !== '').map(l => `[Page ${i + 1}] ${l}`)
-                );
-            } else if (currentDraft.suite === 'flowpresents') {
-                rawLines = (currentDraft.slides || []).flatMap((s, i) => [
-                    `Diapo ${i + 1} : ${s.title || ''}`,
-                    ...(s.bullets || '').split('\n').filter(l => l.trim() !== '')
-                ]);
-            } else if (currentDraft.suite === 'flowdesigns') {
-                rawLines = (currentDraft.nodes || []).map(n => `Bloc : ${n.text}`);
-            } else if (currentDraft.suite === 'flowpaint') {
-                rawLines = ['Dessin FlowPaint enregistré'];
+            const fcItems = fnPendingFlashcards
+                .filter(fc => (fc.q || '').trim() && (fc.a || '').trim())
+                .map(fc => ({
+                    id: generateId('rem'),
+                    text: fc.q.trim(),
+                    flashcard: { q: fc.q.trim(), a: fc.a.trim() }
+                }));
+
+            let htmlContent = '';
+            if (activeSuite === 'flowdocs') {
+                const ed = document.getElementById('a4-sheet-editor');
+                htmlContent = (ed ? ed.innerHTML : currentDraft.docHtml) || '<p>(Cours vide)</p>';
+            } else if (activeSuite === 'flowbooks') {
+                htmlContent = (currentDraft.pages || []).map((p, i) => `<h3>Page ${i + 1}</h3><div>${p}</div><hr>`).join('');
+            } else if (activeSuite === 'flowpresents') {
+                htmlContent = (currentDraft.slides || []).map((s, i) => `<h3>Diapo ${i + 1} : ${escapeHtml(s.title || '')}</h3><p>${escapeHtml(s.bullets || '').replace(/\n/g, '<br>')}</p><hr>`).join('');
+            } else if (activeSuite === 'flowdesigns') {
+                htmlContent = `<ul>` + (currentDraft.nodes || []).map(n => `<li>${escapeHtml(n.text)}</li>`).join('') + `</ul>`;
+            } else if (activeSuite === 'flowpaint') {
+                const pc = document.getElementById('flowpaint-canvas');
+                const dataUrl = pc ? pc.toDataURL('image/png') : currentDraft.paintDataUrl;
+                htmlContent = dataUrl ? `<img src="${dataUrl}" style="max-width:100%;">` : '<p>Dessin</p>';
             }
 
-            if (rawLines.length === 0) rawLines = ['Cours vide'];
-
-            const items = rawLines.map((line, i) => ({
-                id: generateId('rem'),
-                text: line,
-                flashcard: i === 0 && fnPendingFlashcards[0]?.q && fnPendingFlashcards[0]?.a
-                    ? { q: fnPendingFlashcards[0].q.trim(), a: fnPendingFlashcards[0].a.trim() }
-                    : null
-            }));
-
-            fnPendingFlashcards.slice(1).forEach(fc => {
-                if (fc.q && fc.a) {
-                    items.push({ id: generateId('rem'), text: `FlowCard : ${fc.q.trim()}`, flashcard: { q: fc.q.trim(), a: fc.a.trim() } });
-                }
-            });
-
             const tree = getTree();
-            const folder = tfId ? findNodeById(tree, tfId) : null;
-            const newNote = {
+            const targetFolder = tfId ? findNodeById(tree, tfId) : null;
+            const sheetBg = document.getElementById('fn-sheet-bg')?.value || '#ffffff';
+            const sheetText = document.getElementById('fn-sheet-text')?.value || '#0f172a';
+
+            const newCourseNode = {
                 id: generateId('note'),
-                type: 'note',
-                title,
-                color: folder?.color || '#3b82f6',
+                type: 'rich_doc',
+                title: title,
+                color: targetFolder?.color || '#3b82f6',
                 expanded: true,
-                items,
+                htmlContent: htmlContent,
+                sheetBg: sheetBg,
+                sheetText: sheetText,
+                items: fcItems,
                 children: []
             };
 
-            if (folder && folder.type === 'folder') {
-                folder.children = folder.children || [];
-                folder.expanded = true;
-                folder.children.push(newNote);
+            if (targetFolder && targetFolder.type === 'folder') {
+                targetFolder.children = targetFolder.children || [];
+                targetFolder.expanded = true;
+                targetFolder.children.push(newCourseNode);
             } else {
-                tree.push(newNote);
+                tree.unshift(newCourseNode);
             }
 
-            selectedNodeId = newNote.id;
+            expandAncestors(tree, newCourseNode.id);
+            selectedNodeId = newCourseNode.id;
             saveTree(tree);
+
             fnPendingFlashcards = [];
             renderPendingFlashcards();
+
+            switchTab('tab-cours');
             renderTree();
             renderEditor();
-            switchTab('tab-cours');
-            showFlownotesToast(`"${title}" a bien été ajouté dans Cours.`);
+
+            const rowEl = document.querySelector(`.tree-row[data-node-id="${newCourseNode.id}"]`);
+            if (rowEl) rowEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
         };
 
-        document.getElementById('fn-font-family').onchange = () => { syncDraftFromDom(); renderFlownotesStudio(); };
-        document.getElementById('fn-font-size').onchange = () => { syncDraftFromDom(); renderFlownotesStudio(); };
-        document.getElementById('fn-line-height').onchange = () => { syncDraftFromDom(); renderFlownotesStudio(); };
-        document.getElementById('fn-style-bold').onclick = () => wrapSelectionInActiveEditor('**', '**');
-        document.getElementById('fn-style-italic').onclick = () => wrapSelectionInActiveEditor('*', '*');
-        document.getElementById('fn-style-underline').onclick = () => wrapSelectionInActiveEditor('[u]', '[/u]');
-        document.getElementById('fn-style-strike').onclick = () => wrapSelectionInActiveEditor('~~', '~~');
-        document.getElementById('fn-style-sub').onclick = () => wrapSelectionInActiveEditor('[sub]', '[/sub]');
-        document.getElementById('fn-style-sup').onclick = () => wrapSelectionInActiveEditor('[sup]', '[/sup]');
-        document.getElementById('fn-apply-color').onclick = () => wrapSelectionInActiveEditor(`[color=${document.getElementById('fn-text-color').value}]`, '[/color]');
-        document.getElementById('fn-apply-highlight').onclick = () => wrapSelectionInActiveEditor(`[hl=${document.getElementById('fn-highlight-color').value}]`, '[/hl]');
-        document.getElementById('fn-clear-format').onclick = () => {
-            const el = activeSuite === 'flowbooks' ? document.getElementById('flowbooks-page-editor') : document.getElementById('flowdocs-textarea');
-            if (!el) return;
-            const c = el.value.replace(/\*\*|~~/g, '').replace(/\[\/?(?:u|sub|sup|color(?:=#[\da-fA-F]+)?|hl(?:=#[\da-fA-F]+)?|align(?:=(?:left|center|right|justify))?)\]/gi, '');
-            el.value = c;
-            if (activeSuite === 'flowbooks') currentDraft.pages[bookPageIndex] = c; else currentDraft.docText = c;
-            renderFlownotesStudio();
+        /* Commandes LibreOffice */
+        document.querySelectorAll('[data-exec]').forEach(btn => {
+            btn.addEventListener('mousedown', (e) => e.preventDefault());
+            btn.addEventListener('click', () => execLibreOfficeCmd(btn.getAttribute('data-exec')));
+        });
+        document.getElementById('lo-block-style').onchange = (e) => execLibreOfficeCmd('formatBlock', e.target.value);
+        document.getElementById('lo-font-family').onchange = (e) => execLibreOfficeCmd('fontName', e.target.value);
+        document.getElementById('lo-font-size').onchange = (e) => execLibreOfficeCmd('fontSize', e.target.value);
+        document.getElementById('lo-fore-color').oninput = (e) => execLibreOfficeCmd('foreColor', e.target.value);
+        document.getElementById('lo-hilite-color').oninput = (e) => execLibreOfficeCmd('hiliteColor', e.target.value);
+        document.getElementById('lo-insert-table').onclick = () => {
+            const ed = getActiveRichEditor();
+            if (!ed) return;
+            ed.focus();
+            const tbl = `<table><tr><th>Colonne 1</th><th>Colonne 2</th></tr><tr><td>Texte</td><td>Texte</td></tr></table><p><br></p>`;
+            try { document.execCommand('insertHTML', false, tbl); } catch { ed.innerHTML += tbl; }
+            syncDraftFromDom();
         };
-        document.getElementById('fn-align-left').onclick = () => wrapSelectionInActiveEditor('[align=left]', '[/align]');
-        document.getElementById('fn-align-center').onclick = () => wrapSelectionInActiveEditor('[align=center]', '[/align]');
-        document.getElementById('fn-align-right').onclick = () => wrapSelectionInActiveEditor('[align=right]', '[/align]');
-        document.getElementById('fn-align-justify').onclick = () => wrapSelectionInActiveEditor('[align=justify]', '[/align]');
-        document.getElementById('fn-insert-bullet').onclick = () => insertIntoActiveTextEditor('\n• Élément');
-        document.getElementById('fn-insert-num').onclick = () => insertIntoActiveTextEditor('\n1. Étape');
-        document.getElementById('fn-insert-quote').onclick = () => insertIntoActiveTextEditor('\n> Citation ou remarque importante');
-        document.getElementById('fn-insert-hr').onclick = () => insertIntoActiveTextEditor('\n---\n');
-        document.getElementById('fn-insert-date').onclick = () => insertIntoActiveTextEditor(` ${new Date().toLocaleDateString('fr-FR')} `);
-        document.getElementById('fn-test-sound').onclick = () => playPageSound();
+
         document.getElementById('fn-insert-sci').onclick = () => {
             const a = document.getElementById('sci-mantissa').value || '1', n = document.getElementById('sci-exponent').value || '0', u = (document.getElementById('sci-unit').value || '').trim();
-            insertIntoActiveTextEditor(`$${a} \\times 10^{${n}}${u ? `\\text{ ${u}}` : ''}$`);
+            insertTextInActiveEditor(`$${a} \\times 10^{${n}}${u ? `\\text{ ${u}}` : ''}$`);
         };
-        document.getElementById('fn-insert-power').onclick = () => insertIntoActiveTextEditor(`$10^{${document.getElementById('sci-exponent').value || '2'}}$`);
-        document.getElementById('fn-insert-frac').onclick = () => insertIntoActiveTextEditor('$\\frac{a}{b}$');
-        document.getElementById('fn-insert-sqrt').onclick = () => insertIntoActiveTextEditor('$\\sqrt{x}$');
-        document.getElementById('fn-insert-delta').onclick = () => insertIntoActiveTextEditor('$\\Delta = b^2 - 4ac$');
-        document.getElementById('fn-insert-vec').onclick = () => insertIntoActiveTextEditor('$\\vec{u}$');
-        document.getElementById('fn-insert-chem').onclick = () => insertIntoActiveTextEditor('$\\text{H}_2\\text{O}$');
-        document.getElementById('fn-sym-select').onchange = (e) => { if (e.target.value) { insertIntoActiveTextEditor(e.target.value); e.target.value = ''; } };
+        document.getElementById('fn-insert-frac').onclick = () => insertTextInActiveEditor('$\\frac{a}{b}$');
+        document.getElementById('fn-insert-sqrt').onclick = () => insertTextInActiveEditor('$\\sqrt{x}$');
+        document.getElementById('fn-insert-delta').onclick = () => insertTextInActiveEditor('$\\Delta = b^2 - 4ac$');
+        document.getElementById('fn-insert-vec').onclick = () => insertTextInActiveEditor('$\\vec{u}$');
+        document.getElementById('fn-sym-select').onchange = (e) => { if (e.target.value) { insertTextInActiveEditor(e.target.value); e.target.value = ''; } };
 
         /* Réviser */
         function collectAllFlashcardsFromTree(nodes, folderTitle = 'Général', out = []) {
-            for (const n of nodes) {
+            for (const n of (nodes || [])) {
                 const cf = n.type === 'folder' ? n.title : folderTitle;
                 if (Array.isArray(n.items)) n.items.forEach((it, idx) => { if (it.flashcard && it.flashcard.q && it.flashcard.a) out.push({ id: `${n.id}_${it.id || idx}`, subject: cf, noteTitle: n.title, q: it.flashcard.q, a: it.flashcard.a }); });
                 if (Array.isArray(n.children)) collectAllFlashcardsFromTree(n.children, cf, out);
@@ -2173,6 +2060,116 @@
             } else { saveSuiviData(suivi); renderSuivi(); }
         };
         document.getElementById('btn-cycle-motivation').onclick = () => { motivationIndex = (motivationIndex + 1) % MOTIVATION_QUOTES.length; renderSuivi(); };
+
+        /* Profil, Session & Paramètres */
+        const getSessionState = () => safeJsonParse(storageGet(KEYS.SESSION), { loggedIn: true, email: 'Local', provider: 'local' });
+        function renderSessionStatus() {
+            const st = getSessionState();
+            const l = document.getElementById('session-state-label');
+            const e = document.getElementById('session-user-email');
+            if (l) l.textContent = st.loggedIn ? 'Connecté' : 'Déconnecté';
+            if (e) e.textContent = st.email || 'Local';
+        }
+        document.getElementById('btn-login').onclick = () => {
+            const email = prompt('Adresse e-mail ou pseudo :', getSessionState().email || 'eden@studyflow.local');
+            if (email && email.trim()) { storageSet(KEYS.SESSION, { loggedIn: true, email: email.trim(), provider: 'local' }); renderSessionStatus(); }
+        };
+        document.getElementById('btn-logout').onclick = () => { storageSet(KEYS.SESSION, { loggedIn: false, email: 'Déconnecté', provider: 'none' }); renderSessionStatus(); };
+        document.getElementById('btn-google-save').onclick = () => {
+            const payload = { exportedAt: new Date().toISOString(), profile: readProfile(), tree: getTree(), flownotes: getFlownotes(), suivi: getSuiviData(), time: getTimeData(), qcm: getQcmList() };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = `studyflow-google-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url);
+        };
+        document.getElementById('btn-delete-account-data').onclick = () => {
+            if (!confirm('Supprimer définitivement toutes les données ?')) return;
+            Object.values(KEYS).forEach(k => storageRemove(k));
+            APP_TREE = null;
+            try { window.name = ''; } catch {}
+            location.reload();
+        };
+        document.getElementById('btn-export-json').onclick = () => {
+            const dump = {};
+            Object.entries(KEYS).forEach(([k, sk]) => { dump[k] = safeJsonParse(storageGet(sk), storageGet(sk)); });
+            const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = 'studyflow-backup.json'; a.click(); URL.revokeObjectURL(url);
+        };
+        document.getElementById('btn-import-json').onclick = () => document.getElementById('import-json-file').click();
+        document.getElementById('import-json-file').onchange = (e) => {
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = () => {
+                const p = safeJsonParse(r.result, null); if (!p) return;
+                Object.entries(KEYS).forEach(([k, sk]) => { if (p[k] !== undefined && p[k] !== null) storageSet(sk, p[k]); });
+                location.reload();
+            };
+            r.readAsText(f);
+        };
+
+        const onboardingScreen = document.getElementById('onboarding-screen');
+        const appScreen = document.getElementById('app-screen');
+        function readProfile() {
+            const p = safeJsonParse(storageGet(KEYS.PROFILE), null);
+            if (p && p.name) return p;
+            try {
+                if (window.name && window.name.startsWith('STUDYFLOW_PROFILE_V1:')) {
+                    const wp = JSON.parse(window.name.slice('STUDYFLOW_PROFILE_V1:'.length));
+                    if (wp && wp.name) return wp;
+                }
+            } catch {}
+            return null;
+        }
+        function writeProfile(profile) {
+            const j = JSON.stringify(profile);
+            storageSet(KEYS.PROFILE, j);
+            try { window.name = 'STUDYFLOW_PROFILE_V1:' + j; } catch {}
+        }
+        function enterMainApp(profile) {
+            document.getElementById('header-greeting').textContent = `Bonjour ${profile.name}`;
+            document.getElementById('header-motivation').textContent = profile.motivation || '';
+            document.getElementById('header-class').textContent = profile.userClass || '';
+            document.getElementById('header-school').textContent = profile.school || '';
+            onboardingScreen.style.display = 'none';
+            appScreen.style.display = 'flex';
+            renderTree();
+            renderEditor();
+            renderFlownotesSidebar();
+            renderFlownotesTargetFolders();
+            renderFlownotesStudio();
+            renderReviser();
+            renderSuivi();
+        }
+        function loadProfile() {
+            const p = readProfile();
+            if (p && p.name) enterMainApp(p);
+            else { onboardingScreen.style.display = 'flex'; appScreen.style.display = 'none'; }
+        }
+        document.getElementById('onboarding-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nameVal = (document.getElementById('input-name').value || '').trim();
+            if (!nameVal) return;
+            const profile = {
+                name: nameVal,
+                userClass: (document.getElementById('input-class').value || '').trim() || 'Première Générale',
+                school: (document.getElementById('input-school').value || '').trim() || 'Lycée',
+                motivation: (document.getElementById('input-motivation').value || '').trim() || MOTIVATION_QUOTES[0]
+            };
+            writeProfile(profile);
+            enterMainApp(profile);
+        });
+        document.getElementById('btn-edit-profile-modal').onclick = () => {
+            const p = readProfile() || {};
+            document.getElementById('input-name').value = p.name || '';
+            document.getElementById('input-class').value = p.userClass || '';
+            document.getElementById('input-school').value = p.school || '';
+            document.getElementById('input-motivation').value = p.motivation || '';
+            appScreen.style.display = 'none';
+            onboardingScreen.style.display = 'flex';
+        };
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+        });
 
         initThemeCustomizer();
         renderSessionStatus();
