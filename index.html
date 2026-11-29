@@ -41,6 +41,15 @@
             line-height: 1.5;
         }
 
+        .sf-formula {
+            display: inline-block;
+            vertical-align: middle;
+            margin: 0 2px;
+        }
+        .sf-formula .katex {
+            font-size: 1.02em;
+        }
+
         #onboarding-screen {
             min-height: 100vh;
             display: flex;
@@ -932,10 +941,101 @@
             return `<svg class="folder-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4.1c.55 0 1.07.22 1.45.6l1.15 1.15c.19.19.45.25.72.25H18.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11z" fill="${c}"/><path d="M3 9.5h18v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-8z" fill="#ffffff" fill-opacity="0.18"/></svg>`;
         }
 
-        function renderLatexIn(el) {
-            if (window.renderMathInElement && el) {
-                try { renderMathInElement(el, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch {}
+        function renderLatexString(latexStr, displayMode = false) {
+            if (window.katex) {
+                try {
+                    return window.katex.renderToString(latexStr, {
+                        displayMode,
+                        throwOnError: false
+                    });
+                } catch {}
             }
+            return `<span class="math-fallback">${escapeHtml(latexStr)}</span>`;
+        }
+
+        function hydrateFormulaSpans(rootEl) {
+            if (!rootEl) return;
+            rootEl.querySelectorAll('.sf-formula[data-latex]').forEach(sp => {
+                const rawLatex = sp.getAttribute('data-latex') || '';
+                const isDisp = sp.getAttribute('data-display') === '1';
+                if (rawLatex) {
+                    sp.innerHTML = renderLatexString(rawLatex, isDisp);
+                }
+            });
+        }
+
+        function renderLatexIn(el) {
+            if (!el) return;
+            hydrateFormulaSpans(el);
+            if (window.renderMathInElement) {
+                try {
+                    renderMathInElement(el, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false }
+                        ],
+                        ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+                        throwOnError: false
+                    });
+                } catch {}
+            }
+        }
+
+        function compileCompletedInlineDollars(editorEl) {
+            if (!editorEl) return false;
+            let changed = false;
+            const walker = document.createTreeWalker(editorEl, NodeFilter.SHOW_TEXT, {
+                acceptNode(node) {
+                    if (!node.nodeValue || !node.nodeValue.includes('$')) return NodeFilter.FILTER_REJECT;
+                    if (node.parentElement && node.parentElement.closest('.sf-formula, .katex')) {
+                        return NodeFilter.FILTER_REJECT;
+                    }
+                    return NodeFilter.FILTER_ACCEPT;
+                }
+            });
+
+            const textNodes = [];
+            let cur;
+            while ((cur = walker.nextNode())) textNodes.push(cur);
+
+            textNodes.forEach(tn => {
+                const txt = tn.nodeValue;
+                const regex = /\$\$([^$]+)\$\$|\$([^$\n]+)\$/g;
+                if (!regex.test(txt)) return;
+                regex.lastIndex = 0;
+
+                const frag = document.createDocumentFragment();
+                let lastIdx = 0;
+                let m;
+                while ((m = regex.exec(txt)) !== null) {
+                    if (m.index > lastIdx) {
+                        frag.appendChild(document.createTextNode(txt.slice(lastIdx, m.index)));
+                    }
+                    const isBlock = m[1] !== undefined;
+                    const expr = (isBlock ? m[1] : m[2]).trim();
+                    if (expr) {
+                        const span = document.createElement('span');
+                        span.className = 'sf-formula';
+                        span.setAttribute('data-latex', expr);
+                        span.setAttribute('data-display', isBlock ? '1' : '0');
+                        span.contentEditable = 'false';
+                        span.innerHTML = renderLatexString(expr, isBlock);
+                        frag.appendChild(span);
+                        frag.appendChild(document.createTextNode('\u200B'));
+                        changed = true;
+                    } else {
+                        frag.appendChild(document.createTextNode(m[0]));
+                    }
+                    lastIdx = regex.lastIndex;
+                }
+                if (lastIdx < txt.length) {
+                    frag.appendChild(document.createTextNode(txt.slice(lastIdx)));
+                }
+                if (changed && tn.parentNode) {
+                    tn.parentNode.replaceChild(frag, tn);
+                }
+            });
+            return changed;
         }
 
         let audioCtx = null;
@@ -1299,8 +1399,13 @@
                 document.getElementById('edit-node-title').oninput = (e) => { node.title = e.target.value; saveTree(tree); renderTree(); };
                 const sheetView = document.getElementById('cours-rich-sheet-view');
                 sheetView.contentEditable = "true";
-                sheetView.oninput = () => { node.htmlContent = sheetView.innerHTML; saveTree(tree); };
                 renderLatexIn(sheetView);
+                sheetView.oninput = () => {
+                    compileCompletedInlineDollars(sheetView);
+                    renderLatexIn(sheetView);
+                    node.htmlContent = sheetView.innerHTML;
+                    saveTree(tree);
+                };
 
                 document.getElementById('btn-open-in-flownotes').onclick = () => {
                     activeSuite = 'flowdocs';
@@ -1538,10 +1643,38 @@
             if (ed) {
                 ed.focus();
                 try { document.execCommand('insertText', false, txt); } catch { ed.innerHTML += escapeHtml(txt); }
+                compileCompletedInlineDollars(ed);
+                renderLatexIn(ed);
                 syncDraftFromDom();
             } else if (activeSuite === 'flowpresents') {
                 const bi = document.getElementById('slide-bullets-input');
                 if (bi) { bi.value += txt; syncDraftFromDom(); }
+            }
+        }
+
+        function insertFormulaInActiveEditor(latexStr, displayMode = false) {
+            const renderedHtml = renderLatexString(latexStr, displayMode);
+            const wrapped = `<span class="sf-formula" data-latex="${escapeHtml(latexStr)}" data-display="${displayMode ? '1' : '0'}" contenteditable="false">${renderedHtml}</span>&#8203;`;
+            const ed = getActiveRichEditor();
+
+            if (ed) {
+                ed.focus();
+                try {
+                    document.execCommand('insertHTML', false, wrapped);
+                } catch {
+                    ed.innerHTML += wrapped;
+                }
+                renderLatexIn(ed);
+                syncDraftFromDom();
+                return;
+            }
+
+            if (activeSuite === 'flowpresents') {
+                const bi = document.getElementById('slide-bullets-input');
+                if (bi) {
+                    bi.value += displayMode ? `$$${latexStr}$$` : `$${latexStr}$`;
+                    syncDraftFromDom();
+                }
             }
         }
 
@@ -1556,7 +1689,12 @@
                         <div class="a4-sheet" id="a4-sheet-editor" contenteditable="true" data-placeholder="Écris ton cours directement sur cette feuille A4 comme dans LibreOffice Writer...">${currentDraft.docHtml || ''}</div>
                     </div>`;
                 const sheet = document.getElementById('a4-sheet-editor');
-                sheet.oninput = () => { currentDraft.docHtml = sheet.innerHTML; };
+                renderLatexIn(sheet);
+                sheet.oninput = () => {
+                    compileCompletedInlineDollars(sheet);
+                    renderLatexIn(sheet);
+                    currentDraft.docHtml = sheet.innerHTML;
+                };
             } else if (activeSuite === 'flowbooks') {
                 currentDraft.pages = Array.isArray(currentDraft.pages) && currentDraft.pages.length > 0 ? currentDraft.pages : [''];
                 if (bookPageIndex >= currentDraft.pages.length) bookPageIndex = currentDraft.pages.length - 1;
@@ -1574,7 +1712,12 @@
                     </div>`;
                 pageTurnAnimClass = '';
                 const pe = document.getElementById('flowbooks-page-editor');
-                pe.oninput = () => { currentDraft.pages[bookPageIndex] = pe.innerHTML; };
+                renderLatexIn(pe);
+                pe.oninput = () => {
+                    compileCompletedInlineDollars(pe);
+                    renderLatexIn(pe);
+                    currentDraft.pages[bookPageIndex] = pe.innerHTML;
+                };
                 document.getElementById('btn-prev-page').onclick = () => { syncDraftFromDom(); if (bookPageIndex > 0) { bookPageIndex--; pageTurnAnimClass = 'turn-prev'; playPageSound(); renderFlownotesStudio(); } };
                 document.getElementById('btn-next-page').onclick = () => { syncDraftFromDom(); if (bookPageIndex < currentDraft.pages.length - 1) { bookPageIndex++; pageTurnAnimClass = 'turn-next'; playPageSound(); renderFlownotesStudio(); } };
                 document.getElementById('btn-add-book-page').onclick = () => { syncDraftFromDom(); currentDraft.pages.push(''); bookPageIndex = currentDraft.pages.length - 1; pageTurnAnimClass = 'turn-next'; playPageSound(); renderFlownotesStudio(); };
@@ -1700,6 +1843,7 @@
             let htmlContent = '';
             if (activeSuite === 'flowdocs') {
                 const ed = document.getElementById('a4-sheet-editor');
+                if (ed) { compileCompletedInlineDollars(ed); renderLatexIn(ed); }
                 htmlContent = (ed ? ed.innerHTML : currentDraft.docHtml) || '<p></p>';
             } else if (activeSuite === 'flowbooks') {
                 htmlContent = (currentDraft.pages || []).map((p, i) => `<h3>Page ${i + 1}</h3><div>${p}</div><hr>`).join('');
@@ -1781,13 +1925,16 @@
         };
 
         document.getElementById('fn-insert-sci').onclick = () => {
-            const a = document.getElementById('sci-mantissa').value || '1', n = document.getElementById('sci-exponent').value || '0', u = (document.getElementById('sci-unit').value || '').trim();
-            insertTextInActiveEditor(`$${a} \\times 10^{${n}}${u ? `\\text{ ${u}}` : ''}$`);
+            const a = (document.getElementById('sci-mantissa').value || '1').trim();
+            const n = (document.getElementById('sci-exponent').value || '0').trim();
+            const u = (document.getElementById('sci-unit').value || '').trim();
+            const unitPart = u ? `\\;\\text{${u}}` : '';
+            insertFormulaInActiveEditor(`${a} \\times 10^{${n}}${unitPart}`, false);
         };
-        document.getElementById('fn-insert-frac').onclick = () => insertTextInActiveEditor('$\\frac{a}{b}$');
-        document.getElementById('fn-insert-sqrt').onclick = () => insertTextInActiveEditor('$\\sqrt{x}$');
-        document.getElementById('fn-insert-delta').onclick = () => insertTextInActiveEditor('$\\Delta = b^2 - 4ac$');
-        document.getElementById('fn-insert-vec').onclick = () => insertTextInActiveEditor('$\\vec{u}$');
+        document.getElementById('fn-insert-frac').onclick = () => insertFormulaInActiveEditor('\\frac{a}{b}', false);
+        document.getElementById('fn-insert-sqrt').onclick = () => insertFormulaInActiveEditor('\\sqrt{x}', false);
+        document.getElementById('fn-insert-delta').onclick = () => insertFormulaInActiveEditor('\\Delta = b^2 - 4ac', false);
+        document.getElementById('fn-insert-vec').onclick = () => insertFormulaInActiveEditor('\\vec{u}', false);
         document.getElementById('fn-sym-select').onchange = (e) => { if (e.target.value) { insertTextInActiveEditor(e.target.value); e.target.value = ''; } };
 
         function collectAllFlashcardsFromTree(nodes, folderTitle = 'Général', out = []) {
