@@ -321,7 +321,7 @@
 
         .swatch:hover { transform: scale(1.18); }
 
-        .editor-body { padding: 20px; display: flex; flex-direction: column; gap: 12px; max-width: 980px; width: 100%; margin: 0 auto; }
+        .editor-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; max-width: 980px; width: 100%; margin: 0 auto; }
         .rem-list { display: flex; flex-direction: column; gap: 8px; }
 
         .rem-line {
@@ -351,6 +351,90 @@
 
         .rem-preview { font-size: 0.96rem; padding: 2px 0; color: var(--text-main); word-break: break-word; }
 
+        .rem-preview sup,
+        .rem-preview sub,
+        .rem-input sup,
+        .rem-input sub,
+        .note-table-cell sup,
+        .note-table-cell sub {
+            font-size: 0.72em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+        }
+
+        .rem-preview sup,
+        .rem-input sup,
+        .note-table-cell sup {
+            top: -0.45em;
+        }
+
+        .rem-preview sub,
+        .rem-input sub,
+        .note-table-cell sub {
+            bottom: -0.22em;
+        }
+
+        /* TABLEAUX DANS UNE NOTE */
+        .note-tables-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .note-table-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .note-table-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .note-table-scroll {
+            overflow-x: auto;
+        }
+
+        .note-custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .note-custom-table th,
+        .note-custom-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+            min-width: 100px;
+            vertical-align: top;
+        }
+
+        .note-custom-table th {
+            background: var(--bg-input);
+            font-weight: 700;
+        }
+
+        .note-table-cell {
+            outline: none;
+            min-height: 22px;
+            word-break: break-word;
+        }
+
+        .note-table-cell:focus {
+            background: rgba(59, 130, 246, 0.08);
+            box-shadow: inset 0 0 0 1px var(--accent-blue-hover);
+            border-radius: 4px;
+        }
+
         .rem-flashcard-tag {
             display: inline-flex;
             align-items: center;
@@ -365,7 +449,7 @@
         }
 
         .linked-flashcards-box {
-            margin-top: 10px;
+            margin-top: 6px;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 10px;
@@ -384,16 +468,6 @@
         }
 
         .pdf-viewer-frame { width: 100%; height: 72vh; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); }
-
-        .cours-rich-sheet {
-            background: var(--bg-sheet);
-            color: var(--text-sheet);
-            border-radius: 6px;
-            padding: 32px;
-            min-height: 360px;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-            outline: none;
-        }
 
         /* 2. EMPLOI DU TEMPS & HEURES DE TRAVAIL */
         .edt-wrapper {
@@ -1064,16 +1138,12 @@
         const MEMORY_STORE = {};
 
         const PRESET_COLORS = [
-            // Bleus, Turquoises & Cyans
             '#172554', '#1e3a8a', '#1d4ed8', '#2563eb', '#3b82f6', '#60a5fa', '#93c5fd', '#bae6fd',
             '#0c4a6e', '#0369a1', '#0284c7', '#0ea5e9', '#06b6d4', '#22d3ee', '#134e4a', '#0d9488',
-            // Verts & Citrons
             '#052e16', '#14532d', '#166534', '#065f46', '#047857', '#059669', '#10b981', '#34d399',
             '#6ee7b7', '#a7f3d0', '#365314', '#4d7c0f', '#65a30d', '#84cc16', '#a3e635', '#d9f99d',
-            // Jaunes, Oranges & Marrons
             '#713f12', '#a16207', '#ca8a04', '#eab308', '#facc15', '#fde047', '#fef08a', '#7c2d12',
             '#9a3412', '#c2410c', '#ea580c', '#f97316', '#fb923c', '#fdba74', '#78350f', '#b45309',
-            // Rouges, Roses, Violets & Gris
             '#450a0a', '#7f1d1d', '#991b1b', '#b91c1c', '#dc2626', '#ef4444', '#f87171', '#fca5a5',
             '#831843', '#be185d', '#db2777', '#ec4899', '#f472b6', '#f9a8d4', '#581c87', '#7e22ce',
             '#9333ea', '#a855f7', '#c084fc', '#312e81', '#4338ca', '#6366f1', '#1e293b', '#475569'
@@ -1125,6 +1195,61 @@
         };
         const safeJsonParse = (r, fb) => { try { return r ? JSON.parse(r) : fb; } catch { return fb; } };
         const escapeHtml = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+        function formatNoteLineForPreview(text = '') {
+            let html = escapeHtml(text);
+            html = html.replace(/&lt;sup&gt;([\s\S]*?)&lt;\/sup&gt;/gi, '<sup>$1</sup>');
+            html = html.replace(/&lt;sub&gt;([\s\S]*?)&lt;\/sub&gt;/gi, '<sub>$1</sub>');
+            return html.replace(/\n/g, '<br>');
+        }
+
+        function applyScriptTagToTextarea(textarea, item, tagName) {
+            if (!textarea || !item) return;
+            const start = textarea.selectionStart ?? textarea.value.length;
+            const end = textarea.selectionEnd ?? textarea.value.length;
+            const current = textarea.value || '';
+            const selected = current.slice(start, end);
+            const openTag = `<${tagName}>`;
+            const closeTag = `</${tagName}>`;
+            const replacement = selected ? `${openTag}${selected}${closeTag}` : `${openTag}${closeTag}`;
+            const nextValue = current.slice(0, start) + replacement + current.slice(end);
+            textarea.value = nextValue;
+            item.text = nextValue;
+            textarea.rows = Math.max(1, nextValue.split('\n').length);
+            saveTree(getTree());
+            textarea.focus();
+            if (selected) {
+                const cursorPos = start + replacement.length;
+                textarea.setSelectionRange(cursorPos, cursorPos);
+            } else {
+                const innerPos = start + openTag.length;
+                textarea.setSelectionRange(innerPos, innerPos);
+            }
+        }
+
+        function applyScriptTagToContentEditable(el, tagName, onCommit) {
+            if (!el) return;
+            el.focus();
+            const sel = window.getSelection();
+            const selected = sel && sel.rangeCount > 0 && el.contains(sel.anchorNode) ? sel.toString() : '';
+            const openTag = `<${tagName}>`;
+            const closeTag = `</${tagName}>`;
+            if (selected && sel.rangeCount > 0) {
+                const range = sel.getRangeAt(0);
+                range.deleteContents();
+                const node = document.createElement(tagName);
+                node.textContent = selected;
+                range.insertNode(node);
+                range.setStartAfter(node);
+                range.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(range);
+            } else {
+                const cur = el.textContent || '';
+                el.textContent = `${cur}${openTag}${closeTag}`;
+            }
+            if (onCommit) onCommit(el.innerHTML);
+        }
 
         function formatDurationHM(totalMins) {
             const m = Math.max(0, Math.round(Number(totalMins) || 0));
@@ -1230,8 +1355,18 @@
                     children: [{
                         id: 'note_second_degre', type: 'note', title: 'Second degré et discriminant', color: '#2563eb', expanded: true,
                         items: [
-                            { id: 'rem_1', text: 'Formule du discriminant : $\\Delta = b^2 - 4ac$', flashcard: { q: 'Formule du discriminant ?', a: '$\\Delta = b^2 - 4ac$' } },
-                            { id: 'rem_2', text: 'Si $\\Delta > 0$, deux racines réelles distinctes.', flashcard: { q: 'Racines si $\\Delta > 0$ ?', a: 'Deux racines réelles distinctes.' } }
+                            { id: 'rem_1', text: 'Formule du discriminant : x<sup>2</sup> → &Delta; = b<sup>2</sup> - 4ac', flashcard: { q: 'Formule du discriminant ?', a: '&Delta; = b<sup>2</sup> - 4ac' } },
+                            { id: 'rem_2', text: 'Si &Delta; &gt; 0, deux racines réelles distinctes.', flashcard: { q: 'Racines si &Delta; &gt; 0 ?', a: 'Deux racines réelles distinctes.' } }
+                        ],
+                        tables: [
+                            {
+                                id: 'tbl_1',
+                                title: 'Tableau de signes',
+                                headers: ['x', '-∞', 'x<sub>1</sub>', 'x<sub>2</sub>', '+∞'],
+                                rows: [
+                                    ['Signe de f(x)', 'Signe de a', '0', 'Signe opposé', '0']
+                                ]
+                            }
                         ]
                     }]
                 },
@@ -1255,6 +1390,10 @@
 
         let selectedNodeId = 'note_second_degre';
         let previewMode = false;
+        let lastActiveTextarea = null;
+        let lastActiveItem = null;
+        let lastActiveTableCell = null;
+        let lastActiveTableCommit = null;
 
         function findNodeById(nodes, id) {
             for (const n of (nodes || [])) {
@@ -1353,7 +1492,7 @@
                         e.stopPropagation();
                         const title = prompt('Titre de la note / fiche :'); if (!title || !title.trim()) return;
                         node.children = node.children || []; node.expanded = true;
-                        const nn = { id: generateId('note'), type: 'note', title: title.trim(), color: node.color || '#3b82f6', expanded: true, items: [{ id: generateId('rem'), text: '', flashcard: null }], children: [] };
+                        const nn = { id: generateId('note'), type: 'note', title: title.trim(), color: node.color || '#3b82f6', expanded: true, items: [{ id: generateId('rem'), text: '', flashcard: null }], tables: [], children: [] };
                         node.children.push(nn); selectedNodeId = nn.id;
                         saveTree(tree); renderTree(); renderEditor();
                     };
@@ -1385,11 +1524,141 @@
             tree.forEach(rn => container.appendChild(buildNodeEl(rn)));
         }
 
+        function renderNoteTables(node, tree) {
+            node.tables = Array.isArray(node.tables) ? node.tables : [];
+            const section = document.getElementById('note-tables-section');
+            if (!section) return;
+            section.innerHTML = '';
+
+            node.tables.forEach((tbl, tIdx) => {
+                tbl.headers = Array.isArray(tbl.headers) && tbl.headers.length > 0 ? tbl.headers : ['Colonne 1', 'Colonne 2'];
+                const colCount = tbl.headers.length;
+                tbl.rows = Array.isArray(tbl.rows) ? tbl.rows.map(r => {
+                    const arr = Array.isArray(r) ? r.slice(0, colCount) : [];
+                    while (arr.length < colCount) arr.push('');
+                    return arr;
+                }) : [];
+
+                const card = document.createElement('div');
+                card.className = 'note-table-card';
+
+                const toolbar = document.createElement('div');
+                toolbar.className = 'note-table-toolbar';
+                toolbar.innerHTML = `
+                    <input type="text" value="${escapeHtml(tbl.title || 'Tableau')}" placeholder="Titre du tableau" style="background:var(--bg-input); border:1px solid var(--border-color); border-radius:6px; padding:5px 9px; color:var(--text-main); font-weight:700; font-size:0.88rem;">
+                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                        <button class="mini-icon-btn">+ Ligne</button>
+                        <button class="mini-icon-btn">+ Colonne</button>
+                        <button class="mini-icon-btn">- Ligne</button>
+                        <button class="mini-icon-btn">- Colonne</button>
+                        <button class="mini-icon-btn" style="color:#fca5a5;">Supprimer</button>
+                    </div>
+                `;
+                const titleInput = toolbar.querySelector('input');
+                titleInput.oninput = (e) => { tbl.title = e.target.value; saveTree(tree); };
+
+                const [addRowBtn, addColBtn, remRowBtn, remColBtn, delTblBtn] = toolbar.querySelectorAll('button');
+                addRowBtn.onclick = () => {
+                    tbl.rows.push(Array.from({ length: tbl.headers.length }, () => ''));
+                    saveTree(tree); renderEditor();
+                };
+                addColBtn.onclick = () => {
+                    tbl.headers.push(`Colonne ${tbl.headers.length + 1}`);
+                    tbl.rows.forEach(r => r.push(''));
+                    saveTree(tree); renderEditor();
+                };
+                remRowBtn.onclick = () => {
+                    if (tbl.rows.length > 0) { tbl.rows.pop(); saveTree(tree); renderEditor(); }
+                };
+                remColBtn.onclick = () => {
+                    if (tbl.headers.length > 1) {
+                        tbl.headers.pop();
+                        tbl.rows.forEach(r => r.pop());
+                        saveTree(tree); renderEditor();
+                    }
+                };
+                delTblBtn.onclick = () => {
+                    if (!confirm('Supprimer ce tableau ?')) return;
+                    node.tables.splice(tIdx, 1);
+                    saveTree(tree); renderEditor();
+                };
+                card.appendChild(toolbar);
+
+                const scrollWrap = document.createElement('div');
+                scrollWrap.className = 'note-table-scroll';
+                const tableEl = document.createElement('table');
+                tableEl.className = 'note-custom-table';
+
+                const thead = document.createElement('thead');
+                const hTr = document.createElement('tr');
+                tbl.headers.forEach((hText, cIdx) => {
+                    const th = document.createElement('th');
+                    const cell = document.createElement('div');
+                    cell.className = 'note-table-cell';
+                    cell.contentEditable = 'true';
+                    cell.innerHTML = formatNoteLineForPreview(hText);
+                    renderLatexIn(cell);
+                    const commitHeader = () => {
+                        tbl.headers[cIdx] = cell.innerHTML;
+                        saveTree(tree);
+                    };
+                    cell.onfocus = () => {
+                        lastActiveTextarea = null;
+                        lastActiveItem = null;
+                        lastActiveTableCell = cell;
+                        lastActiveTableCommit = commitHeader;
+                    };
+                    cell.onblur = commitHeader;
+                    cell.oninput = commitHeader;
+                    th.appendChild(cell);
+                    hTr.appendChild(th);
+                });
+                thead.appendChild(hTr);
+                tableEl.appendChild(thead);
+
+                const tbody = document.createElement('tbody');
+                tbl.rows.forEach((rowArr, rIdx) => {
+                    const rTr = document.createElement('tr');
+                    rowArr.forEach((cellVal, cIdx) => {
+                        const td = document.createElement('td');
+                        const cell = document.createElement('div');
+                        cell.className = 'note-table-cell';
+                        cell.contentEditable = 'true';
+                        cell.innerHTML = formatNoteLineForPreview(cellVal);
+                        renderLatexIn(cell);
+                        const commitCell = () => {
+                            tbl.rows[rIdx][cIdx] = cell.innerHTML;
+                            saveTree(tree);
+                        };
+                        cell.onfocus = () => {
+                            lastActiveTextarea = null;
+                            lastActiveItem = null;
+                            lastActiveTableCell = cell;
+                            lastActiveTableCommit = commitCell;
+                        };
+                        cell.onblur = commitCell;
+                        cell.oninput = commitCell;
+                        td.appendChild(cell);
+                        rTr.appendChild(td);
+                    });
+                    tbody.appendChild(rTr);
+                });
+                tableEl.appendChild(tbody);
+                scrollWrap.appendChild(tableEl);
+                card.appendChild(scrollWrap);
+                section.appendChild(card);
+            });
+        }
+
         function renderEditor() {
             const pane = document.getElementById('cours-editor-pane');
             if (!pane) return;
             const tree = getTree();
             const node = findNodeById(tree, selectedNodeId);
+            lastActiveTextarea = null;
+            lastActiveItem = null;
+            lastActiveTableCell = null;
+            lastActiveTableCommit = null;
 
             if (!node) {
                 pane.innerHTML = `<div style="padding:36px;"><h2>Cahier Numérique StudyFlow</h2><p style="color:var(--text-muted); margin-top:6px;">Clique sur "+ Dossier" ou "+ Note / Fiche" à gauche pour commencer.</p></div>`;
@@ -1432,7 +1701,7 @@
                 document.getElementById('folder-quick-note').onclick = () => {
                     const t = prompt('Titre de la nouvelle note :'); if (!t || !t.trim()) return;
                     node.children = node.children || []; node.expanded = true;
-                    const created = { id: generateId('note'), type: 'note', title: t.trim(), color: node.color || '#3b82f6', expanded: true, items: [{ id: generateId('rem'), text: '', flashcard: null }], children: [] };
+                    const created = { id: generateId('note'), type: 'note', title: t.trim(), color: node.color || '#3b82f6', expanded: true, items: [{ id: generateId('rem'), text: '', flashcard: null }], tables: [], children: [] };
                     node.children.push(created); selectedNodeId = created.id; saveTree(tree); renderTree(); renderEditor();
                 };
                 document.getElementById('folder-quick-subfolder').onclick = () => {
@@ -1478,6 +1747,7 @@
             }
 
             node.items = Array.isArray(node.items) && node.items.length > 0 ? node.items : [{ id: generateId('rem'), text: '', flashcard: null }];
+            node.tables = Array.isArray(node.tables) ? node.tables : [];
 
             pane.innerHTML = `
                 <div class="editor-header">
@@ -1485,14 +1755,18 @@
                         ${createColoredSheetBadge(node, true)}
                         <input type="text" class="editor-title-input" id="edit-node-title" value="${escapeHtml(node.title)}">
                     </div>
-                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                         <div class="color-swatches" id="node-swatches"></div>
-                        <button class="tool-btn ${previewMode ? 'active-toggle' : ''}" id="btn-toggle-preview">${previewMode ? 'Édition' : 'Aperçu Maths/Texte'}</button>
+                        <button class="tool-btn" id="btn-icon-sup" title="Mettre le texte sélectionné en exposant">x<sup>2</sup> Exposant</button>
+                        <button class="tool-btn" id="btn-icon-sub" title="Mettre le texte sélectionné en indice">x<sub>2</sub> Indice</button>
+                        <button class="tool-btn" id="btn-add-table" title="Insérer un tableau">▦ Tableau</button>
+                        <button class="tool-btn ${previewMode ? 'active-toggle' : ''}" id="btn-toggle-preview">${previewMode ? 'Édition' : 'Aperçu'}</button>
                         <button class="tool-btn accent" id="btn-add-rem-line">+ Nouvelle ligne</button>
                     </div>
                 </div>
                 <div class="editor-body">
                     <div class="rem-list" id="rem-list"></div>
+                    <div class="note-tables-section" id="note-tables-section"></div>
                     <div class="linked-flashcards-box">
                         <h4>FlowCards liées à cette note</h4>
                         <div class="fc-grid" id="note-linked-flashcards"></div>
@@ -1510,6 +1784,37 @@
             document.getElementById('btn-toggle-preview').onclick = () => { previewMode = !previewMode; renderEditor(); };
             document.getElementById('btn-add-rem-line').onclick = () => { node.items.push({ id: generateId('rem'), text: '', flashcard: null }); saveTree(tree); renderEditor(); };
 
+            document.getElementById('btn-add-table').onclick = () => {
+                const rInput = prompt('Nombre de lignes :', '2');
+                if (rInput === null) return;
+                const cInput = prompt('Nombre de colonnes :', '3');
+                if (cInput === null) return;
+                const rowsCount = Math.max(1, Math.min(20, parseInt(rInput, 10) || 2));
+                const colsCount = Math.max(1, Math.min(12, parseInt(cInput, 10) || 3));
+                const headers = Array.from({ length: colsCount }, (_, i) => `Colonne ${i + 1}`);
+                const rows = Array.from({ length: rowsCount }, () => Array.from({ length: colsCount }, () => ''));
+                node.tables.push({ id: generateId('tbl'), title: 'Tableau', headers, rows });
+                saveTree(tree);
+                renderEditor();
+            };
+
+            const triggerScriptIcon = (tagName) => {
+                if (lastActiveTableCell) {
+                    applyScriptTagToContentEditable(lastActiveTableCell, tagName, lastActiveTableCommit);
+                    return;
+                }
+                if (previewMode) {
+                    previewMode = false;
+                    renderEditor();
+                }
+                const targetTa = lastActiveTextarea || document.querySelector('#rem-list textarea.rem-input');
+                const targetItem = lastActiveItem || node.items[0];
+                applyScriptTagToTextarea(targetTa, targetItem, tagName);
+            };
+
+            document.getElementById('btn-icon-sup').onclick = () => triggerScriptIcon('sup');
+            document.getElementById('btn-icon-sub').onclick = () => triggerScriptIcon('sub');
+
             const remListEl = document.getElementById('rem-list');
             const fcGridEl = document.getElementById('note-linked-flashcards');
             let linkedCount = 0;
@@ -1522,15 +1827,27 @@
                 const wrapper = document.createElement('div'); wrapper.className = 'rem-content-wrapper';
                 if (previewMode) {
                     const prev = document.createElement('div'); prev.className = 'rem-preview';
-                    prev.innerHTML = escapeHtml(item.text || '(Ligne vide)').replace(/\n/g, '<br>');
+                    prev.innerHTML = formatNoteLineForPreview(item.text || '(Ligne vide)');
                     renderLatexIn(prev);
                     wrapper.appendChild(prev);
                 } else {
                     const ta = document.createElement('textarea'); ta.className = 'rem-input';
                     ta.rows = Math.max(1, (item.text || '').split('\n').length);
                     ta.value = item.text || '';
-                    ta.placeholder = 'Écris ta note ici (Entrée = nouvelle ligne, $...$ = LaTeX)...';
-                    ta.oninput = () => { item.text = ta.value; ta.rows = Math.max(1, ta.value.split('\n').length); saveTree(tree); };
+                    ta.placeholder = 'Écris ta note ici (sélectionne du texte puis clique sur x² Exposant ou x₂ Indice)...';
+                    ta.onfocus = () => {
+                        lastActiveTableCell = null;
+                        lastActiveTableCommit = null;
+                        lastActiveTextarea = ta;
+                        lastActiveItem = item;
+                    };
+                    ta.oninput = () => {
+                        lastActiveTextarea = ta;
+                        lastActiveItem = item;
+                        item.text = ta.value;
+                        ta.rows = Math.max(1, ta.value.split('\n').length);
+                        saveTree(tree);
+                    };
                     ta.onkeydown = (e) => {
                         if (e.key === 'Enter' && !e.shiftKey) {
                             e.preventDefault();
@@ -1544,11 +1861,11 @@
                 if (item.flashcard && item.flashcard.q && item.flashcard.a) {
                     linkedCount++;
                     const tag = document.createElement('span'); tag.className = 'rem-flashcard-tag';
-                    tag.textContent = `🃏 ${item.flashcard.q} → ${item.flashcard.a}`;
+                    tag.innerHTML = `🃏 ${formatNoteLineForPreview(item.flashcard.q)} → ${formatNoteLineForPreview(item.flashcard.a)}`;
                     wrapper.appendChild(tag);
 
                     const mc = document.createElement('div'); mc.className = 'fc-card-mini';
-                    mc.innerHTML = `<strong>Q :</strong> ${escapeHtml(item.flashcard.q)}<br><strong>R :</strong> ${escapeHtml(item.flashcard.a)}`;
+                    mc.innerHTML = `<strong>Q :</strong> ${formatNoteLineForPreview(item.flashcard.q)}<br><strong>R :</strong> ${formatNoteLineForPreview(item.flashcard.a)}`;
                     renderLatexIn(mc);
                     fcGridEl.appendChild(mc);
                 }
@@ -1572,6 +1889,8 @@
                 remListEl.appendChild(line);
             });
 
+            renderNoteTables(node, tree);
+
             if (linkedCount === 0) fcGridEl.innerHTML = `<div class="fc-card-mini" style="color:var(--text-muted);">Aucune FlowCard liée à cette note.</div>`;
         }
 
@@ -1586,7 +1905,7 @@
             const title = prompt('Titre de la note / fiche :'); if (!title || !title.trim()) return;
             const tree = getTree();
             const target = findNodeById(tree, selectedNodeId);
-            const nn = { id: generateId('note'), type: 'note', title: title.trim(), color: target?.color || '#3b82f6', expanded: true, items: [{ id: generateId('rem'), text: '', flashcard: null }], children: [] };
+            const nn = { id: generateId('note'), type: 'note', title: title.trim(), color: target?.color || '#3b82f6', expanded: true, items: [{ id: generateId('rem'), text: '', flashcard: null }], tables: [], children: [] };
             if (target && target.type === 'folder') { target.children = target.children || []; target.expanded = true; target.children.push(nn); }
             else tree.push(nn);
             selectedNodeId = nn.id; saveTree(tree); renderTree(); renderEditor();
@@ -1812,8 +2131,8 @@
             const card = cards[currentCardIdx], ratings = getCardRatings(), prevR = ratings[card.id]?.rating;
             view.innerHTML = `
                 <div class="fc-meta-row"><span><strong>${escapeHtml(card.subject)}</strong> — ${escapeHtml(card.noteTitle)}</span><span>${currentCardIdx + 1} / ${cards.length} ${prevR ? `(${prevR})` : ''}</span></div>
-                <div class="fc-question-box" id="fc-q-text">${escapeHtml(card.q)}</div>
-                ${cardAnswerVisible ? `<div class="fc-answer-box" id="fc-a-text">${escapeHtml(card.a)}</div>` : ''}
+                <div class="fc-question-box" id="fc-q-text">${formatNoteLineForPreview(card.q)}</div>
+                ${cardAnswerVisible ? `<div class="fc-answer-box" id="fc-a-text">${formatNoteLineForPreview(card.a)}</div>` : ''}
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     <button class="tool-btn accent" id="btn-toggle-card-answer">${cardAnswerVisible ? 'Masquer' : 'Afficher la réponse'}</button>
                     <button class="tool-btn" id="btn-prev-card">← Précédente</button>
@@ -1836,14 +2155,14 @@
             const qcm = qcms[currentQcmIdx];
             view.innerHTML = `
                 <div class="fc-meta-row"><span><strong>${escapeHtml(qcm.subject)}</strong></span><span>QCM ${currentQcmIdx + 1} / ${qcms.length}</span></div>
-                <div class="fc-question-box" id="qcm-q-text">${escapeHtml(qcm.question)}</div>
+                <div class="fc-question-box" id="qcm-q-text">${formatNoteLineForPreview(qcm.question)}</div>
                 <div style="display:flex; flex-direction:column; gap:8px;" id="qcm-options-list"></div>
                 <div style="display:flex; gap:8px; margin-top:6px;"><button class="tool-btn" id="btn-prev-qcm">← Précédent</button><button class="tool-btn accent" id="btn-next-qcm">Suivant →</button></div>
             `;
             renderLatexIn(document.getElementById('qcm-q-text'));
             const optsEl = document.getElementById('qcm-options-list');
             (qcm.options || []).forEach((opt, idx) => {
-                const btn = document.createElement('button'); btn.className = 'qcm-option-btn'; btn.textContent = opt; renderLatexIn(btn);
+                const btn = document.createElement('button'); btn.className = 'qcm-option-btn'; btn.innerHTML = formatNoteLineForPreview(opt); renderLatexIn(btn);
                 if (qcmAnsweredIdx !== null) { btn.disabled = true; if (idx === qcm.correctIndex) btn.classList.add('correct'); else if (idx === qcmAnsweredIdx) btn.classList.add('wrong'); }
                 btn.onclick = () => { qcmAnsweredIdx = idx; renderQcmView(); };
                 optsEl.appendChild(btn);
