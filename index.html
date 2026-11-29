@@ -169,14 +169,14 @@
             background: var(--bg-input);
             border: 1px solid var(--border-color);
             color: var(--text-main);
-            padding: 7px 12px;
+            padding: 7px 11px;
             border-radius: 7px;
-            font-size: 0.83rem;
+            font-size: 0.82rem;
             font-weight: 600;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             transition: background 0.15s ease;
         }
 
@@ -188,10 +188,22 @@
         .tool-btn.amber { background: var(--accent-amber); border-color: #9e6118; }
         .tool-btn.active-toggle { outline: 2px solid var(--text-main); }
 
+        .tool-select {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 6px 10px;
+            border-radius: 7px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+        }
+
         .cours-layout { display: flex; flex: 1; min-height: calc(100vh - 110px); }
 
         .cours-sidebar {
-            width: 310px;
+            width: 320px;
             min-width: 250px;
             background: var(--bg-menu-1);
             border-right: 1px solid var(--border-color);
@@ -227,7 +239,7 @@
             color: var(--text-main);
         }
 
-        .sidebar-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+        .sidebar-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
         .tree-container { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
         .tree-node { display: flex; flex-direction: column; }
 
@@ -259,19 +271,19 @@
         .folder-svg-icon { width: 18px; height: 18px; flex-shrink: 0; display: inline-block; }
 
         .sheet-icon-badge {
-            width: 22px;
-            height: 20px;
+            padding: 2px 6px;
             border-radius: 5px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.72rem;
+            font-size: 0.68rem;
             font-weight: 700;
             flex-shrink: 0;
-            border: 1px solid rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            white-space: nowrap;
         }
 
-        .sheet-icon-badge.large { width: 28px; height: 26px; border-radius: 7px; font-size: 0.85rem; }
+        .sheet-icon-badge.large { padding: 4px 9px; border-radius: 7px; font-size: 0.78rem; }
         .tree-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
 
         .tree-badge-fc {
@@ -312,17 +324,18 @@
             gap: 12px;
         }
 
-        .editor-title-group { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 200px; }
+        .editor-title-group { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 220px; flex-wrap: wrap; }
 
         .editor-title-input {
             background: transparent;
             border: 1px solid transparent;
             border-radius: 6px;
             color: var(--text-main);
-            font-size: 1.18rem;
+            font-size: 1.15rem;
             font-weight: 700;
             padding: 4px 8px;
-            width: 100%;
+            flex: 1;
+            min-width: 160px;
         }
 
         .editor-title-input:focus { border-color: var(--border-color); background: var(--bg-input); outline: none; }
@@ -380,8 +393,8 @@
         .rem-preview sub,
         .rem-input sup,
         .rem-input sub,
-        .note-table-cell sup,
-        .note-table-cell sub {
+        .libre-doc-surface sup,
+        .libre-doc-surface sub {
             font-size: 0.72em;
             line-height: 0;
             position: relative;
@@ -390,73 +403,51 @@
 
         .rem-preview sup,
         .rem-input sup,
-        .note-table-cell sup {
-            top: -0.45em;
-        }
+        .libre-doc-surface sup { top: -0.45em; }
 
         .rem-preview sub,
         .rem-input sub,
-        .note-table-cell sub {
-            bottom: -0.22em;
-        }
+        .libre-doc-surface sub { bottom: -0.22em; }
 
-        .note-tables-section {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .note-table-card {
+        .libre-doc-surface {
+            min-height: 420px;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 10px;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+            padding: 20px 24px;
+            color: var(--text-main);
+            font-size: 0.98rem;
+            outline: none;
+            line-height: 1.6;
         }
 
-        .note-table-toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
+        .libre-doc-surface:focus {
+            border-color: var(--accent-blue-hover);
         }
 
-        .note-table-scroll {
-            overflow-x: auto;
+        .libre-doc-surface p {
+            margin-bottom: 10px;
         }
 
-        .note-custom-table {
+        .libre-doc-surface table.inline-doc-table {
             width: 100%;
             border-collapse: collapse;
+            margin: 14px 0;
             font-size: 0.9rem;
+            background: var(--bg-menu-2);
         }
 
-        .note-custom-table th,
-        .note-custom-table td {
+        .libre-doc-surface table.inline-doc-table th,
+        .libre-doc-surface table.inline-doc-table td {
             border: 1px solid var(--border-color);
             padding: 8px 10px;
-            min-width: 100px;
+            min-width: 90px;
             vertical-align: top;
         }
 
-        .note-custom-table th {
+        .libre-doc-surface table.inline-doc-table th {
             background: var(--bg-input);
             font-weight: 700;
-        }
-
-        .note-table-cell {
-            outline: none;
-            min-height: 22px;
-            word-break: break-word;
-        }
-
-        .note-table-cell:focus {
-            background: rgba(59, 130, 246, 0.08);
-            box-shadow: inset 0 0 0 1px var(--accent-blue-hover);
-            border-radius: 4px;
         }
 
         .rem-flashcard-tag {
@@ -857,8 +848,18 @@
                         <button class="subtab-btn" id="subtab-flownotes-btn">FlowNotes</button>
                     </div>
                     <div class="sidebar-actions">
+                        <select class="tool-select" id="new-doc-type-select" title="Type du nouveau document">
+                            <option value="note">Note</option>
+                            <option value="flownote">FlowNote</option>
+                            <option value="fiche">Fiche</option>
+                            <option value="flowdocs">FlowDocs</option>
+                            <option value="flowbooks">FlowBooks</option>
+                            <option value="flowpresents">FlowPresents</option>
+                            <option value="flowdesigns">FlowDesigns</option>
+                            <option value="flowcards">FlowCards</option>
+                        </select>
                         <button class="tool-btn accent" id="btn-add-root-folder">+ Dossier</button>
-                        <button class="tool-btn" id="btn-add-root-note">+ Note / Fiche</button>
+                        <button class="tool-btn" id="btn-add-root-note">+ Document</button>
                         <button class="tool-btn" id="btn-import-pdf">+ PDF</button>
                         <input type="file" id="pdf-file-input" accept="application/pdf" style="display:none">
                     </div>
@@ -872,7 +873,17 @@
             <div class="cours-layout">
                 <aside class="cours-sidebar">
                     <div class="sidebar-actions">
-                        <button class="tool-btn accent" id="btn-top-fn-new">+ Nouvelle FlowNote</button>
+                        <select class="tool-select" id="top-fn-type-select" title="Type du document">
+                            <option value="flownote">FlowNote</option>
+                            <option value="note">Note</option>
+                            <option value="fiche">Fiche</option>
+                            <option value="flowdocs">FlowDocs</option>
+                            <option value="flowbooks">FlowBooks</option>
+                            <option value="flowpresents">FlowPresents</option>
+                            <option value="flowdesigns">FlowDesigns</option>
+                            <option value="flowcards">FlowCards</option>
+                        </select>
+                        <button class="tool-btn accent" id="btn-top-fn-new">+ Nouveau</button>
                     </div>
                     <div class="tree-container" id="flownotes-top-list"></div>
                 </aside>
@@ -1157,8 +1168,8 @@
     <script>
         const KEYS = {
             PROFILE: 'studyflow_user_profile_v1',
-            TREE: 'studyflow_cours_tree_v2',
-            FLOWNOTES: 'studyflow_flownotes_v1',
+            TREE: 'studyflow_cours_tree_v4',
+            FLOWNOTES: 'studyflow_flownotes_v3',
             EDT: 'studyflow_timetable_v1',
             WORK_HOURS: 'studyflow_work_hours_v1',
             CARD_RATINGS: 'studyflow_card_ratings_v1',
@@ -1169,6 +1180,25 @@
             SESSION: 'studyflow_session_state_v1'
         };
         const MEMORY_STORE = {};
+
+        const DOC_TYPES = [
+            { value: 'flownote', label: 'FlowNote', badge: 'FlowNote' },
+            { value: 'note', label: 'Note', badge: 'Note' },
+            { value: 'fiche', label: 'Fiche', badge: 'Fiche' },
+            { value: 'flowdocs', label: 'FlowDocs', badge: 'FlowDocs' },
+            { value: 'flowbooks', label: 'FlowBooks', badge: 'FlowBooks' },
+            { value: 'flowpresents', label: 'FlowPresents', badge: 'FlowPresents' },
+            { value: 'flowdesigns', label: 'FlowDesigns', badge: 'FlowDesigns' },
+            { value: 'flowcards', label: 'FlowCards', badge: 'FlowCards' }
+        ];
+
+        function getDocTypeMeta(docType) {
+            return DOC_TYPES.find(d => d.value === docType) || DOC_TYPES[0];
+        }
+
+        function buildDocTypeOptionsHtml(selectedValue) {
+            return DOC_TYPES.map(dt => `<option value="${dt.value}" ${dt.value === (selectedValue || 'flownote') ? 'selected' : ''}>${escapeHtml(dt.label)}</option>`).join('');
+        }
 
         const PRESET_COLORS = [
             '#172554', '#1e3a8a', '#1d4ed8', '#2563eb', '#3b82f6', '#60a5fa', '#93c5fd', '#bae6fd',
@@ -1260,28 +1290,29 @@
             }
         }
 
-        function applyScriptTagToContentEditable(el, tagName, onCommit) {
-            if (!el) return;
-            el.focus();
+        function applyScriptTagInEditable(container, tagName, onCommit) {
+            if (!container) return;
+            container.focus();
             const sel = window.getSelection();
-            const selected = sel && sel.rangeCount > 0 && el.contains(sel.anchorNode) ? sel.toString() : '';
+            if (sel && sel.rangeCount > 0 && container.contains(sel.anchorNode)) {
+                const range = sel.getRangeAt(0);
+                if (!range.collapsed) {
+                    const extracted = range.extractContents();
+                    const el = document.createElement(tagName);
+                    el.appendChild(extracted);
+                    range.insertNode(el);
+                    range.setStartAfter(el);
+                    range.collapse(true);
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                    if (onCommit) onCommit();
+                    return;
+                }
+            }
             const openTag = `<${tagName}>`;
             const closeTag = `</${tagName}>`;
-            if (selected && sel.rangeCount > 0) {
-                const range = sel.getRangeAt(0);
-                range.deleteContents();
-                const node = document.createElement(tagName);
-                node.textContent = selected;
-                range.insertNode(node);
-                range.setStartAfter(node);
-                range.collapse(true);
-                sel.removeAllRanges();
-                sel.addRange(range);
-            } else {
-                const cur = el.textContent || '';
-                el.textContent = `${cur}${openTag}${closeTag}`;
-            }
-            if (onCommit) onCommit(el.innerHTML);
+            document.execCommand('insertText', false, `${openTag}${closeTag}`);
+            if (onCommit) onCommit();
         }
 
         function formatDurationHM(totalMins) {
@@ -1312,9 +1343,9 @@
 
         function createColoredSheetBadge(node, large = false) {
             const c = node.color || '#3b82f6';
-            const sym = node.type === 'pdf' ? 'PDF' : '✎';
+            const sym = node.type === 'pdf' ? 'PDF' : getDocTypeMeta(node.docType).badge;
             const cls = large ? 'sheet-icon-badge large' : 'sheet-icon-badge';
-            return `<span class="${cls}" style="background:${c}28; border-color:${c}; color:#ffffff;" aria-hidden="true">${sym}</span>`;
+            return `<span class="${cls}" style="background:${c}28; border-color:${c}; color:#ffffff;" aria-hidden="true">${escapeHtml(sym)}</span>`;
         }
 
         function renderColorPaletteControls(containerId, currentColor, onSelectColor, onLiveColor) {
@@ -1387,7 +1418,7 @@
                 {
                     id: 'folder_maths', type: 'folder', title: 'Mathématiques', color: '#2563eb', expanded: true,
                     children: [{
-                        id: 'note_second_degre', type: 'note', title: 'Second degré et discriminant', color: '#2563eb', expanded: true,
+                        id: 'note_second_degre', type: 'note', docType: 'fiche', title: 'Second degré et discriminant', color: '#2563eb', expanded: true,
                         items: [
                             { id: 'rem_1', text: 'Formule du discriminant : x<sup>2</sup> -> Δ = b<sup>2</sup> - 4ac', flashcard: { q: 'Formule du discriminant ?', a: 'Δ = b<sup>2</sup> - 4ac' } },
                             { id: 'rem_2', text: 'Si Δ > 0, deux racines réelles distinctes.', flashcard: { q: 'Racines si Δ > 0 ?', a: 'Deux racines réelles distinctes.' } }
@@ -1407,21 +1438,9 @@
                 sheets: [
                     {
                         id: 'fn_sheet_1',
-                        title: 'FlowNote — Tableaux & Formules',
-                        items: [
-                            { id: 'fn_rem_1', text: 'Note rapide FlowNotes : H<sub>2</sub>O et x<sup>2</sup>' }
-                        ],
-                        tables: [
-                            {
-                                id: 'tbl_1',
-                                title: 'Tableau FlowNotes',
-                                headers: ['Grandeur', 'Symbole', 'Unité'],
-                                rows: [
-                                    ['Vitesse', 'v', 'm·s<sup>-1</sup>'],
-                                    ['Énergie', 'E', 'J']
-                                ]
-                            }
-                        ]
+                        docType: 'flownote',
+                        title: 'Document FlowNote',
+                        htmlContent: '<p>Écris ton texte ici, puis clique sur <strong>▦ Tableau</strong> pour insérer un tableau directement à l’endroit du curseur.</p><table class="inline-doc-table"><thead><tr><th>Grandeur</th><th>Symbole</th><th>Unité</th></tr></thead><tbody><tr><td>Vitesse</td><td>v</td><td>m·s<sup>-1</sup></td></tr><tr><td>Eau</td><td>H<sub>2</sub>O</td><td>mol</td></tr></tbody></table><p>Suite de ton document après le tableau.</p>'
                     }
                 ]
             };
@@ -1450,8 +1469,7 @@
         let previewMode = false;
         let lastActiveTextarea = null;
         let lastActiveItem = null;
-        let lastActiveTableCell = null;
-        let lastActiveTableCommit = null;
+        let savedDocRange = null;
 
         function setCoursSubMode(mode) {
             coursSubMode = mode;
@@ -1502,10 +1520,11 @@
                 (fnData.sheets || []).forEach(sh => {
                     const row = document.createElement('div');
                     row.className = 'tree-row' + (sh.id === fnData.activeSheetId ? ' selected' : '');
+                    const meta = getDocTypeMeta(sh.docType);
                     row.innerHTML = `
                         <span class="tree-toggle">•</span>
-                        <span class="sheet-icon-badge" style="background:#2563eb28; border-color:#3b82f6; color:#ffffff;">FN</span>
-                        <span class="tree-label">${escapeHtml(sh.title || 'FlowNote')}</span>
+                        <span class="sheet-icon-badge" style="background:#2563eb28; border-color:#3b82f6; color:#ffffff;">${escapeHtml(meta.badge)}</span>
+                        <span class="tree-label">${escapeHtml(sh.title || 'Document')}</span>
                     `;
                     row.onclick = () => {
                         fnData.activeSheetId = sh.id;
@@ -1577,12 +1596,13 @@
                     actions.appendChild(addSub);
 
                     const addNote = document.createElement('button');
-                    addNote.className = 'mini-icon-btn'; addNote.title = 'Nouvelle note'; addNote.textContent = '+✎';
+                    addNote.className = 'mini-icon-btn'; addNote.title = 'Nouveau document'; addNote.textContent = '+✎';
                     addNote.onclick = (e) => {
                         e.stopPropagation();
-                        const title = prompt('Titre de la note / fiche :'); if (!title || !title.trim()) return;
+                        const chosenType = document.getElementById('new-doc-type-select')?.value || 'note';
+                        const title = prompt('Titre du document :'); if (!title || !title.trim()) return;
                         node.children = node.children || []; node.expanded = true;
-                        const nn = { id: generateId('note'), type: 'note', title: title.trim(), color: node.color || '#3b82f6', expanded: true, items: [{ id: generateId('rem'), text: '', flashcard: null }], children: [] };
+                        const nn = { id: generateId('note'), type: 'note', docType: chosenType, title: title.trim(), color: node.color || '#3b82f6', expanded: true, items: [{ id: generateId('rem'), text: '', flashcard: null }], children: [] };
                         node.children.push(nn); selectedNodeId = nn.id;
                         saveTree(tree); renderTree(); renderEditor();
                     };
@@ -1614,129 +1634,85 @@
             tree.forEach(rn => container.appendChild(buildNodeEl(rn)));
         }
 
-        function renderFlowNotesTablesInto(section, sheet, fnData, onAfterMutate) {
-            sheet.tables = Array.isArray(sheet.tables) ? sheet.tables : [];
-            if (!section) return;
-            section.innerHTML = '';
+        function insertTableAtCursorInDoc(docSurface, rowsCount, colsCount, onSave) {
+            if (!docSurface) return;
+            const table = document.createElement('table');
+            table.className = 'inline-doc-table';
 
-            sheet.tables.forEach((tbl, tIdx) => {
-                tbl.headers = Array.isArray(tbl.headers) && tbl.headers.length > 0 ? tbl.headers : ['Colonne 1', 'Colonne 2'];
-                const colCount = tbl.headers.length;
-                tbl.rows = Array.isArray(tbl.rows) ? tbl.rows.map(r => {
-                    const arr = Array.isArray(r) ? r.slice(0, colCount) : [];
-                    while (arr.length < colCount) arr.push('');
-                    return arr;
-                }) : [];
+            const thead = document.createElement('thead');
+            const hTr = document.createElement('tr');
+            for (let c = 0; c < colsCount; c++) {
+                const th = document.createElement('th');
+                th.textContent = `Colonne ${c + 1}`;
+                hTr.appendChild(th);
+            }
+            thead.appendChild(hTr);
+            table.appendChild(thead);
 
-                const card = document.createElement('div');
-                card.className = 'note-table-card';
+            const tbody = document.createElement('tbody');
+            for (let r = 0; r < rowsCount; r++) {
+                const tr = document.createElement('tr');
+                for (let c = 0; c < colsCount; c++) {
+                    const td = document.createElement('td');
+                    td.innerHTML = '<br>';
+                    tr.appendChild(td);
+                }
+                tbody.appendChild(tr);
+            }
+            table.appendChild(tbody);
 
-                const toolbar = document.createElement('div');
-                toolbar.className = 'note-table-toolbar';
-                toolbar.innerHTML = `
-                    <input type="text" value="${escapeHtml(tbl.title || 'Tableau')}" placeholder="Titre du tableau" style="background:var(--bg-input); border:1px solid var(--border-color); border-radius:6px; padding:5px 9px; color:var(--text-main); font-weight:700; font-size:0.88rem;">
-                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                        <button class="mini-icon-btn">+ Ligne</button>
-                        <button class="mini-icon-btn">+ Colonne</button>
-                        <button class="mini-icon-btn">- Ligne</button>
-                        <button class="mini-icon-btn">- Colonne</button>
-                        <button class="mini-icon-btn" style="color:#fca5a5;">Supprimer</button>
-                    </div>
-                `;
-                const titleInput = toolbar.querySelector('input');
-                titleInput.oninput = (e) => { tbl.title = e.target.value; saveFlowNotesData(fnData); };
+            const afterPara = document.createElement('p');
+            afterPara.innerHTML = '<br>';
 
-                const [addRowBtn, addColBtn, remRowBtn, remColBtn, delTblBtn] = toolbar.querySelectorAll('button');
-                addRowBtn.onclick = () => {
-                    tbl.rows.push(Array.from({ length: tbl.headers.length }, () => ''));
-                    saveFlowNotesData(fnData); if (onAfterMutate) onAfterMutate();
-                };
-                addColBtn.onclick = () => {
-                    tbl.headers.push(`Colonne ${tbl.headers.length + 1}`);
-                    tbl.rows.forEach(r => r.push(''));
-                    saveFlowNotesData(fnData); if (onAfterMutate) onAfterMutate();
-                };
-                remRowBtn.onclick = () => {
-                    if (tbl.rows.length > 0) { tbl.rows.pop(); saveFlowNotesData(fnData); if (onAfterMutate) onAfterMutate(); }
-                };
-                remColBtn.onclick = () => {
-                    if (tbl.headers.length > 1) {
-                        tbl.headers.pop();
-                        tbl.rows.forEach(r => r.pop());
-                        saveFlowNotesData(fnData); if (onAfterMutate) onAfterMutate();
-                    }
-                };
-                delTblBtn.onclick = () => {
-                    if (!confirm('Supprimer ce tableau ?')) return;
-                    sheet.tables.splice(tIdx, 1);
-                    saveFlowNotesData(fnData); if (onAfterMutate) onAfterMutate();
-                };
-                card.appendChild(toolbar);
+            docSurface.focus();
+            const sel = window.getSelection();
+            let range = null;
+            if (savedDocRange && docSurface.contains(savedDocRange.commonAncestorContainer)) {
+                range = savedDocRange.cloneRange();
+            } else if (sel && sel.rangeCount > 0 && docSurface.contains(sel.anchorNode)) {
+                range = sel.getRangeAt(0).cloneRange();
+            }
 
-                const scrollWrap = document.createElement('div');
-                scrollWrap.className = 'note-table-scroll';
-                const tableEl = document.createElement('table');
-                tableEl.className = 'note-custom-table';
+            if (range) {
+                range.collapse(false);
+                let block = range.startContainer;
+                while (block && block !== docSurface && block.parentNode !== docSurface) {
+                    block = block.parentNode;
+                }
+                if (block && block !== docSurface && block.parentNode === docSurface) {
+                    block.parentNode.insertBefore(table, block.nextSibling);
+                    table.parentNode.insertBefore(afterPara, table.nextSibling);
+                } else {
+                    docSurface.appendChild(table);
+                    docSurface.appendChild(afterPara);
+                }
+            } else {
+                docSurface.appendChild(table);
+                docSurface.appendChild(afterPara);
+            }
 
-                const thead = document.createElement('thead');
-                const hTr = document.createElement('tr');
-                tbl.headers.forEach((hText, cIdx) => {
-                    const th = document.createElement('th');
-                    const cell = document.createElement('div');
-                    cell.className = 'note-table-cell';
-                    cell.contentEditable = 'true';
-                    cell.innerHTML = formatNoteLineForPreview(hText);
-                    renderLatexIn(cell);
-                    const commitHeader = () => {
-                        tbl.headers[cIdx] = cell.innerHTML;
-                        saveFlowNotesData(fnData);
-                    };
-                    cell.onfocus = () => {
-                        lastActiveTextarea = null;
-                        lastActiveItem = null;
-                        lastActiveTableCell = cell;
-                        lastActiveTableCommit = commitHeader;
-                    };
-                    cell.onblur = commitHeader;
-                    cell.oninput = commitHeader;
-                    th.appendChild(cell);
-                    hTr.appendChild(th);
-                });
-                thead.appendChild(hTr);
-                tableEl.appendChild(thead);
+            const firstCell = table.querySelector('tbody td');
+            if (firstCell && sel) {
+                const r2 = document.createRange();
+                r2.setStart(firstCell, 0);
+                r2.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(r2);
+                savedDocRange = r2.cloneRange();
+            }
+            if (onSave) onSave();
+        }
 
-                const tbody = document.createElement('tbody');
-                tbl.rows.forEach((rowArr, rIdx) => {
-                    const rTr = document.createElement('tr');
-                    rowArr.forEach((cellVal, cIdx) => {
-                        const td = document.createElement('td');
-                        const cell = document.createElement('div');
-                        cell.className = 'note-table-cell';
-                        cell.contentEditable = 'true';
-                        cell.innerHTML = formatNoteLineForPreview(cellVal);
-                        renderLatexIn(cell);
-                        const commitCell = () => {
-                            tbl.rows[rIdx][cIdx] = cell.innerHTML;
-                            saveFlowNotesData(fnData);
-                        };
-                        cell.onfocus = () => {
-                            lastActiveTextarea = null;
-                            lastActiveItem = null;
-                            lastActiveTableCell = cell;
-                            lastActiveTableCommit = commitCell;
-                        };
-                        cell.onblur = commitCell;
-                        cell.oninput = commitCell;
-                        td.appendChild(cell);
-                        rTr.appendChild(td);
-                    });
-                    tbody.appendChild(rTr);
-                });
-                tableEl.appendChild(tbody);
-                scrollWrap.appendChild(tableEl);
-                card.appendChild(scrollWrap);
-                section.appendChild(card);
-            });
+        function findActiveTableInDoc(docSurface) {
+            const sel = window.getSelection();
+            let node = (sel && sel.rangeCount > 0 && docSurface.contains(sel.anchorNode))
+                ? sel.anchorNode
+                : (savedDocRange && docSurface.contains(savedDocRange.startContainer) ? savedDocRange.startContainer : null);
+            while (node && node !== docSurface) {
+                if (node.nodeName === 'TABLE') return node;
+                node = node.parentNode;
+            }
+            return docSurface.querySelector('table.inline-doc-table');
         }
 
         function renderFlowNotesIntoPane(pane, onRefresh) {
@@ -1748,35 +1724,70 @@
                 saveFlowNotesData(fnData);
             }
             if (!sheet) {
-                pane.innerHTML = `<div style="padding:36px;"><h2>FlowNotes</h2><p style="color:var(--text-muted); margin-top:6px;">Aucune FlowNote disponible.</p></div>`;
+                pane.innerHTML = `<div style="padding:36px;"><h2>FlowNotes</h2><p style="color:var(--text-muted); margin-top:6px;">Aucun document disponible.</p></div>`;
                 return;
             }
-            sheet.items = Array.isArray(sheet.items) && sheet.items.length > 0 ? sheet.items : [{ id: generateId('fn_rem'), text: '' }];
-            sheet.tables = Array.isArray(sheet.tables) ? sheet.tables : [];
+            const meta = getDocTypeMeta(sheet.docType);
+            if (typeof sheet.htmlContent !== 'string') {
+                const legacyLines = (sheet.items || []).map(i => `<p>${formatNoteLineForPreview(i.text || '')}</p>`).join('') || '<p><br></p>';
+                sheet.htmlContent = legacyLines;
+                saveFlowNotesData(fnData);
+            }
 
             pane.innerHTML = `
                 <div class="editor-header">
                     <div class="editor-title-group">
-                        <span class="sheet-icon-badge large" style="background:#2563eb28; border-color:#3b82f6; color:#ffffff;">FN</span>
-                        <input type="text" class="editor-title-input" id="edit-fn-title" value="${escapeHtml(sheet.title || 'FlowNote')}">
+                        <span class="sheet-icon-badge large" style="background:#2563eb28; border-color:#3b82f6; color:#ffffff;">${escapeHtml(meta.badge)}</span>
+                        <select class="tool-select" id="edit-fn-doctype" title="Type de document">
+                            ${buildDocTypeOptionsHtml(sheet.docType)}
+                        </select>
+                        <input type="text" class="editor-title-input" id="edit-fn-title" value="${escapeHtml(sheet.title || 'Document')}">
                     </div>
-                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                        <button class="tool-btn" id="btn-fn-sup" title="Mettre le texte sélectionné en exposant">x<sup>2</sup> Exposant</button>
-                        <button class="tool-btn" id="btn-fn-sub" title="Mettre le texte sélectionné en indice">x<sub>2</sub> Indice</button>
-                        <button class="tool-btn" id="btn-fn-add-table" title="Créer un tableau dans FlowNotes">▦ Tableau</button>
-                        <button class="tool-btn accent" id="btn-fn-add-line">+ Nouvelle ligne</button>
-                        <button class="tool-btn green" id="btn-fn-new-sheet">+ Nouvelle FlowNote</button>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <button class="tool-btn" id="btn-fn-sup" title="Exposant">x<sup>2</sup> Exposant</button>
+                        <button class="tool-btn" id="btn-fn-sub" title="Indice">x<sub>2</sub> Indice</button>
+                        <button class="tool-btn accent" id="btn-fn-insert-table" title="Insérer un tableau à l'endroit du curseur">▦ Tableau</button>
+                        <button class="tool-btn" id="btn-fn-tbl-row">+ Ligne</button>
+                        <button class="tool-btn" id="btn-fn-tbl-col">+ Colonne</button>
+                        <button class="tool-btn" id="btn-fn-tbl-del-row">- Ligne</button>
+                        <button class="tool-btn" id="btn-fn-tbl-del-col">- Colonne</button>
+                        <button class="tool-btn green" id="btn-fn-new-sheet">+ Nouveau</button>
                     </div>
                 </div>
                 <div class="editor-body">
-                    <div class="rem-list" id="fn-rem-list"></div>
-                    <div class="note-tables-section" id="flownotes-tables-section"></div>
+                    <div class="libre-doc-surface" id="fn-doc-surface" contenteditable="true">${sheet.htmlContent}</div>
                 </div>
             `;
 
             const doRefresh = () => {
                 if (onRefresh) onRefresh();
                 else { renderTree(); renderEditor(); }
+            };
+
+            const docSurface = pane.querySelector('#fn-doc-surface');
+            const commitDoc = () => {
+                sheet.htmlContent = docSurface.innerHTML;
+                saveFlowNotesData(fnData);
+            };
+
+            const captureDocSelection = () => {
+                const sel = window.getSelection();
+                if (sel && sel.rangeCount > 0 && docSurface.contains(sel.anchorNode)) {
+                    savedDocRange = sel.getRangeAt(0).cloneRange();
+                }
+            };
+
+            docSurface.addEventListener('input', commitDoc);
+            docSurface.addEventListener('keyup', captureDocSelection);
+            docSurface.addEventListener('mouseup', captureDocSelection);
+            docSurface.addEventListener('blur', commitDoc);
+
+            pane.querySelector('#edit-fn-doctype').onchange = (e) => {
+                sheet.docType = e.target.value;
+                saveFlowNotesData(fnData);
+                renderTree();
+                renderFlowNotesTopList();
+                doRefresh();
             };
 
             pane.querySelector('#edit-fn-title').oninput = (e) => {
@@ -1787,97 +1798,84 @@
             };
 
             pane.querySelector('#btn-fn-new-sheet').onclick = () => {
-                const title = prompt('Titre de la nouvelle FlowNote :');
+                const chosenType = document.getElementById('top-fn-type-select')?.value || sheet.docType || 'flownote';
+                const title = prompt('Titre du nouveau document :');
                 if (!title || !title.trim()) return;
-                const ns = { id: generateId('fn'), title: title.trim(), items: [{ id: generateId('fn_rem'), text: '' }], tables: [] };
+                const ns = {
+                    id: generateId('fn'),
+                    docType: chosenType,
+                    title: title.trim(),
+                    htmlContent: '<p><br></p>'
+                };
                 fnData.sheets.push(ns);
                 fnData.activeSheetId = ns.id;
                 saveFlowNotesData(fnData);
                 doRefresh();
             };
 
-            pane.querySelector('#btn-fn-add-line').onclick = () => {
-                sheet.items.push({ id: generateId('fn_rem'), text: '' });
-                saveFlowNotesData(fnData);
-                doRefresh();
+            pane.querySelector('#btn-fn-sup').onclick = () => applyScriptTagInEditable(docSurface, 'sup', commitDoc);
+            pane.querySelector('#btn-fn-sub').onclick = () => applyScriptTagInEditable(docSurface, 'sub', commitDoc);
+
+            pane.querySelector('#btn-fn-insert-table').onclick = () => {
+                const rIn = prompt('Nombre de lignes :', '2');
+                if (rIn === null) return;
+                const cIn = prompt('Nombre de colonnes :', '3');
+                if (cIn === null) return;
+                const rowsCount = Math.max(1, Math.min(20, parseInt(rIn, 10) || 2));
+                const colsCount = Math.max(1, Math.min(12, parseInt(cIn, 10) || 3));
+                insertTableAtCursorInDoc(docSurface, rowsCount, colsCount, commitDoc);
             };
 
-            pane.querySelector('#btn-fn-add-table').onclick = () => {
-                const rInput = prompt('Nombre de lignes :', '2');
-                if (rInput === null) return;
-                const cInput = prompt('Nombre de colonnes :', '3');
-                if (cInput === null) return;
-                const rowsCount = Math.max(1, Math.min(20, parseInt(rInput, 10) || 2));
-                const colsCount = Math.max(1, Math.min(12, parseInt(cInput, 10) || 3));
-                const headers = Array.from({ length: colsCount }, (_, i) => `Colonne ${i + 1}`);
-                const rows = Array.from({ length: rowsCount }, () => Array.from({ length: colsCount }, () => ''));
-                sheet.tables.push({ id: generateId('tbl'), title: 'Tableau FlowNotes', headers, rows });
-                saveFlowNotesData(fnData);
-                doRefresh();
-            };
-
-            const triggerFnScript = (tagName) => {
-                if (lastActiveTableCell && pane.contains(lastActiveTableCell)) {
-                    applyScriptTagToContentEditable(lastActiveTableCell, tagName, lastActiveTableCommit);
-                    return;
+            pane.querySelector('#btn-fn-tbl-row').onclick = () => {
+                const tbl = findActiveTableInDoc(docSurface);
+                if (!tbl) return;
+                const colCount = tbl.querySelectorAll('thead th').length || 1;
+                const tbody = tbl.querySelector('tbody') || tbl.appendChild(document.createElement('tbody'));
+                const tr = document.createElement('tr');
+                for (let c = 0; c < colCount; c++) {
+                    const td = document.createElement('td');
+                    td.innerHTML = '<br>';
+                    tr.appendChild(td);
                 }
-                const targetTa = (lastActiveTextarea && pane.contains(lastActiveTextarea))
-                    ? lastActiveTextarea
-                    : pane.querySelector('#fn-rem-list textarea.rem-input');
-                const targetItem = lastActiveItem || sheet.items[0];
-                applyScriptTagToTextarea(targetTa, targetItem, tagName, () => saveFlowNotesData(fnData));
+                tbody.appendChild(tr);
+                commitDoc();
             };
 
-            pane.querySelector('#btn-fn-sup').onclick = () => triggerFnScript('sup');
-            pane.querySelector('#btn-fn-sub').onclick = () => triggerFnScript('sub');
-
-            const listEl = pane.querySelector('#fn-rem-list');
-            sheet.items.forEach((item, idx) => {
-                const line = document.createElement('div');
-                line.className = 'rem-line';
-                const bullet = document.createElement('span');
-                bullet.className = 'rem-bullet';
-                bullet.style.background = '#3b82f6';
-                line.appendChild(bullet);
-
-                const wrapper = document.createElement('div');
-                wrapper.className = 'rem-content-wrapper';
-                const ta = document.createElement('textarea');
-                ta.className = 'rem-input';
-                ta.rows = Math.max(1, (item.text || '').split('\n').length);
-                ta.value = item.text || '';
-                ta.placeholder = 'Note FlowNotes (sélectionne du texte puis clique sur x² Exposant ou x₂ Indice)...';
-                ta.onfocus = () => {
-                    lastActiveTableCell = null;
-                    lastActiveTableCommit = null;
-                    lastActiveTextarea = ta;
-                    lastActiveItem = item;
-                };
-                ta.oninput = () => {
-                    lastActiveTextarea = ta;
-                    lastActiveItem = item;
-                    item.text = ta.value;
-                    ta.rows = Math.max(1, ta.value.split('\n').length);
-                    saveFlowNotesData(fnData);
-                };
-                wrapper.appendChild(ta);
-                line.appendChild(wrapper);
-
-                if (sheet.items.length > 1) {
-                    const delBtn = document.createElement('button');
-                    delBtn.className = 'mini-icon-btn';
-                    delBtn.textContent = '×';
-                    delBtn.onclick = () => {
-                        sheet.items.splice(idx, 1);
-                        saveFlowNotesData(fnData);
-                        doRefresh();
-                    };
-                    line.appendChild(delBtn);
+            pane.querySelector('#btn-fn-tbl-col').onclick = () => {
+                const tbl = findActiveTableInDoc(docSurface);
+                if (!tbl) return;
+                const hRow = tbl.querySelector('thead tr');
+                const nextIdx = (hRow ? hRow.children.length : 0) + 1;
+                if (hRow) {
+                    const th = document.createElement('th');
+                    th.textContent = `Colonne ${nextIdx}`;
+                    hRow.appendChild(th);
                 }
-                listEl.appendChild(line);
-            });
+                tbl.querySelectorAll('tbody tr').forEach(tr => {
+                    const td = document.createElement('td');
+                    td.innerHTML = '<br>';
+                    tr.appendChild(td);
+                });
+                commitDoc();
+            };
 
-            renderFlowNotesTablesInto(pane.querySelector('#flownotes-tables-section'), sheet, fnData, doRefresh);
+            pane.querySelector('#btn-fn-tbl-del-row').onclick = () => {
+                const tbl = findActiveTableInDoc(docSurface);
+                const lastRow = tbl?.querySelector('tbody tr:last-child');
+                if (lastRow) { lastRow.remove(); commitDoc(); }
+            };
+
+            pane.querySelector('#btn-fn-tbl-del-col').onclick = () => {
+                const tbl = findActiveTableInDoc(docSurface);
+                if (!tbl) return;
+                const hRow = tbl.querySelector('thead tr');
+                if (!hRow || hRow.children.length <= 1) return;
+                hRow.lastElementChild.remove();
+                tbl.querySelectorAll('tbody tr').forEach(tr => {
+                    if (tr.children.length > 1) tr.lastElementChild.remove();
+                });
+                commitDoc();
+            };
         }
 
         function renderFlowNotesTopList() {
@@ -1886,12 +1884,13 @@
             listEl.innerHTML = '';
             const fnData = getFlowNotesData();
             (fnData.sheets || []).forEach(sh => {
+                const meta = getDocTypeMeta(sh.docType);
                 const row = document.createElement('div');
                 row.className = 'tree-row' + (sh.id === fnData.activeSheetId ? ' selected' : '');
                 row.innerHTML = `
                     <span class="tree-toggle">•</span>
-                    <span class="sheet-icon-badge" style="background:#2563eb28; border-color:#3b82f6; color:#ffffff;">FN</span>
-                    <span class="tree-label">${escapeHtml(sh.title || 'FlowNote')}</span>
+                    <span class="sheet-icon-badge" style="background:#2563eb28; border-color:#3b82f6; color:#ffffff;">${escapeHtml(meta.badge)}</span>
+                    <span class="tree-label">${escapeHtml(sh.title || 'Document')}</span>
                 `;
                 row.onclick = () => {
                     fnData.activeSheetId = sh.id;
@@ -1911,9 +1910,10 @@
 
         document.getElementById('btn-top-fn-new').onclick = () => {
             const fnData = getFlowNotesData();
-            const title = prompt('Titre de la nouvelle FlowNote :');
+            const chosenType = document.getElementById('top-fn-type-select')?.value || 'flownote';
+            const title = prompt('Titre du nouveau document :');
             if (!title || !title.trim()) return;
-            const ns = { id: generateId('fn'), title: title.trim(), items: [{ id: generateId('fn_rem'), text: '' }], tables: [] };
+            const ns = { id: generateId('fn'), docType: chosenType, title: title.trim(), htmlContent: '<p><br></p>' };
             fnData.sheets.push(ns);
             fnData.activeSheetId = ns.id;
             saveFlowNotesData(fnData);
@@ -1925,8 +1925,6 @@
             if (!pane) return;
             lastActiveTextarea = null;
             lastActiveItem = null;
-            lastActiveTableCell = null;
-            lastActiveTableCommit = null;
 
             if (coursSubMode === 'flownotes') {
                 renderFlowNotesIntoPane(pane, () => { renderTree(); renderEditor(); });
@@ -1937,7 +1935,7 @@
             const node = findNodeById(tree, selectedNodeId);
 
             if (!node) {
-                pane.innerHTML = `<div style="padding:36px;"><h2>Cahier Numérique StudyFlow</h2><p style="color:var(--text-muted); margin-top:6px;">Clique sur "+ Dossier" ou "+ Note / Fiche" à gauche pour commencer.</p></div>`;
+                pane.innerHTML = `<div style="padding:36px;"><h2>Cahier Numérique StudyFlow</h2><p style="color:var(--text-muted); margin-top:6px;">Clique sur "+ Dossier" ou "+ Document" à gauche pour commencer.</p></div>`;
                 return;
             }
 
@@ -1955,13 +1953,13 @@
                         <div class="color-swatches" id="node-swatches"></div>
                     </div>
                     <div class="editor-body">
-                        <div class="status-box">Dossier : <strong>${escapeHtml(node.title)}</strong> — ${subNotes.length} cours/élément(s).</div>
+                        <div class="status-box">Dossier : <strong>${escapeHtml(node.title)}</strong> — ${subNotes.length} document(s).</div>
                         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                            <button class="tool-btn accent" id="folder-quick-note">+ Nouvelle note dans ce dossier</button>
+                            <button class="tool-btn accent" id="folder-quick-note">+ Nouveau document dans ce dossier</button>
                             <button class="tool-btn" id="folder-quick-subfolder">+ Nouveau sous-dossier</button>
                         </div>
                         <div class="linked-flashcards-box">
-                            <h4>Cours et éléments dans ce dossier</h4>
+                            <h4>Documents dans ce dossier</h4>
                             <div class="fc-grid" id="folder-children-list"></div>
                         </div>
                     </div>
@@ -1975,9 +1973,10 @@
                 );
                 document.getElementById('edit-node-title').oninput = (e) => { node.title = e.target.value; saveTree(tree); renderTree(); };
                 document.getElementById('folder-quick-note').onclick = () => {
-                    const t = prompt('Titre de la nouvelle note :'); if (!t || !t.trim()) return;
+                    const chosenType = document.getElementById('new-doc-type-select')?.value || 'note';
+                    const t = prompt('Titre du nouveau document :'); if (!t || !t.trim()) return;
                     node.children = node.children || []; node.expanded = true;
-                    const created = { id: generateId('note'), type: 'note', title: t.trim(), color: node.color || '#3b82f6', expanded: true, items: [{ id: generateId('rem'), text: '', flashcard: null }], children: [] };
+                    const created = { id: generateId('note'), type: 'note', docType: chosenType, title: t.trim(), color: node.color || '#3b82f6', expanded: true, items: [{ id: generateId('rem'), text: '', flashcard: null }], children: [] };
                     node.children.push(created); selectedNodeId = created.id; saveTree(tree); renderTree(); renderEditor();
                 };
                 document.getElementById('folder-quick-subfolder').onclick = () => {
@@ -1989,11 +1988,12 @@
 
                 const listEl = document.getElementById('folder-children-list');
                 if (subNotes.length === 0) {
-                    listEl.innerHTML = `<div class="fc-card-mini" style="color:var(--text-muted);">Aucune note ici pour l'instant.</div>`;
+                    listEl.innerHTML = `<div class="fc-card-mini" style="color:var(--text-muted);">Aucun document ici pour l'instant.</div>`;
                 } else {
                     subNotes.forEach(sn => {
                         const c = document.createElement('div'); c.className = 'fc-card-mini'; c.style.cursor = 'pointer';
-                        c.innerHTML = `<strong>${escapeHtml(sn.title)}</strong><div style="color:var(--text-muted); font-size:0.78rem; margin-top:4px;">${sn.type === 'pdf' ? 'PDF' : `${(sn.items || []).length} ligne(s)`}</div>`;
+                        const dtLabel = sn.type === 'pdf' ? 'PDF' : getDocTypeMeta(sn.docType).label;
+                        c.innerHTML = `<strong>${escapeHtml(sn.title)}</strong> <small style="color:var(--text-muted);">[${escapeHtml(dtLabel)}]</small><div style="color:var(--text-muted); font-size:0.78rem; margin-top:4px;">${sn.type === 'pdf' ? 'PDF' : `${(sn.items || []).length} ligne(s)`}</div>`;
                         c.onclick = () => { selectedNodeId = sn.id; renderTree(); renderEditor(); };
                         listEl.appendChild(c);
                     });
@@ -2028,6 +2028,9 @@
                 <div class="editor-header">
                     <div class="editor-title-group">
                         ${createColoredSheetBadge(node, true)}
+                        <select class="tool-select" id="edit-node-doctype" title="Type de document">
+                            ${buildDocTypeOptionsHtml(node.docType || 'note')}
+                        </select>
                         <input type="text" class="editor-title-input" id="edit-node-title" value="${escapeHtml(node.title)}">
                     </div>
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -2041,7 +2044,7 @@
                 <div class="editor-body">
                     <div class="rem-list" id="rem-list"></div>
                     <div class="linked-flashcards-box">
-                        <h4>FlowCards liées à cette note</h4>
+                        <h4>FlowCards liées à ce document</h4>
                         <div class="fc-grid" id="note-linked-flashcards"></div>
                     </div>
                 </div>
@@ -2053,6 +2056,7 @@
                 (col) => { node.color = col; saveTree(tree); renderTree(); renderEditor(); },
                 (col) => { node.color = col; saveTree(tree); renderTree(); }
             );
+            document.getElementById('edit-node-doctype').onchange = (e) => { node.docType = e.target.value; saveTree(tree); renderTree(); renderEditor(); };
             document.getElementById('edit-node-title').oninput = (e) => { node.title = e.target.value; saveTree(tree); renderTree(); };
             document.getElementById('btn-toggle-preview').onclick = () => { previewMode = !previewMode; renderEditor(); };
             document.getElementById('btn-add-rem-line').onclick = () => { node.items.push({ id: generateId('rem'), text: '', flashcard: null }); saveTree(tree); renderEditor(); };
@@ -2089,7 +2093,7 @@
                     const ta = document.createElement('textarea'); ta.className = 'rem-input';
                     ta.rows = Math.max(1, (item.text || '').split('\n').length);
                     ta.value = item.text || '';
-                    ta.placeholder = 'Écris ta note ici (sélectionne du texte puis clique sur x² Exposant ou x₂ Indice)...';
+                    ta.placeholder = 'Écris ici (sélectionne du texte puis clique sur x² Exposant ou x₂ Indice)...';
                     ta.onfocus = () => {
                         lastActiveTextarea = ta;
                         lastActiveItem = item;
@@ -2142,7 +2146,7 @@
                 remListEl.appendChild(line);
             });
 
-            if (linkedCount === 0) fcGridEl.innerHTML = `<div class="fc-card-mini" style="color:var(--text-muted);">Aucune FlowCard liée à cette note.</div>`;
+            if (linkedCount === 0) fcGridEl.innerHTML = `<div class="fc-card-mini" style="color:var(--text-muted);">Aucune FlowCard liée à ce document.</div>`;
         }
 
         document.getElementById('btn-add-root-folder').onclick = () => {
@@ -2154,14 +2158,23 @@
         };
 
         document.getElementById('btn-add-root-note').onclick = () => {
+            const chosenType = document.getElementById('new-doc-type-select')?.value || 'note';
             if (coursSubMode === 'flownotes') {
-                document.getElementById('btn-fn-new-sheet')?.click();
+                const fnData = getFlowNotesData();
+                const title = prompt('Titre du nouveau document :');
+                if (!title || !title.trim()) return;
+                const ns = { id: generateId('fn'), docType: chosenType, title: title.trim(), htmlContent: '<p><br></p>' };
+                fnData.sheets.push(ns);
+                fnData.activeSheetId = ns.id;
+                saveFlowNotesData(fnData);
+                renderTree();
+                renderEditor();
                 return;
             }
-            const title = prompt('Titre de la note / fiche :'); if (!title || !title.trim()) return;
+            const title = prompt('Titre du document :'); if (!title || !title.trim()) return;
             const tree = getTree();
             const target = findNodeById(tree, selectedNodeId);
-            const nn = { id: generateId('note'), type: 'note', title: title.trim(), color: target?.color || '#3b82f6', expanded: true, items: [{ id: generateId('rem'), text: '', flashcard: null }], children: [] };
+            const nn = { id: generateId('note'), type: 'note', docType: chosenType, title: title.trim(), color: target?.color || '#3b82f6', expanded: true, items: [{ id: generateId('rem'), text: '', flashcard: null }], children: [] };
             if (target && target.type === 'folder') { target.children = target.children || []; target.expanded = true; target.children.push(nn); }
             else tree.push(nn);
             selectedNodeId = nn.id; saveTree(tree); renderTree(); renderEditor();
