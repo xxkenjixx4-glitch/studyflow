@@ -3,10 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StudyFlow — Espace de Révision & Suivi</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <title>StudyFlow — Cahier & Révision</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
     <style>
         :root {
             --bg-main: #0b0e14;
@@ -27,446 +30,970 @@
             --text-main: #e2e8f0;
             --text-muted: #94a3b8;
             --border-color: #263042;
-            --radius-md: 10px;
-            --radius-sm: 6px;
+            --font-display: 'Fraunces', 'Space Grotesk', Georgia, serif;
+            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            font-family: var(--font-sans);
             background-color: var(--bg-main);
             color: var(--text-main);
             min-height: 100vh;
             line-height: 1.5;
         }
 
-        .sf-formula {
-            display: inline-block;
-            vertical-align: middle;
-            margin: 0 2px;
-        }
-        .sf-formula .katex {
-            font-size: 1.02em;
+        .sf-logo-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            user-select: none;
         }
 
+        .sf-logo-svg {
+            height: 44px;
+            width: auto;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .sf-logo-svg.large {
+            height: 62px;
+        }
+
+        /* ONBOARDING */
         #onboarding-screen {
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 24px;
-            background: radial-gradient(circle at top, #151c2c 0%, var(--bg-main) 70%);
+            background: radial-gradient(circle at top, var(--bg-menu-1) 0%, var(--bg-main) 72%);
         }
 
         .onboarding-card {
+            width: 100%;
+            max-width: 500px;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 14px;
             padding: 32px;
-            width: 100%;
-            max-width: 480px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
         }
 
-        .onboarding-card h1 { font-size: 1.7rem; margin-bottom: 6px; color: var(--text-main); }
-        .onboarding-card p.subtitle { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 22px; }
+        .onboarding-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
 
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
-        .form-group input, .form-group textarea, .form-group select {
-            width: 100%;
+        .onboarding-card h1 {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 6px;
+        }
+
+        .onboarding-card p.subtitle {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            margin-bottom: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
             background: var(--bg-input);
             border: 1px solid var(--border-color);
-            border-radius: var(--radius-sm);
+            border-radius: 8px;
             padding: 10px 12px;
             color: var(--text-main);
             font-size: 0.95rem;
+            font-family: inherit;
             outline: none;
         }
-        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--accent-blue-hover); }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--accent-blue-hover);
+        }
 
         .btn-primary {
             width: 100%;
+            margin-top: 8px;
             background: var(--accent-blue);
             color: var(--text-main);
             border: 1px solid var(--accent-blue-hover);
-            border-radius: var(--radius-sm);
-            padding: 12px;
-            font-size: 1rem;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 0.98rem;
             font-weight: 600;
             cursor: pointer;
-            margin-top: 6px;
+            transition: background 0.15s ease;
         }
+
         .btn-primary:hover { background: var(--accent-blue-hover); }
 
-        #app-screen { display: none; flex-direction: column; min-height: 100vh; }
+        /* APPLICATION PRINCIPALE */
+        #app-screen {
+            display: none;
+            min-height: 100vh;
+            flex-direction: column;
+        }
 
-        header.top-header {
+        .app-header {
             background: var(--bg-menu-1);
             border-bottom: 1px solid var(--border-color);
-            padding: 14px 24px;
+            padding: 12px 20px;
             display: flex;
             flex-wrap: wrap;
-            justify-content: space-between;
             align-items: center;
-            gap: 12px;
+            justify-content: space-between;
+            gap: 14px;
         }
-        .header-greeting h2 { font-size: 1.25rem; font-weight: 700; }
-        .header-motivation { font-size: 0.86rem; color: var(--text-muted); font-style: italic; margin-top: 2px; }
-        .header-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .header-greeting {
+            font-family: var(--font-display);
+            font-size: 1.45rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+            color: var(--text-main);
+        }
+
+        .header-motivation {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .header-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
 
         .badge {
             background: var(--bg-input);
             border: 1px solid var(--border-color);
-            padding: 5px 11px;
+            color: var(--text-main);
+            padding: 4px 10px;
             border-radius: 999px;
-            font-size: 0.8rem;
-            color: var(--text-muted);
+            font-size: 0.78rem;
             font-weight: 600;
         }
-        .badge-class { color: var(--text-main); border-color: var(--accent-blue); }
 
-        nav.nav-tabs {
-            background: var(--bg-menu-1);
-            border-bottom: 1px solid var(--border-color);
+        .badge-class { background: var(--accent-blue); border-color: var(--accent-blue-hover); }
+        .badge-school { background: var(--bg-menu-2); color: var(--text-muted); }
+
+        .main-tabs {
             display: flex;
-            padding: 0 24px;
-            gap: 6px;
+            background: var(--bg-menu-2);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 16px;
+            gap: 4px;
             overflow-x: auto;
         }
+
         .tab-btn {
             background: transparent;
             border: none;
             border-bottom: 3px solid transparent;
             color: var(--text-muted);
-            padding: 13px 18px;
+            padding: 12px 18px;
             font-size: 0.92rem;
             font-weight: 600;
             cursor: pointer;
             white-space: nowrap;
+            transition: color 0.15s ease, border-color 0.15s ease;
         }
-        .tab-btn:hover { color: var(--text-main); background: var(--bg-hover); }
+
+        .tab-btn:hover { color: var(--text-main); }
         .tab-btn.active { color: var(--text-main); border-bottom-color: var(--accent-blue-hover); }
 
-        main { flex: 1; display: flex; flex-direction: column; }
         .tab-content { display: none; flex: 1; }
         .tab-content.active { display: flex; flex-direction: column; }
 
-        .cours-layout, .flownotes-layout, .reviser-layout { display: flex; flex: 1; min-height: calc(100vh - 116px); }
-
-        .cours-sidebar, .fn-sidebar, .reviser-left {
-            background: var(--bg-menu-2);
-            border-right: 1px solid var(--border-color);
+        .tool-btn {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 7px 12px;
+            border-radius: 7px;
+            font-size: 0.83rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.15s ease;
         }
+
+        .tool-btn:hover { background: var(--bg-hover); }
+        .tool-btn.accent { background: var(--accent-blue); border-color: var(--accent-blue-hover); }
+        .tool-btn.accent:hover { background: var(--accent-blue-hover); }
+        .tool-btn.green { background: var(--accent-green); border-color: #246b4a; }
+        .tool-btn.red { background: var(--accent-red); border-color: #8f2932; }
+        .tool-btn.amber { background: var(--accent-amber); border-color: #9e6118; }
+        .tool-btn.active-toggle { outline: 2px solid var(--text-main); }
+
+        /* 1. COURS */
+        .cours-layout { display: flex; flex: 1; min-height: calc(100vh - 110px); }
 
         .cours-sidebar {
-            width: 340px; min-width: 270px; max-width: 450px;
-            display: flex; flex-direction: column;
-        }
-        .sidebar-toolbar {
-            padding: 12px; border-bottom: 1px solid var(--border-color);
-            display: flex; gap: 8px; flex-wrap: wrap;
+            width: 320px;
+            min-width: 260px;
+            background: var(--bg-menu-1);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 14px;
+            gap: 12px;
         }
 
-        .tool-btn {
-            background: var(--bg-input); border: 1px solid var(--border-color);
-            color: var(--text-main); padding: 6px 10px; border-radius: var(--radius-sm);
-            font-size: 0.82rem; font-weight: 600; cursor: pointer;
-            display: inline-flex; align-items: center; gap: 5px;
-        }
-        .tool-btn:hover { background: var(--bg-hover); }
-        .tool-btn.active-toggle, .tool-btn.accent { background: var(--accent-blue); border-color: var(--accent-blue-hover); }
-        .tool-btn.accent:hover { background: var(--accent-blue-hover); }
-        .tool-btn.red { background: var(--accent-red); }
-        .tool-btn.green { background: var(--accent-green); }
-        .tool-btn.amber { background: var(--accent-amber); }
+        .sidebar-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+        .tree-container { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+        .tree-node { display: flex; flex-direction: column; }
 
-        .tree-container { flex: 1; overflow-y: auto; padding: 10px 8px 24px 8px; }
-        .tree-node { user-select: none; }
         .tree-row {
-            display: flex; align-items: center; padding: 6px 8px; border-radius: var(--radius-sm);
-            cursor: pointer; gap: 6px; margin-bottom: 2px; background-color: var(--bg-menu-2); border: 1px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 8px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            user-select: none;
         }
-        .tree-row:hover { background-color: var(--bg-hover); }
-        .tree-row.selected { background-color: var(--bg-hover); border-color: var(--accent-blue-hover); }
-        .tree-toggle { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.7rem; color: var(--text-muted); flex-shrink: 0; }
+
+        .tree-row:hover { background: var(--bg-hover); }
+        .tree-row.selected { background: var(--accent-blue); color: var(--text-main); }
+
+        .tree-toggle {
+            width: 16px;
+            height: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
         .folder-svg-icon { width: 18px; height: 18px; flex-shrink: 0; display: inline-block; }
-        .tree-label { flex: 1; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-main); }
-        .tree-badge-fc { font-size: 0.7rem; background: var(--bg-input); color: var(--text-muted); padding: 1px 6px; border-radius: 999px; border: 1px solid var(--border-color); }
+        .tree-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+
+        .tree-badge-fc {
+            font-size: 0.7rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 1px 6px;
+            border-radius: 999px;
+            color: var(--text-muted);
+        }
+
         .tree-actions { display: none; gap: 3px; }
-        .tree-row:hover .tree-actions, .tree-row.selected .tree-actions { display: flex; }
+        .tree-row:hover .tree-actions, .tree-row.selected .tree-actions { display: inline-flex; }
 
         .mini-icon-btn {
-            background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-muted);
-            border-radius: 4px; width: 22px; height: 22px; font-size: 0.75rem; cursor: pointer;
-            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 5px;
+            padding: 2px 6px;
+            font-size: 0.75rem;
+            cursor: pointer;
         }
-        .mini-icon-btn:hover { color: var(--text-main); background: var(--bg-hover); }
-        .tree-children { margin-left: 18px; padding-left: 8px; border-left: 1px dashed var(--border-color); }
+
+        .mini-icon-btn:hover { background: var(--bg-hover); }
+        .tree-children { margin-left: 18px; padding-left: 8px; border-left: 1px dashed var(--border-color); display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
 
         .cours-editor-pane { flex: 1; display: flex; flex-direction: column; background: var(--bg-main); overflow-y: auto; }
+
         .editor-header {
-            padding: 16px 24px; background: var(--bg-card); border-bottom: 1px solid var(--border-color);
-            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 14px 20px;
+            background: var(--bg-menu-1);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
         }
+
         .editor-title-group { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; }
+
         .editor-title-input {
-            background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm);
-            color: var(--text-main); font-size: 1.3rem; font-weight: 700; padding: 4px 8px; width: 100%;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            color: var(--text-main);
+            font-size: 1.25rem;
+            font-weight: 700;
+            padding: 4px 8px;
+            width: 100%;
         }
-        .editor-title-input:focus { background: var(--bg-input); border-color: var(--border-color); outline: none; }
 
-        .color-swatches { display: flex; gap: 6px; align-items: center; }
-        .swatch { width: 18px; height: 18px; border-radius: 50%; cursor: pointer; border: 2px solid rgba(255, 255, 255, 0.2); }
-        .swatch:hover { transform: scale(1.15); }
+        .editor-title-input:focus { border-color: var(--border-color); background: var(--bg-input); outline: none; }
 
-        .editor-body { padding: 24px; max-width: 960px; width: 100%; display: flex; flex-direction: column; gap: 16px; }
-        .rem-list { display: flex; flex-direction: column; gap: 6px; }
-        .rem-line { display: flex; align-items: flex-start; gap: 8px; padding: 4px 6px; border-radius: var(--radius-sm); }
-        .rem-line:hover { background: rgba(255, 255, 255, 0.02); }
-        .rem-bullet { width: 8px; height: 8px; border-radius: 50%; margin-top: 10px; flex-shrink: 0; }
-        .rem-content-wrapper { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+        .color-swatches { display: flex; align-items: center; gap: 6px; }
+        .swatch { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.25); cursor: pointer; }
+        .swatch:hover { transform: scale(1.12); }
+
+        .editor-body { padding: 20px; display: flex; flex-direction: column; gap: 12px; max-width: 980px; width: 100%; margin: 0 auto; }
+
+        .rem-list { display: flex; flex-direction: column; gap: 8px; }
+
+        .rem-line {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 10px;
+        }
+
+        .rem-bullet { width: 8px; height: 8px; border-radius: 50%; margin-top: 9px; flex-shrink: 0; }
+        .rem-content-wrapper { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+
         .rem-input {
-            width: 100%; background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm);
-            color: var(--text-main); font-size: 0.98rem; padding: 4px 8px; resize: none; min-height: 30px; font-family: inherit; line-height: 1.45;
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            font-family: inherit;
+            resize: none;
+            outline: none;
+            min-height: 24px;
         }
-        .rem-input:focus { background: var(--bg-input); border-color: var(--border-color); outline: none; }
+
+        .rem-preview { font-size: 0.96rem; padding: 2px 0; color: var(--text-main); word-break: break-word; }
+
         .rem-flashcard-tag {
-            display: inline-flex; align-items: center; gap: 6px; font-size: 0.74rem;
-            background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-muted);
-            padding: 2px 8px; border-radius: 999px; width: fit-content;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-menu-2);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            align-self: flex-start;
         }
-        .rem-preview { padding: 8px 12px; background: var(--bg-card); border-left: 3px solid var(--accent-blue-hover); border-radius: 4px; font-size: 0.95rem; }
+
+        .linked-flashcards-box {
+            margin-top: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .linked-flashcards-box h4 { font-size: 0.9rem; margin-bottom: 10px; color: var(--text-muted); }
+        .fc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+
+        .fc-card-mini {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 0.85rem;
+        }
+
+        .pdf-viewer-frame { width: 100%; height: 72vh; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); }
 
         .cours-rich-sheet {
-            background-color: var(--bg-sheet);
+            background: var(--bg-sheet);
             color: var(--text-sheet);
-            padding: 20mm;
             border-radius: 6px;
-            max-width: 210mm;
-            width: 100%;
-            min-height: 220mm;
-            box-shadow: 0 12px 32px rgba(0,0,0,0.4);
-            border: 1px solid var(--border-color);
+            padding: 32px;
+            min-height: 360px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            outline: none;
         }
-        .cours-rich-sheet table { border-collapse: collapse; width: 100%; margin: 10px 0; }
-        .cours-rich-sheet td, .cours-rich-sheet th { border: 1px solid #94a3b8; padding: 6px 10px; }
 
-        .linked-flashcards-box { margin-top: 12px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px; }
-        .linked-flashcards-box h4 { font-size: 0.9rem; margin-bottom: 10px; color: var(--text-muted); }
-        .fc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
-        .fc-card-mini { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px; font-size: 0.85rem; }
-        .pdf-viewer-frame { width: 100%; height: 75vh; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: #1a1f2b; }
+        /* 2. FLOWNOTES */
+        .flownotes-layout { display: flex; flex: 1; min-height: calc(100vh - 110px); }
 
-        .fn-sidebar { width: 265px; display: flex; flex-direction: column; }
-        .fn-suite-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 12px; border-bottom: 1px solid var(--border-color); }
+        .flownotes-sidebar {
+            width: 280px;
+            min-width: 240px;
+            background: var(--bg-menu-1);
+            border-right: 1px solid var(--border-color);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .fn-suite-list { display: flex; flex-direction: column; gap: 5px; }
+
         .fn-suite-btn {
-            background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-muted);
-            padding: 8px 6px; border-radius: var(--radius-sm); font-size: 0.78rem; font-weight: 700; cursor: pointer; text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            text-align: left;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
         }
-        .fn-suite-btn:hover { color: var(--text-main); background: var(--bg-hover); }
-        .fn-suite-btn.active { background: var(--accent-blue); color: var(--text-main); border-color: var(--accent-blue-hover); }
-        .fn-saved-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+
+        .fn-suite-btn:hover { background: var(--bg-hover); }
+        .fn-suite-btn.active { background: var(--accent-blue); border-color: var(--accent-blue-hover); }
+        .fn-saved-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; flex: 1; }
+
         .fn-saved-item {
-            background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-sm);
-            padding: 8px 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            padding: 8px 10px;
+            font-size: 0.84rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
         }
-        .fn-saved-item:hover, .fn-saved-item.active { border-color: var(--accent-blue-hover); background: var(--bg-hover); }
 
-        .fn-workspace { flex: 1; display: flex; flex-direction: column; padding: 16px 22px; gap: 10px; overflow-y: auto; }
+        .fn-saved-item:hover { background: var(--bg-hover); }
+        .fn-saved-item.active { border-color: var(--accent-blue-hover); background: var(--bg-input); }
+        .flownotes-main { flex: 1; display: flex; flex-direction: column; overflow-y: auto; background: var(--bg-main); }
+
         .fn-topbar {
-            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-            background: var(--bg-card); padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--border-color);
+            background: var(--bg-menu-1);
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
         }
-        .fn-doc-title { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 7px 12px; color: var(--text-main); font-size: 1rem; font-weight: 600; min-width: 220px; }
-        .fn-export-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-        .fn-export-select { background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-main); padding: 6px 10px; border-radius: var(--radius-sm); font-size: 0.82rem; }
 
-        .lo-toolbar {
-            display: flex; flex-direction: column; gap: 6px;
-            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 8px 12px;
+        .fn-title-input {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            padding: 7px 12px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            font-weight: 600;
+            min-width: 220px;
+            flex: 1;
+            max-width: 360px;
         }
-        .lo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-        .lo-sep { width: 1px; height: 22px; background: var(--border-color); margin: 0 3px; }
+
+        .libreoffice-toolbar {
+            background: var(--bg-menu-2);
+            border-bottom: 1px solid var(--border-color);
+            padding: 8px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lo-btn {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 5px;
+            padding: 5px 9px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            min-width: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lo-btn:hover { background: var(--bg-hover); }
+
+        .lo-select {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 5px;
+            padding: 5px 8px;
+            font-size: 0.82rem;
+            outline: none;
+        }
+
+        .lo-color-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 3px 6px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .lo-color-label input[type="color"] { width: 20px; height: 20px; border: none; background: transparent; cursor: pointer; padding: 0; }
+        .lo-sep { width: 1px; height: 22px; background: var(--border-color); margin: 0 2px; }
+
         .sci-helper-bar {
-            display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 8px 12px; font-size: 0.82rem;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 8px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
         }
-        .sci-helper-bar input { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--text-main); padding: 5px 8px; width: 70px; font-size: 0.82rem; }
 
-        .a4-desk {
-            display: flex; flex-direction: column; align-items: center;
-            padding: 20px 12px; background: #1a202c;
-            border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow-x: auto;
+        .sci-helper-bar input, .sci-helper-bar select {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.82rem;
         }
+
+        .fn-workspace { padding: 20px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+        .a4-desk { display: flex; justify-content: center; width: 100%; overflow-x: auto; padding: 10px 0; }
 
         .a4-sheet {
-            width: 210mm; max-width: 100%; min-height: 297mm;
-            background-color: var(--bg-sheet); color: var(--text-sheet);
-            padding: 22mm 20mm; border-radius: 2px;
-            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65); border: 1px solid #cbd5e1;
-            outline: none; word-wrap: break-word; overflow-wrap: break-word;
+            width: 100%;
+            max-width: 794px;
+            min-height: 920px;
+            background: var(--bg-sheet);
+            color: var(--text-sheet);
+            border-radius: 4px;
+            padding: 44px 48px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+            font-size: 1rem;
+            line-height: 1.65;
+            outline: none;
         }
-        .a4-sheet:empty::before { content: attr(data-placeholder); opacity: 0.45; pointer-events: none; }
-        .a4-sheet h1 { font-size: 1.8em; margin-bottom: 0.4em; }
-        .a4-sheet h2 { font-size: 1.4em; margin-bottom: 0.35em; }
-        .a4-sheet h3 { font-size: 1.15em; margin-bottom: 0.3em; }
-        .a4-sheet ul, .a4-sheet ol { margin-left: 24px; margin-bottom: 8px; }
-        .a4-sheet blockquote { border-left: 3px solid #3b82f6; padding-left: 12px; margin: 8px 0; opacity: 0.85; font-style: italic; }
-        .a4-sheet table { border-collapse: collapse; width: 100%; margin: 10px 0; }
-        .a4-sheet td, .a4-sheet th { border: 1px solid #94a3b8; padding: 6px 10px; min-width: 40px; }
 
-        .notebook-stage { perspective: 1400px; width: 100%; display: flex; flex-direction: column; align-items: center; }
-        .page-nav-controls {
-            display: flex; align-items: center; justify-content: space-between; background: var(--bg-card);
-            padding: 10px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 10px; gap: 10px; flex-wrap: wrap; width: 210mm; max-width: 100%;
+        .a4-sheet table, .cours-rich-sheet table, .book-page-frame table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+        .a4-sheet th, .a4-sheet td, .cours-rich-sheet th, .cours-rich-sheet td, .book-page-frame th, .book-page-frame td { border: 1px solid #64748b; padding: 6px 10px; text-align: left; }
+
+        .notebook-stage { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
+        .page-nav-controls { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 760px; gap: 10px; flex-wrap: wrap; }
+        .page-arrows { display: flex; align-items: center; gap: 8px; }
+
+        .arrow-btn {
+            background: var(--accent-blue);
+            border: 1px solid var(--accent-blue-hover);
+            color: var(--text-main);
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
         }
-        .page-arrows { display: flex; gap: 8px; }
-        .arrow-btn { background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-main); padding: 7px 14px; border-radius: var(--radius-sm); cursor: pointer; font-weight: 700; font-size: 0.88rem; }
-        .arrow-btn:hover:not(:disabled) { background: var(--bg-hover); }
+
+        .arrow-btn:hover:not(:disabled) { background: var(--accent-blue-hover); }
         .arrow-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
         .book-page-frame {
-            width: 210mm; max-width: 100%; min-height: 297mm;
-            background-color: var(--bg-sheet); color: var(--text-sheet);
-            border-radius: 3px 12px 12px 3px; padding: 22mm 20mm;
-            box-shadow: inset 12px 0 22px rgba(0, 0, 0, 0.14), 0 14px 32px rgba(0, 0, 0, 0.55);
-            border: 1px solid #cbd5e1; border-left: 8px solid var(--accent-blue);
-            transform-origin: left center; outline: none;
+            width: 100%;
+            max-width: 760px;
+            min-height: 460px;
+            background: var(--bg-sheet);
+            color: var(--text-sheet);
+            border-radius: 4px 12px 12px 4px;
+            border-left: 18px solid #1e3a5f;
+            padding: 36px 40px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+            outline: none;
+            transition: transform 0.28s ease, opacity 0.28s ease;
         }
-        .turn-next { animation: pageTurnNext 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
-        .turn-prev { animation: pageTurnPrev 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
-        @keyframes pageTurnNext { 0% { transform: rotateY(-28deg) scale(0.985); opacity: 0.65; } 100% { transform: rotateY(0deg) scale(1); opacity: 1; } }
-        @keyframes pageTurnPrev { 0% { transform: rotateY(28deg) scale(0.985); opacity: 0.65; } 100% { transform: rotateY(0deg) scale(1); opacity: 1; } }
 
-        .slide-frame { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px; min-height: 260px; display: flex; flex-direction: column; gap: 12px; }
+        .book-page-frame.turn-next { animation: flipNext 0.32s ease; }
+        .book-page-frame.turn-prev { animation: flipPrev 0.32s ease; }
+
+        @keyframes flipNext {
+            0% { transform: perspective(1200px) rotateY(0deg); opacity: 1; }
+            45% { transform: perspective(1200px) rotateY(-12deg) translateX(-14px); opacity: 0.45; }
+            100% { transform: perspective(1200px) rotateY(0deg); opacity: 1; }
+        }
+
+        @keyframes flipPrev {
+            0% { transform: perspective(1200px) rotateY(0deg); opacity: 1; }
+            45% { transform: perspective(1200px) rotateY(12deg) translateX(14px); opacity: 0.45; }
+            100% { transform: perspective(1200px) rotateY(0deg); opacity: 1; }
+        }
+
+        .slide-frame {
+            width: 100%;
+            max-width: 820px;
+            min-height: 400px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+        }
+
         .designs-canvas {
-            position: relative; min-height: 330px; background: var(--bg-card); border: 1px solid var(--border-color);
-            border-radius: var(--radius-md); overflow: hidden; background-image: radial-gradient(var(--border-color) 1px, transparent 1px); background-size: 20px 20px;
+            position: relative;
+            width: 100%;
+            min-height: 420px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
         }
+
         .diagram-node {
-            position: absolute; background: var(--bg-input); border: 2px solid var(--accent-blue-hover);
-            border-radius: var(--radius-sm); padding: 10px 14px; min-width: 120px; cursor: grab; user-select: none;
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4); font-size: 0.88rem; font-weight: 600;
+            position: absolute;
+            background: var(--bg-input);
+            border: 2px solid var(--accent-blue-hover);
+            color: var(--text-main);
+            border-radius: 10px;
+            padding: 10px 14px;
+            min-width: 130px;
+            cursor: move;
+            user-select: none;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            font-size: 0.88rem;
+            font-weight: 600;
         }
+
         .diagram-node .del-node {
-            position: absolute; top: -8px; right: -8px; width: 18px; height: 18px; border-radius: 50%;
-            background: var(--accent-red); color: #fff; border: none; font-size: 0.7rem; cursor: pointer; display: none; align-items: center; justify-content: center;
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: none;
+            background: var(--accent-red);
+            color: #fff;
+            font-size: 0.72rem;
+            cursor: pointer;
         }
-        .diagram-node:hover .del-node { display: flex; }
 
-        .paint-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--bg-card); padding: 10px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 10px; }
-        .paint-canvas { background: #ffffff; border-radius: var(--radius-md); cursor: crosshair; display: block; max-width: 100%; }
+        .paint-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .paint-canvas { background: #ffffff; border-radius: 8px; border: 1px solid var(--border-color); cursor: crosshair; max-width: 100%; }
 
-        .fn-flashcards-builder { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+        .fn-flashcards-builder {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
         .fn-fc-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; }
-        .fn-fc-row input { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 7px 10px; color: var(--text-main); font-size: 0.86rem; }
 
-        .reviser-left { width: 340px; padding: 18px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; }
-        .reviser-section-title { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700; margin-bottom: 8px; }
+        .fn-fc-row input {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            padding: 8px 10px;
+            color: var(--text-main);
+            font-size: 0.86rem;
+        }
+
+        /* 3. RÉVISER */
+        .reviser-layout { display: flex; flex: 1; min-height: calc(100vh - 110px); }
+
+        .reviser-left {
+            width: 340px;
+            min-width: 280px;
+            background: var(--bg-menu-1);
+            border-right: 1px solid var(--border-color);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .reviser-section-title { font-size: 0.92rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
         .suggestion-box { display: flex; flex-direction: column; gap: 8px; }
-        .suggestion-pill { background: var(--bg-input); border-left: 3px solid var(--accent-amber); padding: 9px 11px; border-radius: var(--radius-sm); font-size: 0.84rem; }
-        .suggestion-pill.ok { border-left-color: var(--accent-green); }
 
-        .timer-card { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-        .timer-display { font-size: 2.1rem; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; padding: 6px 0; }
+        .suggestion-pill {
+            background: var(--bg-card);
+            border-left: 3px solid var(--accent-amber);
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 9px 11px;
+            border-radius: 7px;
+            font-size: 0.84rem;
+        }
+
+        .suggestion-pill.ok { border-left-color: #246b4a; }
+
+        .timer-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .timer-display { font-size: 2.2rem; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; letter-spacing: 2px; padding: 6px 0; }
         .timer-controls { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
-
         .reviser-right { flex: 1; padding: 24px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; }
         .reviser-mode-bar { display: flex; gap: 8px; flex-wrap: wrap; }
-        .flashcard-stage { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 24px; max-width: 720px; width: 100%; display: flex; flex-direction: column; gap: 16px; }
+
+        .flashcard-stage {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 28px;
+            max-width: 680px;
+            width: 100%;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
         .fc-meta-row { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); }
-        .fc-question-box { font-size: 1.2rem; font-weight: 700; padding: 12px 0; }
-        .fc-answer-box { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px; font-size: 1rem; }
+        .fc-question-box { font-size: 1.25rem; font-weight: 600; padding: 12px 0; }
+        .fc-answer-box { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 10px; padding: 14px; font-size: 1.05rem; }
         .difficulty-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-        .qcm-option-btn { background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-main); padding: 11px 14px; border-radius: var(--radius-sm); text-align: left; cursor: pointer; font-size: 0.92rem; }
+
+        .qcm-option-btn {
+            text-align: left;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 8px;
+            padding: 11px 14px;
+            font-size: 0.92rem;
+            cursor: pointer;
+        }
+
         .qcm-option-btn:hover:not(:disabled) { background: var(--bg-hover); }
-        .qcm-option-btn.correct { background: var(--accent-green); border-color: #2e7d57; }
-        .qcm-option-btn.wrong { background: var(--accent-red); border-color: #9e2a35; }
+        .qcm-option-btn.correct { background: var(--accent-green); border-color: #2e8b5e; }
+        .qcm-option-btn.wrong { background: var(--accent-red); border-color: #a8323c; }
 
-        .suivi-wrapper { padding: 24px; max-width: 1240px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+        /* 4. SUIVI */
+        .suivi-wrapper { padding: 20px; display: flex; flex-direction: column; gap: 18px; max-width: 1200px; width: 100%; margin: 0 auto; }
         .trimester-switcher { display: flex; gap: 8px; flex-wrap: wrap; }
-        .trim-btn { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-muted); padding: 9px 18px; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; }
-        .trim-btn.active { background: var(--accent-blue); color: var(--text-main); border-color: var(--accent-blue-hover); }
 
-        .suivi-grid-top { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; }
-        .suivi-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-        .suivi-card h3 { font-size: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .chart-canvas { width: 100%; height: 260px; background: var(--bg-input); border-radius: var(--radius-sm); border: 1px solid var(--border-color); }
-        .chart-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.8rem; }
+        .trim-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+
+        .trim-btn.active { background: var(--accent-blue); border-color: var(--accent-blue-hover); color: var(--text-main); }
+        .suivi-grid-top { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; }
+        .suivi-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+        .suivi-card h3 { font-size: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .chart-canvas { width: 100%; height: 260px; background: var(--bg-menu-2); border-radius: 8px; border: 1px solid var(--border-color); }
+        .chart-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.8rem; }
         .legend-item { display: inline-flex; align-items: center; gap: 6px; }
         .legend-swatch { width: 12px; height: 12px; border-radius: 3px; }
-        .averages-list { display: flex; flex-direction: column; gap: 8px; }
-        .avg-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 8px 12px; border-radius: var(--radius-sm); font-size: 0.88rem; }
+        .averages-list { display: flex; flex-direction: column; gap: 7px; max-height: 240px; overflow-y: auto; }
 
-        .grade-form-row { display: grid; grid-template-columns: 1.5fr 0.8fr 0.8fr 0.8fr auto; gap: 8px; }
-        .grade-form-row input { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 8px 10px; color: var(--text-main); font-size: 0.88rem; }
+        .avg-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            padding: 8px 12px;
+            font-size: 0.88rem;
+        }
+
+        .grade-form-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 8px; align-items: center; }
+
+        .grade-form-row input {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            padding: 8px 10px;
+            color: var(--text-main);
+            font-size: 0.88rem;
+            width: 100%;
+        }
+
         .grades-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
         .grades-table th, .grades-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-color); text-align: left; }
         .grades-table th { color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; }
-
-        .suivi-grid-bottom { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+        .suivi-grid-bottom { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
         .keywords-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
-        .keyword-chip { background: var(--bg-input); border: 1px solid var(--accent-blue-hover); padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
-        .bulletin-item { background: var(--bg-input); border: 1px solid var(--border-color); padding: 7px 10px; border-radius: var(--radius-sm); font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-        .motivation-box { background: var(--bg-input); border-left: 4px solid var(--accent-blue-hover); padding: 14px; border-radius: var(--radius-sm); font-style: italic; font-size: 0.94rem; }
 
-        .settings-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 18px; }
-        .settings-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+        .keyword-chip {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .bulletin-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            padding: 7px 10px;
+            font-size: 0.82rem;
+        }
+
+        .motivation-box { background: var(--bg-input); border-left: 4px solid var(--accent-blue-hover); border-radius: 8px; padding: 14px; font-size: 0.95rem; font-style: italic; }
+
+        /* 5. PARAMÈTRES */
+        .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .settings-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
         .settings-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-        .status-box { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.85rem; }
-        .tab-placeholder { padding: 40px; color: var(--text-muted); text-align: center; }
+        .status-box { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 12px; font-size: 0.84rem; color: var(--text-muted); }
 
         @media (max-width: 900px) {
             .cours-layout, .flownotes-layout, .reviser-layout { flex-direction: column; }
-            .cours-sidebar, .fn-sidebar, .reviser-left { width: 100%; max-width: none; border-right: none; border-bottom: 1px solid var(--border-color); }
-            .suivi-grid-top, .suivi-grid-bottom, .settings-grid, .grade-form-row { grid-template-columns: 1fr; }
-            .a4-sheet, .book-page-frame, .cours-rich-sheet { padding: 18px; min-height: auto; }
+            .cours-sidebar, .flownotes-sidebar, .reviser-left { width: 100%; border-right: none; border-bottom: 1px solid var(--border-color); }
+            .suivi-grid-top, .suivi-grid-bottom, .settings-grid { grid-template-columns: 1fr; }
+            .grade-form-row { grid-template-columns: 1fr 1fr; }
         }
     </style>
 </head>
 <body>
+    <!-- LOGO SVG SF RÉUTILISABLE -->
+    <svg id="sf-master-svg" viewBox="0 0 280 92" style="display:none;" aria-hidden="true">
+        <rect x="3" y="3" width="274" height="86" rx="10" fill="#131822" stroke="#e2e8f0" stroke-width="2.5"/>
+        <rect x="6" y="6" width="268" height="7" rx="3" fill="#06b6d4"/>
+        <rect x="6" y="79" width="268" height="7" rx="3" fill="#eab308"/>
+        <!-- Ruban / cadre SF -->
+        <path d="M24 22 L126 22 L126 70 L24 70 Z" fill="#0b0e14" stroke="#e2e8f0" stroke-width="2"/>
+        <path d="M18 17 L44 17 L34 26 L18 26 Z" fill="#64748b" stroke="#e2e8f0" stroke-width="1.5"/>
+        <path d="M108 66 L134 66 L124 76 L108 76 Z" fill="#10b981" stroke="#e2e8f0" stroke-width="1.5"/>
+        <!-- S rouge foncé & F bleu foncé -->
+        <text x="34" y="56" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="34" fill="#991b1b" stroke="#f8fafc" stroke-width="1.2">S</text>
+        <text x="68" y="58" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="34" fill="#1d4ed8" stroke="#f8fafc" stroke-width="1.2">F</text>
+        <!-- Titre StudyFlow & signature -->
+        <text x="140" y="40" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="22" fill="#f8fafc">StudyFlow</text>
+        <line x1="140" y1="47" x2="256" y2="47" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="140" y="65" font-family="Inter, sans-serif" font-style="italic" font-size="13" fill="#cbd5e1">by Eden Laurent</text>
+    </svg>
 
-    <div id="onboarding-screen">
+    <!-- ÉCRAN DE BIENVENUE -->
+    <section id="onboarding-screen">
         <div class="onboarding-card">
-            <h1>StudyFlow</h1>
-            <p class="subtitle">Configure ton espace personnel pour démarrer.</p>
-            <form id="onboarding-form" action="javascript:void(0);" method="post">
+            <div class="onboarding-brand">
+                <svg class="sf-logo-svg large" viewBox="0 0 280 92">
+                    <rect x="3" y="3" width="274" height="86" rx="10" fill="#131822" stroke="#e2e8f0" stroke-width="2.5"/>
+                    <rect x="6" y="6" width="268" height="7" rx="3" fill="#06b6d4"/>
+                    <rect x="6" y="79" width="268" height="7" rx="3" fill="#eab308"/>
+                    <path d="M24 22 L126 22 L126 70 L24 70 Z" fill="#0b0e14" stroke="#e2e8f0" stroke-width="2"/>
+                    <path d="M18 17 L44 17 L34 26 L18 26 Z" fill="#64748b" stroke="#e2e8f0" stroke-width="1.5"/>
+                    <path d="M108 66 L134 66 L124 76 L108 76 Z" fill="#10b981" stroke="#e2e8f0" stroke-width="1.5"/>
+                    <text x="34" y="56" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="34" fill="#991b1b" stroke="#f8fafc" stroke-width="1.2">S</text>
+                    <text x="68" y="58" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="34" fill="#1d4ed8" stroke="#f8fafc" stroke-width="1.2">F</text>
+                    <text x="140" y="40" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="22" fill="#f8fafc">StudyFlow</text>
+                    <line x1="140" y1="47" x2="256" y2="47" stroke="#94a3b8" stroke-width="1.5"/>
+                    <text x="140" y="65" font-family="Inter, sans-serif" font-style="italic" font-size="13" fill="#cbd5e1">by Eden Laurent</text>
+                </svg>
+            </div>
+            <h1>Bienvenue sur StudyFlow</h1>
+            <p class="subtitle">L'app de révision et de suivi — c'est aujourd'hui qu'on construit demain.</p>
+            <form id="onboarding-form">
                 <div class="form-group">
-                    <label for="input-name">Prénom ou Nom</label>
+                    <label for="input-name">Prénom / Nom</label>
                     <input type="text" id="input-name" placeholder="Ex : Eden" required>
                 </div>
                 <div class="form-group">
-                    <label for="input-class">Classe / Niveau</label>
+                    <label for="input-class">Classe</label>
                     <input type="text" id="input-class" placeholder="Ex : Première Générale" required>
                 </div>
                 <div class="form-group">
                     <label for="input-school">Établissement</label>
-                    <input type="text" id="input-school" placeholder="Ex : Lycée Saint-Nazaire" required>
+                    <input type="text" id="input-school" placeholder="Ex : Lycée" required>
                 </div>
                 <div class="form-group">
                     <label for="input-motivation">Phrase de motivation</label>
-                    <input type="text" id="input-motivation" placeholder="Ex : Chaque heure posée sur le bureau construit la réussite.">
+                    <textarea id="input-motivation" rows="2" placeholder="Ex : C'est aujourd'hui qu'on construit demain."></textarea>
                 </div>
-                <button type="submit" class="btn-primary" id="btn-start-studyflow">Accéder à StudyFlow</button>
+                <button type="submit" class="btn-primary">Accéder à mon espace</button>
             </form>
         </div>
-    </div>
+    </section>
 
+    <!-- APPLICATION PRINCIPALE -->
     <div id="app-screen">
-        <header class="top-header">
-            <div class="header-greeting">
-                <h2 id="header-greeting">Bonjour</h2>
-                <div class="header-motivation" id="header-motivation"></div>
+        <header class="app-header">
+            <div class="header-left">
+                <svg class="sf-logo-svg" viewBox="0 0 280 92">
+                    <rect x="3" y="3" width="274" height="86" rx="10" fill="#131822" stroke="#e2e8f0" stroke-width="2.5"/>
+                    <rect x="6" y="6" width="268" height="7" rx="3" fill="#06b6d4"/>
+                    <rect x="6" y="79" width="268" height="7" rx="3" fill="#eab308"/>
+                    <path d="M24 22 L126 22 L126 70 L24 70 Z" fill="#0b0e14" stroke="#e2e8f0" stroke-width="2"/>
+                    <path d="M18 17 L44 17 L34 26 L18 26 Z" fill="#64748b" stroke="#e2e8f0" stroke-width="1.5"/>
+                    <path d="M108 66 L134 66 L124 76 L108 76 Z" fill="#10b981" stroke="#e2e8f0" stroke-width="1.5"/>
+                    <text x="34" y="56" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="34" fill="#991b1b" stroke="#f8fafc" stroke-width="1.2">S</text>
+                    <text x="68" y="58" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="34" fill="#1d4ed8" stroke="#f8fafc" stroke-width="1.2">F</text>
+                    <text x="140" y="40" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="22" fill="#f8fafc">StudyFlow</text>
+                    <line x1="140" y1="47" x2="256" y2="47" stroke="#94a3b8" stroke-width="1.5"/>
+                    <text x="140" y="65" font-family="Inter, sans-serif" font-style="italic" font-size="13" fill="#cbd5e1">by Eden Laurent</text>
+                </svg>
+                <div>
+                    <div class="header-greeting" id="header-greeting">Bonjour</div>
+                    <div class="header-motivation" id="header-motivation"></div>
+                </div>
             </div>
             <div class="header-meta">
                 <span class="badge badge-class" id="header-class"></span>
-                <span class="badge" id="header-school"></span>
+                <span class="badge badge-school" id="header-school"></span>
             </div>
         </header>
 
-        <nav class="nav-tabs" aria-label="Menu principal">
+        <nav class="main-tabs">
             <button class="tab-btn active" data-tab="tab-cours">1. Cours</button>
             <button class="tab-btn" data-tab="tab-flownotes">2. FlowNotes</button>
             <button class="tab-btn" data-tab="tab-reviser">3. Réviser</button>
@@ -474,166 +1001,131 @@
             <button class="tab-btn" data-tab="tab-parametres">5. Paramètres</button>
         </nav>
 
-        <main>
-            <section id="tab-cours" class="tab-content active">
-                <div class="cours-layout">
-                    <aside class="cours-sidebar">
-                        <div class="sidebar-toolbar">
-                            <button class="tool-btn accent" id="btn-add-root-folder">+ Dossier</button>
-                            <button class="tool-btn" id="btn-add-root-note">+ Note / Fiche</button>
-                            <button class="tool-btn" id="btn-import-pdf">📄 PDF</button>
-                            <input type="file" id="pdf-file-input" accept="application/pdf" style="display:none">
-                        </div>
-                        <div class="tree-container" id="cours-tree"></div>
-                    </aside>
-                    <div class="cours-editor-pane" id="cours-editor-pane"></div>
-                </div>
-            </section>
+        <!-- 1. COURS -->
+        <section id="tab-cours" class="tab-content active">
+            <div class="cours-layout">
+                <aside class="cours-sidebar">
+                    <div class="sidebar-actions">
+                        <button class="tool-btn accent" id="btn-add-root-folder">+ Dossier</button>
+                        <button class="tool-btn" id="btn-add-root-note">+ Note / Fiche</button>
+                        <button class="tool-btn" id="btn-import-pdf">+ PDF</button>
+                        <input type="file" id="pdf-file-input" accept="application/pdf" style="display:none">
+                    </div>
+                    <div class="tree-container" id="cours-tree"></div>
+                </aside>
+                <div class="cours-editor-pane" id="cours-editor-pane"></div>
+            </div>
+        </section>
 
-            <section id="tab-flownotes" class="tab-content">
-                <div class="flownotes-layout">
-                    <aside class="fn-sidebar">
-                        <div class="fn-suite-selector">
-                            <button class="fn-suite-btn active" data-suite="flowdocs">📄 FlowDocs</button>
-                            <button class="fn-suite-btn" data-suite="flowbooks">📖 FlowBooks</button>
-                            <button class="fn-suite-btn" data-suite="flowpresents">📽️ FlowPresents</button>
-                            <button class="fn-suite-btn" data-suite="flowdesigns">🔀 FlowDesigns</button>
-                            <button class="fn-suite-btn" data-suite="flowpaint" style="grid-column: span 2;">🎨 FlowPaint</button>
-                        </div>
-                        <div style="padding: 10px 12px 4px; display:flex; justify-content:space-between; align-items:center;">
-                            <span style="font-size:0.78rem; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Mes créations</span>
+        <!-- 2. FLOWNOTES -->
+        <section id="tab-flownotes" class="tab-content">
+            <div class="flownotes-layout">
+                <aside class="flownotes-sidebar">
+                    <div class="reviser-section-title">Suite FlowNotes</div>
+                    <div class="fn-suite-list">
+                        <button class="fn-suite-btn active" data-suite="flowdocs"><span>📄 FlowDocs</span><small>Feuille A4</small></button>
+                        <button class="fn-suite-btn" data-suite="flowbooks"><span>📖 FlowBooks</span><small>Livre</small></button>
+                        <button class="fn-suite-btn" data-suite="flowpresents"><span>📊 FlowPresents</span><small>Diapos</small></button>
+                        <button class="fn-suite-btn" data-suite="flowdesigns"><span>🧩 FlowDesigns</span><small>Schémas</small></button>
+                        <button class="fn-suite-btn" data-suite="flowpaint"><span>🎨 FlowPaint</span><small>Dessin</small></button>
+                    </div>
+                    <div class="reviser-section-title" style="margin-top:6px;">Mes créations enregistrées</div>
+                    <div class="fn-saved-list" id="fn-saved-list"></div>
+                </aside>
+
+                <div class="flownotes-main">
+                    <div class="fn-topbar">
+                        <div style="display:flex; align-items:center; gap:8px; flex:1; flex-wrap:wrap;">
                             <button class="tool-btn" id="fn-btn-new">+ Nouveau</button>
+                            <input type="text" class="fn-title-input" id="fn-doc-title" placeholder="Titre du document / livre / diaporama...">
                         </div>
-                        <div class="fn-saved-list" id="fn-saved-list"></div>
-                    </aside>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <select id="fn-target-folder" class="lo-select" title="Dossier cible dans Cours"></select>
+                            <button class="tool-btn green" id="fn-btn-save">💾 Enregistrer</button>
+                            <button class="tool-btn accent" id="fn-btn-send-cours">➔ Mettre dans mon cours</button>
+                        </div>
+                    </div>
+
+                    <div class="libreoffice-toolbar">
+                        <select id="lo-block-style" class="lo-select" title="Style de paragraphe">
+                            <option value="P">Texte normal</option>
+                            <option value="H1">Titre 1</option>
+                            <option value="H2">Titre 2</option>
+                            <option value="H3">Titre 3</option>
+                            <option value="BLOCKQUOTE">Citation / Encadré</option>
+                        </select>
+                        <select id="lo-font-family" class="lo-select" title="Police">
+                            <option value="Inter, sans-serif">Inter</option>
+                            <option value="Fraunces, Georgia, serif">Fraunces</option>
+                            <option value="Arial, sans-serif">Arial</option>
+                            <option value="Georgia, serif">Georgia</option>
+                            <option value="Courier New, monospace">Courier New</option>
+                        </select>
+                        <select id="lo-font-size" class="lo-select" title="Taille">
+                            <option value="2">13 px</option>
+                            <option value="3" selected>16 px</option>
+                            <option value="4">18 px</option>
+                            <option value="5">24 px</option>
+                            <option value="6">32 px</option>
+                        </select>
+                        <div class="lo-sep"></div>
+                        <button class="lo-btn" data-exec="bold" title="Gras"><b>G</b></button>
+                        <button class="lo-btn" data-exec="italic" title="Italique"><i>I</i></button>
+                        <button class="lo-btn" data-exec="underline" title="Souligné"><u>S</u></button>
+                        <button class="lo-btn" data-exec="strikeThrough" title="Barré"><s>ab</s></button>
+                        <label class="lo-color-label" title="Couleur du texte">A <input type="color" id="lo-fore-color" value="#0f172a"></label>
+                        <label class="lo-color-label" title="Surlignage">🖍 <input type="color" id="lo-hilite-color" value="#fef08a"></label>
+                        <div class="lo-sep"></div>
+                        <button class="lo-btn" data-exec="justifyLeft" title="Aligner à gauche">≡</button>
+                        <button class="lo-btn" data-exec="justifyCenter" title="Centrer">≣</button>
+                        <button class="lo-btn" data-exec="justifyRight" title="Aligner à droite">≢</button>
+                        <button class="lo-btn" data-exec="insertUnorderedList" title="Liste à puces">• List</button>
+                        <button class="lo-btn" data-exec="insertOrderedList" title="Liste numérotée">1. List</button>
+                        <button class="lo-btn" id="lo-insert-table" title="Insérer un tableau">▦ Tab</button>
+                        <div class="lo-sep"></div>
+                        <label class="lo-color-label" title="Couleur de fond de la feuille / page">Feuille <input type="color" id="fn-sheet-bg" value="#ffffff"></label>
+                        <label class="lo-color-label" title="Couleur du texte de la feuille / page">Texte <input type="color" id="fn-sheet-text" value="#0f172a"></label>
+                        <button class="lo-btn" data-sheet-preset="#ffffff|#0f172a" title="Blanc">Blanc</button>
+                        <button class="lo-btn" data-sheet-preset="#fefce8|#1e293b" title="Crème">Crème</button>
+                        <button class="lo-btn" data-sheet-preset="#131822|#e2e8f0" title="Sombre">Sombre</button>
+                        <div class="lo-sep"></div>
+                        <select id="fn-page-sound-type" class="lo-select" title="Son de page">
+                            <option value="light-paper">Son : Papier léger</option>
+                            <option value="thick-book">Son : Livre épais</option>
+                            <option value="crisp-snap">Son : Page nette</option>
+                            <option value="silent">Son : Silencieux</option>
+                        </select>
+                    </div>
+
+                    <div class="sci-helper-bar">
+                        <strong>Maths / Physique-Chimie :</strong>
+                        <span>a =</span><input type="text" id="sci-mantissa" value="2,5" style="width:58px;">
+                        <span>× 10^</span><input type="text" id="sci-exponent" value="-3" style="width:52px;">
+                        <span>Unité :</span><input type="text" id="sci-unit" placeholder="mol/L" style="width:68px;">
+                        <button class="tool-btn accent" id="fn-insert-sci">+ Notation sci.</button>
+                        <button class="tool-btn" id="fn-insert-frac">a/b</button>
+                        <button class="tool-btn" id="fn-insert-sqrt">√x</button>
+                        <button class="tool-btn" id="fn-insert-delta">Δ</button>
+                        <button class="tool-btn" id="fn-insert-vec">⃗u</button>
+                        <select id="fn-sym-select" title="Symboles">
+                            <option value="">Symboles...</option>
+                            <option value="×">×</option>
+                            <option value="÷">÷</option>
+                            <option value="±">±</option>
+                            <option value="≠">≠</option>
+                            <option value="≤">≤</option>
+                            <option value="≥">≥</option>
+                            <option value="∞">∞</option>
+                            <option value="π">π</option>
+                            <option value="μ">μ</option>
+                            <option value="Ω">Ω</option>
+                            <option value="λ">λ</option>
+                            <option value="α">α</option>
+                            <option value="β">β</option>
+                        </select>
+                    </div>
 
                     <div class="fn-workspace">
-                        <div class="fn-topbar">
-                            <input type="text" class="fn-doc-title" id="fn-doc-title" placeholder="Titre du cours / document...">
-                            <div class="fn-export-bar">
-                                <button class="tool-btn" id="fn-btn-save">💾 Sauvegarder</button>
-                                <select class="fn-export-select" id="fn-target-folder" title="Dossier de destination dans Cours"></select>
-                                <button class="tool-btn green" id="fn-btn-send-cours">➔ Mettre dans mon cours</button>
-                            </div>
-                        </div>
-
-                        <div class="lo-toolbar">
-                            <div class="lo-row">
-                                <select class="fn-export-select" id="lo-block-style" title="Style de paragraphe">
-                                    <option value="P">Corps de texte</option>
-                                    <option value="H1">Titre 1</option>
-                                    <option value="H2">Titre 2</option>
-                                    <option value="H3">Titre 3</option>
-                                    <option value="BLOCKQUOTE">Citation</option>
-                                </select>
-                                <select class="fn-export-select" id="lo-font-family" title="Police">
-                                    <option value="Liberation Sans, Arial, sans-serif">Liberation Sans</option>
-                                    <option value="Liberation Serif, Georgia, 'Times New Roman', serif">Liberation Serif</option>
-                                    <option value="Liberation Mono, 'Courier New', monospace">Liberation Mono</option>
-                                    <option value="'Segoe UI', Roboto, sans-serif">Segoe UI</option>
-                                    <option value="Verdana, sans-serif">Verdana</option>
-                                </select>
-                                <select class="fn-export-select" id="lo-font-size" title="Taille police">
-                                    <option value="2">10 pt</option>
-                                    <option value="3" selected>12 pt</option>
-                                    <option value="4">14 pt</option>
-                                    <option value="5">18 pt</option>
-                                    <option value="6">24 pt</option>
-                                    <option value="7">32 pt</option>
-                                </select>
-
-                                <span class="lo-sep"></span>
-
-                                <button class="tool-btn" data-exec="bold" title="Gras"><strong>G</strong></button>
-                                <button class="tool-btn" data-exec="italic" title="Italique"><em>I</em></button>
-                                <button class="tool-btn" data-exec="underline" title="Souligné"><span style="text-decoration:underline;">S</span></button>
-                                <button class="tool-btn" data-exec="strikeThrough" title="Barré"><span style="text-decoration:line-through;">ab</span></button>
-                                <button class="tool-btn" data-exec="subscript" title="Indice">X<sub>2</sub></button>
-                                <button class="tool-btn" data-exec="superscript" title="Exposant">X<sup>2</sup></button>
-                                <button class="tool-btn" data-exec="removeFormat" title="Effacer le formatage">Tx</button>
-
-                                <span class="lo-sep"></span>
-
-                                <label class="tool-btn" title="Couleur de police">
-                                    <span>A</span>
-                                    <input type="color" id="lo-fore-color" value="#0f172a" style="width:18px; height:18px; border:none; background:transparent; cursor:pointer;">
-                                </label>
-                                <label class="tool-btn" title="Couleur de surbrillance">
-                                    <span>Surligner</span>
-                                    <input type="color" id="lo-hilite-color" value="#fef08a" style="width:18px; height:18px; border:none; background:transparent; cursor:pointer;">
-                                </label>
-                            </div>
-
-                            <div class="lo-row">
-                                <button class="tool-btn" data-exec="justifyLeft" title="Aligner à gauche">≡ Gauche</button>
-                                <button class="tool-btn" data-exec="justifyCenter" title="Centrer">≡ Centre</button>
-                                <button class="tool-btn" data-exec="justifyRight" title="Aligner à droite">≡ Droite</button>
-                                <button class="tool-btn" data-exec="justifyFull" title="Justifier">≡ Justifié</button>
-
-                                <span class="lo-sep"></span>
-
-                                <button class="tool-btn" data-exec="insertUnorderedList" title="Liste à puces">• Puces</button>
-                                <button class="tool-btn" data-exec="insertOrderedList" title="Liste numérotée">1. Numéros</button>
-                                <button class="tool-btn" data-exec="outdent" title="Diminuer le retrait">⇤</button>
-                                <button class="tool-btn" data-exec="indent" title="Augmenter le retrait">⇥</button>
-                                <button class="tool-btn" id="lo-insert-table" title="Insérer un tableau">⊞ Tableau</button>
-                                <button class="tool-btn" data-exec="insertHorizontalRule" title="Ligne horizontale">— Ligne</button>
-
-                                <span class="lo-sep"></span>
-
-                                <label class="tool-btn accent" title="Changer le fond de la feuille">
-                                    <span>📄 Fond feuille</span>
-                                    <input type="color" id="fn-sheet-bg" value="#ffffff" style="width:20px; height:18px; border:none; background:transparent; cursor:pointer;">
-                                </label>
-                                <label class="tool-btn" title="Couleur de texte par défaut de la feuille">
-                                    <span>Encre</span>
-                                    <input type="color" id="fn-sheet-text" value="#0f172a" style="width:18px; height:18px; border:none; background:transparent; cursor:pointer;">
-                                </label>
-                                <button class="tool-btn" data-sheet-preset="#ffffff|#0f172a">Blanc</button>
-                                <button class="tool-btn" data-sheet-preset="#fef9c3|#1e293b">Crème</button>
-                                <button class="tool-btn" data-sheet-preset="#dcfce7|#052e16">Vert doux</button>
-                                <button class="tool-btn" data-sheet-preset="#131822|#e2e8f0">Sombre</button>
-
-                                <span class="lo-sep"></span>
-
-                                <select class="fn-export-select" id="fn-page-sound-type" title="Son de page">
-                                    <option value="light-paper">Son : Papier léger</option>
-                                    <option value="thick-book">Son : Cahier épais</option>
-                                    <option value="crisp-snap">Son : Cliquetis sec</option>
-                                    <option value="silent">Son : Muet</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="sci-helper-bar">
-                            <strong>Notation scientifique :</strong>
-                            <input type="number" step="any" id="sci-mantissa" value="3.0" placeholder="a">
-                            <span>&times; 10<sup>n</sup> n =</span>
-                            <input type="number" step="1" id="sci-exponent" value="8" placeholder="n">
-                            <input type="text" id="sci-unit" value="m/s" placeholder="unité" style="width:68px;">
-                            <button class="tool-btn accent" id="fn-insert-sci">+ a×10ⁿ</button>
-                            <button class="tool-btn" id="fn-insert-frac">+ Fraction</button>
-                            <button class="tool-btn" id="fn-insert-sqrt">+ √x</button>
-                            <button class="tool-btn" id="fn-insert-delta">+ Δ</button>
-                            <button class="tool-btn" id="fn-insert-vec">+ Vecteur</button>
-                            <select class="fn-export-select" id="fn-sym-select">
-                                <option value="">Symboles...</option>
-                                <option value="×">×</option>
-                                <option value="÷">÷</option>
-                                <option value="≈">≈</option>
-                                <option value="≠">≠</option>
-                                <option value="≤">≤</option>
-                                <option value="≥">≥</option>
-                                <option value="∞">∞</option>
-                                <option value="π">π</option>
-                                <option value="μ">μ</option>
-                                <option value="Ω">Ω</option>
-                                <option value="λ">λ</option>
-                                <option value="α">α</option>
-                                <option value="β">β</option>
-                            </select>
-                        </div>
-
                         <div id="fn-studio-container"></div>
 
                         <div class="fn-flashcards-builder">
@@ -645,225 +1137,228 @@
                         </div>
                     </div>
                 </div>
-            </section>
+            </div>
+        </section>
 
-            <section id="tab-reviser" class="tab-content">
-                <div class="reviser-layout">
-                    <aside class="reviser-left">
-                        <div>
-                            <div class="reviser-section-title">Suggestions prioritaires</div>
-                            <div class="suggestion-box" id="reviser-suggestions"></div>
-                        </div>
-                        <div>
-                            <div class="reviser-section-title">Minuteur de travail (vers Suivi)</div>
-                            <div class="timer-card">
-                                <div class="form-group" style="margin-bottom:0;">
-                                    <label for="timer-subject">Matière travaillée</label>
-                                    <input type="text" id="timer-subject" value="Révision générale">
-                                </div>
-                                <div class="form-group" style="margin-bottom:0;">
-                                    <label for="timer-minutes">Durée fixée (minutes)</label>
-                                    <input type="number" id="timer-minutes" min="1" max="240" value="25">
-                                </div>
-                                <div class="timer-display" id="timer-display">25:00</div>
-                                <div class="timer-controls">
-                                    <button class="tool-btn green" id="btn-timer-start">▶ Démarrer</button>
-                                    <button class="tool-btn amber" id="btn-timer-pause">⏸ Pause</button>
-                                    <button class="tool-btn" id="btn-timer-reset">↺ Reset</button>
-                                </div>
-                                <button class="tool-btn accent" id="btn-timer-save-suivi">✓ Enregistrer temps dans Suivi</button>
+        <!-- 3. RÉVISER -->
+        <section id="tab-reviser" class="tab-content">
+            <div class="reviser-layout">
+                <aside class="reviser-left">
+                    <div>
+                        <div class="reviser-section-title">Suggestions prioritaires</div>
+                        <div class="suggestion-box" id="reviser-suggestions"></div>
+                    </div>
+                    <div>
+                        <div class="reviser-section-title">Minuteur de travail (vers Suivi)</div>
+                        <div class="timer-card">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="timer-subject">Matière travaillée</label>
+                                <input type="text" id="timer-subject" value="Révision générale">
                             </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="timer-minutes">Durée fixée (minutes)</label>
+                                <input type="number" id="timer-minutes" min="1" max="240" value="25">
+                            </div>
+                            <div class="timer-display" id="timer-display">25:00</div>
+                            <div class="timer-controls">
+                                <button class="tool-btn green" id="btn-timer-start">▶ Démarrer</button>
+                                <button class="tool-btn amber" id="btn-timer-pause">⏸ Pause</button>
+                                <button class="tool-btn" id="btn-timer-reset">↺ Reset</button>
+                            </div>
+                            <button class="tool-btn accent" id="btn-timer-save-suivi">✓ Enregistrer temps dans Suivi</button>
                         </div>
-                    </aside>
+                    </div>
+                </aside>
 
-                    <div class="reviser-right">
-                        <div class="reviser-mode-bar">
-                            <button class="tool-btn accent" id="mode-btn-cards">🃏 FlowCards</button>
-                            <button class="tool-btn" id="mode-btn-qcm">✅ QCM</button>
-                            <button class="tool-btn" id="mode-btn-add-qcm">+ Créer un QCM</button>
-                        </div>
+                <div class="reviser-right">
+                    <div class="reviser-mode-bar">
+                        <button class="tool-btn accent" id="mode-btn-cards">🃏 FlowCards</button>
+                        <button class="tool-btn" id="mode-btn-qcm">✅ QCM</button>
+                        <button class="tool-btn" id="mode-btn-add-qcm">+ Créer un QCM</button>
+                    </div>
 
-                        <div id="reviser-cards-view" class="flashcard-stage"></div>
-                        <div id="reviser-qcm-view" class="flashcard-stage" style="display:none;"></div>
-                        <div id="reviser-create-qcm-view" class="flashcard-stage" style="display:none;">
-                            <h3>Créer un QCM</h3>
-                            <div class="form-group" style="margin-bottom:8px;">
-                                <label>Matière</label>
-                                <input type="text" id="qcm-input-subject" placeholder="Ex : Mathématiques">
-                            </div>
-                            <div class="form-group" style="margin-bottom:8px;">
-                                <label>Question</label>
-                                <input type="text" id="qcm-input-question" placeholder="Ex : Quelle est la dérivée de x² ?">
-                            </div>
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                                <input type="text" id="qcm-opt-0" placeholder="Choix 1" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:10px; color:var(--text-main);">
-                                <input type="text" id="qcm-opt-1" placeholder="Choix 2" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:10px; color:var(--text-main);">
-                                <input type="text" id="qcm-opt-2" placeholder="Choix 3" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:10px; color:var(--text-main);">
-                                <input type="text" id="qcm-opt-3" placeholder="Choix 4" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:10px; color:var(--text-main);">
-                            </div>
-                            <div class="form-group" style="margin-top:10px; margin-bottom:8px;">
-                                <label>Bonne réponse</label>
-                                <select id="qcm-correct-idx">
-                                    <option value="0">Choix 1</option>
-                                    <option value="1">Choix 2</option>
-                                    <option value="2">Choix 3</option>
-                                    <option value="3">Choix 4</option>
-                                </select>
-                            </div>
-                            <button class="tool-btn green" id="btn-save-qcm">Enregistrer le QCM</button>
+                    <div id="reviser-cards-view" class="flashcard-stage"></div>
+                    <div id="reviser-qcm-view" class="flashcard-stage" style="display:none;"></div>
+                    <div id="reviser-create-qcm-view" class="flashcard-stage" style="display:none;">
+                        <h3>Créer un QCM</h3>
+                        <div class="form-group" style="margin-bottom:8px;">
+                            <label>Matière</label>
+                            <input type="text" id="qcm-input-subject" placeholder="Ex : Mathématiques">
                         </div>
+                        <div class="form-group" style="margin-bottom:8px;">
+                            <label>Question</label>
+                            <input type="text" id="qcm-input-question" placeholder="Ex : Quelle est la dérivée de x² ?">
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <input type="text" id="qcm-opt-0" placeholder="Choix 1" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:10px; color:var(--text-main);">
+                            <input type="text" id="qcm-opt-1" placeholder="Choix 2" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:10px; color:var(--text-main);">
+                            <input type="text" id="qcm-opt-2" placeholder="Choix 3" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:10px; color:var(--text-main);">
+                            <input type="text" id="qcm-opt-3" placeholder="Choix 4" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:10px; color:var(--text-main);">
+                        </div>
+                        <div class="form-group" style="margin-top:10px; margin-bottom:8px;">
+                            <label>Bonne réponse</label>
+                            <select id="qcm-correct-idx">
+                                <option value="0">Choix 1</option>
+                                <option value="1">Choix 2</option>
+                                <option value="2">Choix 3</option>
+                                <option value="3">Choix 4</option>
+                            </select>
+                        </div>
+                        <button class="tool-btn green" id="btn-save-qcm">Enregistrer le QCM</button>
                     </div>
                 </div>
-            </section>
+            </div>
+        </section>
 
-            <section id="tab-suivi" class="tab-content">
-                <div class="suivi-wrapper">
-                    <div class="trimester-switcher">
-                        <button class="trim-btn active" data-trim="t1">Trimestre 1</button>
-                        <button class="trim-btn" data-trim="t2">Trimestre 2</button>
-                        <button class="trim-btn" data-trim="t3">Trimestre 3</button>
-                    </div>
+        <!-- 4. SUIVI -->
+        <section id="tab-suivi" class="tab-content">
+            <div class="suivi-wrapper">
+                <div class="trimester-switcher">
+                    <button class="trim-btn active" data-trim="t1">Trimestre 1</button>
+                    <button class="trim-btn" data-trim="t2">Trimestre 2</button>
+                    <button class="trim-btn" data-trim="t3">Trimestre 3</button>
+                </div>
 
-                    <div class="suivi-grid-top">
-                        <div class="suivi-card">
-                            <h3>
-                                <span id="suivi-trim-title">Trimestre 1 — Évolution par matière</span>
-                                <span class="badge badge-class" id="suivi-general-avg">Moyenne générale : --/20</span>
-                            </h3>
-                            <canvas id="suivi-chart-canvas" class="chart-canvas" width="760" height="260"></canvas>
-                            <div class="chart-legend" id="suivi-chart-legend"></div>
-                        </div>
-
-                        <div class="suivi-card">
-                            <h3>Moyennes (barème /X ramené sur 20 & coefficients)</h3>
-                            <div class="averages-list" id="suivi-subject-averages"></div>
-                            <div style="border-top:1px solid var(--border-color); padding-top:10px; display:flex; justify-content:space-between; font-size:0.88rem;">
-                                <span style="color:var(--text-muted);">Temps de travail cumulé :</span>
-                                <strong id="suivi-total-hours">0h 00min</strong>
-                            </div>
-                        </div>
+                <div class="suivi-grid-top">
+                    <div class="suivi-card">
+                        <h3>
+                            <span id="suivi-trim-title">Trimestre 1 — Évolution par matière</span>
+                            <span class="badge badge-class" id="suivi-general-avg">Moyenne générale : --/20</span>
+                        </h3>
+                        <canvas id="suivi-chart-canvas" class="chart-canvas" width="760" height="260"></canvas>
+                        <div class="chart-legend" id="suivi-chart-legend"></div>
                     </div>
 
                     <div class="suivi-card">
-                        <h3>Ajouter une note au trimestre</h3>
-                        <div class="grade-form-row">
-                            <input type="text" id="grade-subject" placeholder="Matière (ex : Maths, PC, NSI)">
-                            <input type="number" step="0.01" id="grade-value" placeholder="Note (ex : 14)">
-                            <input type="number" step="0.5" min="1" id="grade-outof" value="20" placeholder="Sur (ex : 20, 10, 5)">
-                            <input type="number" step="0.5" min="0.5" id="grade-coeff" value="1" placeholder="Coeff (ex : 2)">
-                            <button class="tool-btn accent" id="btn-add-grade">+ Ajouter</button>
-                        </div>
-                        <table class="grades-table">
-                            <thead>
-                                <tr>
-                                    <th>Matière</th>
-                                    <th>Note brute</th>
-                                    <th>Ramenée /20</th>
-                                    <th>Coeff</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="suivi-grades-tbody"></tbody>
-                        </table>
-                    </div>
-
-                    <div class="suivi-grid-bottom">
-                        <div class="suivi-card">
-                            <h3>Objectifs du trimestre</h3>
-                            <div class="form-group" style="margin-bottom:6px;">
-                                <label for="goal-target-avg">Moyenne cible (/20)</label>
-                                <input type="number" step="0.1" min="0" max="20" id="goal-target-avg" placeholder="Ex : 15.0">
-                            </div>
-                            <div class="form-group" style="margin-bottom:6px;">
-                                <label for="goal-notes">Objectifs à saisir</label>
-                                <textarea id="goal-notes" rows="3" placeholder="Tes objectifs pour ce trimestre..."></textarea>
-                            </div>
-                            <button class="tool-btn green" id="btn-save-goal">Enregistrer l'objectif</button>
-                        </div>
-
-                        <div class="suivi-card">
-                            <h3>
-                                <span>Bulletins & Mots-clés</span>
-                                <button class="tool-btn accent" id="btn-import-bulletin">📄 Importer bulletin</button>
-                                <input type="file" id="bulletin-file-input" accept=".pdf,.txt,.csv,.json,image/*" style="display:none">
-                            </h3>
-                            <div class="form-group" style="margin-bottom:6px;">
-                                <label for="bulletin-comment-input">Appréciations / remarques du bulletin</label>
-                                <textarea id="bulletin-comment-input" rows="2" placeholder="Texte du bulletin pour détecter les axes d'amélioration..."></textarea>
-                            </div>
-                            <button class="tool-btn" id="btn-analyze-comment">🔍 Extraire mots-clés</button>
-                            <div>
-                                <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px; font-weight:700;">MOTS-CLÉS POUR S'AMÉLIORER :</div>
-                                <div class="keywords-wrap" id="suivi-keywords-list"></div>
-                            </div>
-                            <div id="suivi-bulletins-list" style="display:flex; flex-direction:column; gap:6px;"></div>
-                        </div>
-
-                        <div class="suivi-card">
-                            <h3>Motivation</h3>
-                            <div class="motivation-box" id="suivi-motivation-phrase"></div>
-                            <button class="tool-btn accent" id="btn-cycle-motivation">✨ Changer la phrase de motivation</button>
+                        <h3>Moyennes (barème /X ramené sur 20 & coefficients)</h3>
+                        <div class="averages-list" id="suivi-subject-averages"></div>
+                        <div style="border-top:1px solid var(--border-color); padding-top:10px; display:flex; justify-content:space-between; font-size:0.88rem;">
+                            <span style="color:var(--text-muted);">Temps de travail cumulé :</span>
+                            <strong id="suivi-total-hours">0h 00min</strong>
                         </div>
                     </div>
                 </div>
-            </section>
 
-            <section id="tab-parametres" class="tab-content">
-                <div class="suivi-wrapper">
-                    <div class="settings-grid">
-                        <div class="settings-card">
-                            <h3>Compte, Log In / Log Out & Sauvegarde Google</h3>
-                            <div class="status-box">
-                                État : <strong id="session-state-label">Connecté</strong> — Compte : <span id="session-user-email">Local</span>
-                            </div>
-                            <div class="settings-actions">
-                                <button class="tool-btn accent" id="btn-login">Log In</button>
-                                <button class="tool-btn" id="btn-logout">Log Out</button>
-                                <button class="tool-btn green" id="btn-google-save">Sauvegarder avec Google</button>
-                                <button class="tool-btn red" id="btn-delete-account-data">Supprimer les données du compte</button>
-                            </div>
-                            <div class="form-group" style="margin-bottom:0;">
-                                <label for="google-client-id-input">Google OAuth Client ID (optionnel)</label>
-                                <input type="text" id="google-client-id-input" placeholder="Ex : 1234567890-xxxx.apps.googleusercontent.com">
-                            </div>
-                            <div class="settings-actions">
-                                <button class="tool-btn" id="btn-export-json">Exporter (.json)</button>
-                                <button class="tool-btn" id="btn-import-json">Importer (.json)</button>
-                                <input type="file" id="import-json-file" accept="application/json" style="display:none">
-                                <button class="tool-btn" id="btn-edit-profile-modal">Modifier le profil</button>
-                            </div>
+                <div class="suivi-card">
+                    <h3>Ajouter une note au trimestre</h3>
+                    <div class="grade-form-row">
+                        <input type="text" id="grade-subject" placeholder="Matière (ex : Maths, PC, NSI)">
+                        <input type="number" step="0.01" id="grade-value" placeholder="Note (ex : 14)">
+                        <input type="number" step="0.5" min="1" id="grade-outof" value="20" placeholder="Sur (ex : 20, 10, 5)">
+                        <input type="number" step="0.5" min="0.5" id="grade-coeff" value="1" placeholder="Coeff (ex : 2)">
+                        <button class="tool-btn accent" id="btn-add-grade">+ Ajouter</button>
+                    </div>
+                    <table class="grades-table">
+                        <thead>
+                            <tr>
+                                <th>Matière</th>
+                                <th>Note brute</th>
+                                <th>Ramenée /20</th>
+                                <th>Coeff</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="suivi-grades-tbody"></tbody>
+                    </table>
+                </div>
+
+                <div class="suivi-grid-bottom">
+                    <div class="suivi-card">
+                        <h3>Objectifs du trimestre</h3>
+                        <div class="form-group" style="margin-bottom:6px;">
+                            <label for="goal-target-avg">Moyenne cible (/20)</label>
+                            <input type="number" step="0.1" min="0" max="20" id="goal-target-avg" placeholder="Ex : 15.0">
                         </div>
+                        <div class="form-group" style="margin-bottom:6px;">
+                            <label for="goal-notes">Objectifs à saisir</label>
+                            <textarea id="goal-notes" rows="3" placeholder="Tes objectifs pour ce trimestre..."></textarea>
+                        </div>
+                        <button class="tool-btn green" id="btn-save-goal">Enregistrer l'objectif</button>
+                    </div>
 
-                        <div class="settings-card">
-                            <h3>Personnalisation séparée de chaque élément</h3>
-                            <div id="theme-customizer-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:8px;">
-                                <label class="tool-btn" style="justify-content:space-between;"><span>Fond menu 1</span><input type="color" data-css-var="--bg-menu-1" value="#131822"></label>
-                                <label class="tool-btn" style="justify-content:space-between;"><span>Fond menu 2</span><input type="color" data-css-var="--bg-menu-2" value="#111620"></label>
-                                <label class="tool-btn" style="justify-content:space-between;"><span>Fond principal</span><input type="color" data-css-var="--bg-main" value="#0b0e14"></label>
-                                <label class="tool-btn" style="justify-content:space-between;"><span>Fond cartes</span><input type="color" data-css-var="--bg-card" value="#131822"></label>
-                                <label class="tool-btn" style="justify-content:space-between;"><span>Fond champs</span><input type="color" data-css-var="--bg-input" value="#1b2230"></label>
-                                <label class="tool-btn" style="justify-content:space-between;"><span>Fond survol</span><input type="color" data-css-var="--bg-hover" value="#222b3c"></label>
-                                <label class="tool-btn" style="justify-content:space-between;"><span>Fond feuille A4</span><input type="color" data-css-var="--bg-sheet" value="#ffffff"></label>
-                                <label class="tool-btn" style="justify-content:space-between;"><span>Texte feuille A4</span><input type="color" data-css-var="--text-sheet" value="#0f172a"></label>
-                                <label class="tool-btn" style="justify-content:space-between;"><span>Couleur graphique</span><input type="color" data-css-var="--chart-color" value="#38bdf8"></label>
-                                <label class="tool-btn" style="justify-content:space-between;"><span>Grille graphique</span><input type="color" data-css-var="--chart-grid" value="#334155"></label>
-                                <label class="tool-btn" style="justify-content:space-between;"><span>Boutons (base)</span><input type="color" data-css-var="--accent-blue" value="#1e3a5f"></label>
-                                <label class="tool-btn" style="justify-content:space-between;"><span>Boutons (hover)</span><input type="color" data-css-var="--accent-blue-hover" value="#294e7d"></label>
-                                <label class="tool-btn" style="justify-content:space-between;"><span>Boutons suppr.</span><input type="color" data-css-var="--accent-red" value="#6b1d24"></label>
-                                <label class="tool-btn" style="justify-content:space-between;"><span>Boutons valider</span><input type="color" data-css-var="--accent-green" value="#194a33"></label>
-                                <label class="tool-btn" style="justify-content:space-between;"><span>Boutons pause</span><input type="color" data-css-var="--accent-amber" value="#784912"></label>
-                                <label class="tool-btn" style="justify-content:space-between;"><span>Texte principal</span><input type="color" data-css-var="--text-main" value="#e2e8f0"></label>
-                                <label class="tool-btn" style="justify-content:space-between;"><span>Texte secondaire</span><input type="color" data-css-var="--text-muted" value="#94a3b8"></label>
-                                <label class="tool-btn" style="justify-content:space-between;"><span>Bordures</span><input type="color" data-css-var="--border-color" value="#263042"></label>
-                            </div>
-                            <div class="settings-actions">
-                                <button class="tool-btn red" id="btn-reset-theme">Réinitialiser le thème</button>
-                            </div>
+                    <div class="suivi-card">
+                        <h3>
+                            <span>Bulletins & Mots-clés</span>
+                            <button class="tool-btn accent" id="btn-import-bulletin">📄 Importer bulletin</button>
+                            <input type="file" id="bulletin-file-input" accept=".pdf,.txt,.csv,.json,image/*" style="display:none">
+                        </h3>
+                        <div class="form-group" style="margin-bottom:6px;">
+                            <label for="bulletin-comment-input">Appréciations / remarques du bulletin</label>
+                            <textarea id="bulletin-comment-input" rows="2" placeholder="Texte du bulletin pour détecter les axes d'amélioration..."></textarea>
+                        </div>
+                        <button class="tool-btn" id="btn-analyze-comment">🔍 Extraire mots-clés</button>
+                        <div>
+                            <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px; font-weight:700;">MOTS-CLÉS POUR S'AMÉLIORER :</div>
+                            <div class="keywords-wrap" id="suivi-keywords-list"></div>
+                        </div>
+                        <div id="suivi-bulletins-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+                    </div>
+
+                    <div class="suivi-card">
+                        <h3>Motivation</h3>
+                        <div class="motivation-box" id="suivi-motivation-phrase"></div>
+                        <button class="tool-btn accent" id="btn-cycle-motivation">✨ Changer la phrase de motivation</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. PARAMÈTRES -->
+        <section id="tab-parametres" class="tab-content">
+            <div class="suivi-wrapper">
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <h3>Compte, Log In / Log Out & Sauvegarde Google</h3>
+                        <div class="status-box">
+                            État : <strong id="session-state-label">Connecté</strong> — Compte : <span id="session-user-email">Local</span>
+                        </div>
+                        <div class="settings-actions">
+                            <button class="tool-btn accent" id="btn-login">Log In</button>
+                            <button class="tool-btn" id="btn-logout">Log Out</button>
+                            <button class="tool-btn green" id="btn-google-save">Sauvegarder avec Google</button>
+                            <button class="tool-btn red" id="btn-delete-account-data">Supprimer les données du compte</button>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="google-client-id-input">Google OAuth Client ID (optionnel)</label>
+                            <input type="text" id="google-client-id-input" placeholder="Ex : 1234567890-xxxx.apps.googleusercontent.com">
+                        </div>
+                        <div class="settings-actions">
+                            <button class="tool-btn" id="btn-export-json">Exporter (.json)</button>
+                            <button class="tool-btn" id="btn-import-json">Importer (.json)</button>
+                            <input type="file" id="import-json-file" accept="application/json" style="display:none">
+                            <button class="tool-btn" id="btn-edit-profile-modal">Modifier le profil</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>Personnalisation séparée de chaque élément</h3>
+                        <div id="theme-customizer-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:8px;">
+                            <label class="tool-btn" style="justify-content:space-between;"><span>Fond menu 1</span><input type="color" data-css-var="--bg-menu-1" value="#131822"></label>
+                            <label class="tool-btn" style="justify-content:space-between;"><span>Fond menu 2</span><input type="color" data-css-var="--bg-menu-2" value="#111620"></label>
+                            <label class="tool-btn" style="justify-content:space-between;"><span>Fond principal</span><input type="color" data-css-var="--bg-main" value="#0b0e14"></label>
+                            <label class="tool-btn" style="justify-content:space-between;"><span>Fond cartes</span><input type="color" data-css-var="--bg-card" value="#131822"></label>
+                            <label class="tool-btn" style="justify-content:space-between;"><span>Fond champs</span><input type="color" data-css-var="--bg-input" value="#1b2230"></label>
+                            <label class="tool-btn" style="justify-content:space-between;"><span>Fond survol</span><input type="color" data-css-var="--bg-hover" value="#222b3c"></label>
+                            <label class="tool-btn" style="justify-content:space-between;"><span>Fond feuille A4</span><input type="color" data-css-var="--bg-sheet" value="#ffffff"></label>
+                            <label class="tool-btn" style="justify-content:space-between;"><span>Texte feuille A4</span><input type="color" data-css-var="--text-sheet" value="#0f172a"></label>
+                            <label class="tool-btn" style="justify-content:space-between;"><span>Couleur graphique</span><input type="color" data-css-var="--chart-color" value="#38bdf8"></label>
+                            <label class="tool-btn" style="justify-content:space-between;"><span>Grille graphique</span><input type="color" data-css-var="--chart-grid" value="#334155"></label>
+                            <label class="tool-btn" style="justify-content:space-between;"><span>Boutons (base)</span><input type="color" data-css-var="--accent-blue" value="#1e3a5f"></label>
+                            <label class="tool-btn" style="justify-content:space-between;"><span>Boutons (hover)</span><input type="color" data-css-var="--accent-blue-hover" value="#294e7d"></label>
+                            <label class="tool-btn" style="justify-content:space-between;"><span>Boutons suppr.</span><input type="color" data-css-var="--accent-red" value="#6b1d24"></label>
+                            <label class="tool-btn" style="justify-content:space-between;"><span>Boutons valider</span><input type="color" data-css-var="--accent-green" value="#194a33"></label>
+                            <label class="tool-btn" style="justify-content:space-between;"><span>Boutons pause</span><input type="color" data-css-var="--accent-amber" value="#784912"></label>
+                            <label class="tool-btn" style="justify-content:space-between;"><span>Texte principal</span><input type="color" data-css-var="--text-main" value="#e2e8f0"></label>
+                            <label class="tool-btn" style="justify-content:space-between;"><span>Texte secondaire</span><input type="color" data-css-var="--text-muted" value="#94a3b8"></label>
+                            <label class="tool-btn" style="justify-content:space-between;"><span>Bordures</span><input type="color" data-css-var="--border-color" value="#263042"></label>
+                        </div>
+                        <div class="settings-actions">
+                            <button class="tool-btn red" id="btn-reset-theme">Réinitialiser le thème</button>
                         </div>
                     </div>
                 </div>
-            </section>
-        </main>
+            </div>
+        </section>
     </div>
 
     <script>
@@ -903,7 +1398,7 @@
             '--border-color': '#263042'
         };
         const MOTIVATION_QUOTES = [
-            "Chaque heure posée sur le bureau te rapproche de tes objectifs, même quand l'exercice résiste.",
+            "C'est aujourd'hui qu'on construit demain.",
             "La régularité bat l'intensité ponctuelle : un peu chaque jour fait la différence sur l'année.",
             "Les moyennes ne sont pas figées : chaque note sur un barème différent ou à fort coefficient peut remonter la tendance.",
             "Transforme chaque remarque de bulletin en levier concret : repère le mot-clé, corrige la méthode.",
@@ -1140,6 +1635,8 @@
 
         let selectedNodeId = 'note_second_degre';
         let previewMode = false;
+        let coursBookPageIndex = 0;
+        let coursBookTurnAnim = '';
 
         function findNodeById(nodes, id) {
             for (const n of (nodes || [])) {
@@ -1220,7 +1717,7 @@
                     const fb = document.createElement('span');
                     fb.style.color = node.color || '#94a3b8';
                     fb.style.fontWeight = '700';
-                    fb.textContent = node.type === 'pdf' ? 'PDF' : (node.type === 'rich_doc' ? '📄' : '✎');
+                    fb.textContent = node.type === 'pdf' ? 'PDF' : (node.type === 'rich_doc' ? (node.docKind === 'book' ? '📖' : '📄') : '✎');
                     row.appendChild(fb);
                 }
 
@@ -1277,7 +1774,12 @@
                 actions.appendChild(delBtn);
                 row.appendChild(actions);
 
-                row.onclick = () => { selectedNodeId = node.id; renderTree(); renderEditor(); };
+                row.onclick = () => {
+                    if (selectedNodeId !== node.id) coursBookPageIndex = 0;
+                    selectedNodeId = node.id;
+                    renderTree();
+                    renderEditor();
+                };
                 wrap.appendChild(row);
 
                 if (Array.isArray(node.children) && node.children.length > 0 && node.expanded !== false) {
@@ -1298,7 +1800,7 @@
             const node = findNodeById(tree, selectedNodeId);
 
             if (!node) {
-                pane.innerHTML = `<div class="tab-placeholder"><h2>Cahier Numérique StudyFlow</h2><p>Clique sur "+ Dossier" ou "+ Note / Fiche" à gauche pour commencer.</p></div>`;
+                pane.innerHTML = `<div class="tab-placeholder" style="padding:36px;"><h2>Cahier Numérique StudyFlow</h2><p style="color:var(--text-muted); margin-top:6px;">Clique sur "+ Dossier" ou "+ Note / Fiche" à gauche pour commencer.</p></div>`;
                 return;
             }
 
@@ -1354,8 +1856,8 @@
                 } else {
                     subNotes.forEach(sn => {
                         const c = document.createElement('div'); c.className = 'fc-card-mini'; c.style.cursor = 'pointer';
-                        c.innerHTML = `<strong>${escapeHtml(sn.title)}</strong><div style="color:var(--text-muted); font-size:0.78rem; margin-top:4px;">${sn.type === 'pdf' ? 'PDF' : sn.type === 'rich_doc' ? 'Document A4 FlowNotes' : `${(sn.items || []).length} ligne(s)`}</div>`;
-                        c.onclick = () => { selectedNodeId = sn.id; renderTree(); renderEditor(); };
+                        c.innerHTML = `<strong>${escapeHtml(sn.title)}</strong><div style="color:var(--text-muted); font-size:0.78rem; margin-top:4px;">${sn.type === 'pdf' ? 'PDF' : sn.type === 'rich_doc' ? (sn.docKind === 'book' ? 'Livre FlowBooks' : 'Document A4 FlowNotes') : `${(sn.items || []).length} ligne(s)`}</div>`;
+                        c.onclick = () => { selectedNodeId = sn.id; coursBookPageIndex = 0; renderTree(); renderEditor(); };
                         listEl.appendChild(c);
                     });
                 }
@@ -1374,6 +1876,95 @@
             }
 
             if (node.type === 'rich_doc') {
+                const isBook = node.docKind === 'book' && Array.isArray(node.pages) && node.pages.length > 0;
+                if (isBook) {
+                    if (coursBookPageIndex >= node.pages.length) coursBookPageIndex = node.pages.length - 1;
+                    if (coursBookPageIndex < 0) coursBookPageIndex = 0;
+
+                    pane.innerHTML = `
+                        <div class="editor-header">
+                            <div class="editor-title-group"><input type="text" class="editor-title-input" id="edit-node-title" value="${escapeHtml(node.title)}"></div>
+                            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                                <div class="color-swatches" id="node-swatches"></div>
+                                <button class="tool-btn accent" id="btn-open-in-flownotes">✎ Modifier dans FlowBooks</button>
+                            </div>
+                        </div>
+                        <div class="editor-body">
+                            <div class="notebook-stage">
+                                <div class="page-nav-controls">
+                                    <div class="page-arrows">
+                                        <button class="arrow-btn" id="cours-book-prev" ${coursBookPageIndex === 0 ? 'disabled' : ''}>← Page précédente</button>
+                                        <button class="arrow-btn" id="cours-book-next" ${coursBookPageIndex === node.pages.length - 1 ? 'disabled' : ''}>Page suivante →</button>
+                                    </div>
+                                    <span>Page <strong>${coursBookPageIndex + 1}</strong> / ${node.pages.length}</span>
+                                </div>
+                                <div class="book-page-frame ${coursBookTurnAnim}" id="cours-book-page-view" style="background-color:${node.sheetBg || 'var(--bg-sheet)'}; color:${node.sheetText || 'var(--text-sheet)'};">${node.pages[coursBookPageIndex] || ''}</div>
+                            </div>
+                            <div class="linked-flashcards-box">
+                                <h4>FlowCards liées à ce livre</h4>
+                                <div class="fc-grid" id="note-linked-flashcards"></div>
+                            </div>
+                        </div>
+                    `;
+                    coursBookTurnAnim = '';
+
+                    const swBox = document.getElementById('node-swatches');
+                    PRESET_COLORS.forEach(col => {
+                        const sw = document.createElement('span'); sw.className = 'swatch'; sw.style.background = col;
+                        sw.onclick = () => { node.color = col; saveTree(tree); renderTree(); renderEditor(); };
+                        swBox.appendChild(sw);
+                    });
+                    document.getElementById('edit-node-title').oninput = (e) => { node.title = e.target.value; saveTree(tree); renderTree(); };
+
+                    const bookPageView = document.getElementById('cours-book-page-view');
+                    bookPageView.contentEditable = "true";
+                    renderLatexIn(bookPageView);
+                    bookPageView.oninput = () => {
+                        compileCompletedInlineDollars(bookPageView);
+                        renderLatexIn(bookPageView);
+                        node.pages[coursBookPageIndex] = bookPageView.innerHTML;
+                        saveTree(tree);
+                    };
+
+                    document.getElementById('cours-book-prev').onclick = () => {
+                        if (coursBookPageIndex > 0) {
+                            coursBookPageIndex--;
+                            coursBookTurnAnim = 'turn-prev';
+                            playPageSound();
+                            renderEditor();
+                        }
+                    };
+                    document.getElementById('cours-book-next').onclick = () => {
+                        if (coursBookPageIndex < node.pages.length - 1) {
+                            coursBookPageIndex++;
+                            coursBookTurnAnim = 'turn-next';
+                            playPageSound();
+                            renderEditor();
+                        }
+                    };
+
+                    document.getElementById('btn-open-in-flownotes').onclick = () => {
+                        activeSuite = 'flowbooks';
+                        document.querySelectorAll('.fn-suite-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-suite') === 'flowbooks'));
+                        currentDraft = createEmptyDraft('flowbooks');
+                        currentDraft.title = node.title;
+                        currentDraft.pages = [...node.pages];
+                        bookPageIndex = coursBookPageIndex;
+                        switchTab('tab-flownotes');
+                    };
+
+                    const fcGridEl = document.getElementById('note-linked-flashcards');
+                    const linked = (node.items || []).filter(i => i.flashcard && i.flashcard.q && i.flashcard.a);
+                    if (linked.length === 0) fcGridEl.innerHTML = `<div class="fc-card-mini" style="color:var(--text-muted);">Aucune FlowCard liée à ce livre.</div>`;
+                    else linked.forEach(it => {
+                        const mc = document.createElement('div'); mc.className = 'fc-card-mini';
+                        mc.innerHTML = `<strong>Q :</strong> ${escapeHtml(it.flashcard.q)}<br><strong>R :</strong> ${escapeHtml(it.flashcard.a)}`;
+                        renderLatexIn(mc);
+                        fcGridEl.appendChild(mc);
+                    });
+                    return;
+                }
+
                 pane.innerHTML = `
                     <div class="editor-header">
                         <div class="editor-title-group"><input type="text" class="editor-title-input" id="edit-node-title" value="${escapeHtml(node.title)}"></div>
@@ -1686,7 +2277,7 @@
             if (activeSuite === 'flowdocs') {
                 container.innerHTML = `
                     <div class="a4-desk">
-                        <div class="a4-sheet" id="a4-sheet-editor" contenteditable="true" data-placeholder="Écris ton cours directement sur cette feuille A4 comme dans LibreOffice Writer...">${currentDraft.docHtml || ''}</div>
+                        <div class="a4-sheet" id="a4-sheet-editor" contenteditable="true">${currentDraft.docHtml || ''}</div>
                     </div>`;
                 const sheet = document.getElementById('a4-sheet-editor');
                 renderLatexIn(sheet);
@@ -1841,12 +2432,17 @@
                 }));
 
             let htmlContent = '';
+            let docKind = 'sheet';
+            let bookPages = null;
+
             if (activeSuite === 'flowdocs') {
                 const ed = document.getElementById('a4-sheet-editor');
                 if (ed) { compileCompletedInlineDollars(ed); renderLatexIn(ed); }
                 htmlContent = (ed ? ed.innerHTML : currentDraft.docHtml) || '<p></p>';
             } else if (activeSuite === 'flowbooks') {
-                htmlContent = (currentDraft.pages || []).map((p, i) => `<h3>Page ${i + 1}</h3><div>${p}</div><hr>`).join('');
+                docKind = 'book';
+                bookPages = (currentDraft.pages || ['<div></div>']).map(p => p || '<div></div>');
+                htmlContent = bookPages.join('');
             } else if (activeSuite === 'flowpresents') {
                 htmlContent = (currentDraft.slides || []).map((s, i) => `<h3>Diapo ${i + 1} : ${escapeHtml(s.title || '')}</h3><p>${escapeHtml(s.bullets || '').replace(/\n/g, '<br>')}</p><hr>`).join('');
             } else if (activeSuite === 'flowdesigns') {
@@ -1865,6 +2461,8 @@
             const newCourseNode = {
                 id: generateId('note'),
                 type: 'rich_doc',
+                docKind: docKind,
+                pages: bookPages,
                 title: title,
                 color: (targetFolder && targetFolder.color) || '#3b82f6',
                 expanded: true,
@@ -1885,6 +2483,7 @@
 
             expandAncestors(tree, newCourseNode.id);
             selectedNodeId = newCourseNode.id;
+            coursBookPageIndex = 0;
             saveTree(tree);
 
             fnPendingFlashcards = [];
