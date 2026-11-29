@@ -346,7 +346,7 @@
             padding: 10mm 14mm 8mm;
         }
 
-        /* FlowBooks : effet cahier (spirales + marge + interligne cahier) */
+        /* FlowBooks : effet cahier */
         .paper-sheet[data-style="flowbooks"] {
             padding: 15mm 18mm 10mm 30mm;
             background-image: linear-gradient(to bottom, rgba(148, 163, 184, 0.24) 1px, transparent 1px);
@@ -430,7 +430,6 @@
             min-width: 48px;
         }
 
-        /* Canvas de dessin sur FlowDesigns */
         .design-draw-canvas {
             position: absolute;
             inset: 0;
@@ -446,7 +445,6 @@
             z-index: 15;
         }
 
-        /* Numéro de page en bas de feuille */
         .paper-page-footer {
             font-size: 10.5px;
             opacity: 0.7;
@@ -575,6 +573,7 @@
             gap: 12px;
         }
 
+        /* FlowCards customisables individuellement */
         .fc-dock {
             width: 210mm;
             max-width: 100%;
@@ -583,8 +582,52 @@
             border-radius: 8px;
             padding: 12px;
         }
-        .fc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 8px; }
-        .fc-card-mini { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; font-size: 0.84rem; }
+        .fc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 10px; margin-top: 8px; }
+        .fc-card-custom {
+            border-radius: 8px;
+            padding: 10px;
+            border: 2px solid #475569;
+            background: #1b2230;
+            color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .fc-card-actions {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+
+        /* Modale personnalisation individuelle de FlowCard */
+        .fc-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 14, 0.75);
+            z-index: 9500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .fc-modal-backdrop.open { display: flex; }
+        .fc-modal-card {
+            width: 100%;
+            max-width: 480px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .fc-style-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
 
         /* Autres onglets */
         .edt-wrapper, .suivi-wrapper { padding: 18px; display: flex; flex-direction: column; gap: 16px; max-width: 1240px; width: 100%; margin: 0 auto; }
@@ -612,9 +655,9 @@
         .timer-controls { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
         .reviser-right { flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
         .flashcard-stage { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; max-width: 660px; width: 100%; min-height: 260px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
-        .fc-meta-row { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-muted); }
-        .fc-question-box { font-size: 1.2rem; font-weight: 600; }
-        .fc-answer-box { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; }
+        .fc-meta-row { display: flex; justify-content: space-between; font-size: 0.78rem; opacity: 0.8; }
+        .fc-question-box { font-weight: 600; }
+        .fc-answer-box { background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 8px; padding: 12px; }
         .qcm-option-btn { text-align: left; background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 7px; padding: 10px 12px; font-size: 0.9rem; cursor: pointer; }
         .qcm-option-btn.correct { background: var(--accent-green); }
         .qcm-option-btn.wrong { background: var(--accent-red); }
@@ -646,7 +689,7 @@
         @media (max-width: 960px) {
             .workspace-layout, .reviser-layout { flex-direction: column; }
             .left-explorer, .reviser-left { width: 100%; border-right: none; border-bottom: 1px solid var(--border-color); }
-            .suivi-grid-top, .suivi-grid-bottom, .settings-grid, .edt-grid-top { grid-template-columns: 1fr; }
+            .suivi-grid-top, .suivi-grid-bottom, .settings-grid, .edt-grid-top, .fc-style-row { grid-template-columns: 1fr; }
             .edt-form-grid, .hours-adjust-row, .grade-form-row { grid-template-columns: 1fr 1fr; }
             .paper-sheet { height: auto; min-height: 210mm; }
         }
@@ -1008,6 +1051,57 @@
         </section>
     </div>
 
+    <!-- Modale customisation individuelle d'une FlowCard -->
+    <div class="fc-modal-backdrop" id="fc-modal">
+        <div class="fc-modal-card">
+            <h3 id="fc-modal-title">Personnaliser la FlowCard</h3>
+            <div class="form-group">
+                <label for="fc-m-q">Question</label>
+                <input type="text" id="fc-m-q" placeholder="Question...">
+            </div>
+            <div class="form-group">
+                <label for="fc-m-a">Réponse</label>
+                <textarea id="fc-m-a" rows="2" placeholder="Réponse..."></textarea>
+            </div>
+            <div class="fc-style-row">
+                <label class="lo-color-box" style="justify-content:space-between;"><span>Fond</span><input type="color" id="fc-m-bg" value="#1b2230"></label>
+                <label class="lo-color-box" style="justify-content:space-between;"><span>Texte</span><input type="color" id="fc-m-fg" value="#e2e8f0"></label>
+                <label class="lo-color-box" style="justify-content:space-between;"><span>Bordure</span><input type="color" id="fc-m-bd" value="#3b82f6"></label>
+            </div>
+            <div class="fc-style-row" style="margin-top:6px;">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label for="fc-m-font">Police</label>
+                    <select id="fc-m-font">
+                        <option value="Inter, sans-serif">Inter</option>
+                        <option value="'Liberation Serif', Georgia, serif">Liberation Serif</option>
+                        <option value="'Liberation Sans', sans-serif">Liberation Sans</option>
+                        <option value="Fraunces, Georgia, serif">Fraunces</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label for="fc-m-size">Taille</label>
+                    <select id="fc-m-size">
+                        <option value="0.82rem">Petite</option>
+                        <option value="0.95rem" selected>Normale</option>
+                        <option value="1.15rem">Grande</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label for="fc-m-align">Alignement</label>
+                    <select id="fc-m-align">
+                        <option value="left">Gauche</option>
+                        <option value="center">Centré</option>
+                        <option value="right">Droite</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+                <button class="lo-btn" id="fc-m-cancel">Annuler</button>
+                <button class="lo-btn green" id="fc-m-save">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Lecteur plein écran Présenter -->
     <div class="present-overlay" id="present-overlay">
         <div class="present-topbar">
@@ -1135,6 +1229,26 @@
         let drawModeEnabled = false;
         let drawEraserEnabled = false;
 
+        function makeCardStyle(custom = {}) {
+            return {
+                bg: custom.bg || '#1b2230',
+                fg: custom.fg || '#e2e8f0',
+                border: custom.border || '#3b82f6',
+                font: custom.font || 'Inter, sans-serif',
+                size: custom.size || '0.95rem',
+                align: custom.align || 'left'
+            };
+        }
+
+        function ensureCard(fc) {
+            return {
+                id: fc.id || uid('fc'),
+                q: fc.q || '',
+                a: fc.a || '',
+                style: makeCardStyle(fc.style)
+            };
+        }
+
         function makeEmptyDoc(title, styleName) {
             const st = DOC_STYLES.includes(styleName) ? styleName : 'FlowDocs';
             return {
@@ -1164,8 +1278,51 @@
             if (!Array.isArray(doc.pages) || doc.pages.length === 0) doc.pages = [{ id: uid('p'), html: '<p><br></p>', drawing: '' }];
             doc.pages.forEach(p => { if (typeof p.drawing !== 'string') p.drawing = ''; });
             if (!Array.isArray(doc.flashcards)) doc.flashcards = [];
+            doc.flashcards = doc.flashcards.map(ensureCard);
             return doc;
         }
+
+        /* Modale de création / édition d'une FlowCard individuelle */
+        let fcModalCallback = null;
+        function openCardModal(initialCard, onConfirm) {
+            const c = ensureCard(initialCard || {});
+            document.getElementById('fc-modal-title').textContent = initialCard ? 'Personnaliser cette FlowCard' : 'Nouvelle FlowCard';
+            document.getElementById('fc-m-q').value = c.q;
+            document.getElementById('fc-m-a').value = c.a;
+            document.getElementById('fc-m-bg').value = c.style.bg;
+            document.getElementById('fc-m-fg').value = c.style.fg;
+            document.getElementById('fc-m-bd').value = c.style.border;
+            document.getElementById('fc-m-font').value = c.style.font;
+            document.getElementById('fc-m-size').value = c.style.size;
+            document.getElementById('fc-m-align').value = c.style.align;
+            fcModalCallback = onConfirm;
+            document.getElementById('fc-modal').classList.add('open');
+        }
+        function closeCardModal() {
+            document.getElementById('fc-modal').classList.remove('open');
+            fcModalCallback = null;
+        }
+        document.getElementById('fc-m-cancel').onclick = closeCardModal;
+        document.getElementById('fc-m-save').onclick = () => {
+            const q = (document.getElementById('fc-m-q').value || '').trim();
+            const a = (document.getElementById('fc-m-a').value || '').trim();
+            if (!q || !a) return;
+            const updated = {
+                q,
+                a,
+                style: makeCardStyle({
+                    bg: document.getElementById('fc-m-bg').value,
+                    fg: document.getElementById('fc-m-fg').value,
+                    border: document.getElementById('fc-m-bd').value,
+                    font: document.getElementById('fc-m-font').value,
+                    size: document.getElementById('fc-m-size').value,
+                    align: document.getElementById('fc-m-align').value
+                })
+            };
+            const cb = fcModalCallback;
+            closeCardModal();
+            if (cb) cb(updated);
+        };
 
         function getPaperDimensions(doc) {
             const st = (doc.style || '').toLowerCase();
@@ -1195,7 +1352,6 @@
             return null;
         }
 
-        /* Auto-pagination stricte : dès qu'une page déborde, crée la page suivante */
         function paginatePages(doc, stackEl, onSave, onRerender) {
             const sheets = [...stackEl.querySelectorAll('.paper-sheet')];
             let moved = false;
@@ -1781,13 +1937,11 @@
             };
 
             host.querySelector('#lo-add-fc').onclick = () => {
-                const q = prompt('Question :');
-                if (!q || !q.trim()) return;
-                const a = prompt('Réponse :');
-                if (!a || !a.trim()) return;
-                doc.flashcards.push({ q: q.trim(), a: a.trim() });
-                commitPages();
-                rerenderSelf();
+                openCardModal(null, (newCard) => {
+                    doc.flashcards.push(ensureCard(newCard));
+                    commitPages();
+                    rerenderSelf();
+                });
             };
 
             host.querySelector('#lo-undo').onclick = () => exec('undo');
@@ -1893,11 +2047,37 @@
                 dock.className = 'fc-dock';
                 dock.innerHTML = `<strong style="font-size:0.84rem; color:var(--text-muted);">FlowCards (${doc.flashcards.length})</strong><div class="fc-grid"></div>`;
                 const grid = dock.querySelector('.fc-grid');
-                doc.flashcards.forEach(fc => {
+                doc.flashcards.forEach((fc, fIdx) => {
+                    const st = makeCardStyle(fc.style);
                     const card = document.createElement('div');
-                    card.className = 'fc-card-mini';
-                    card.innerHTML = `<strong>Q :</strong> ${esc(fc.q)}<br><strong>R :</strong> ${esc(fc.a)}`;
+                    card.className = 'fc-card-custom';
+                    card.style.backgroundColor = st.bg;
+                    card.style.color = st.fg;
+                    card.style.borderColor = st.border;
+                    card.style.fontFamily = st.font;
+                    card.style.fontSize = st.size;
+                    card.style.textAlign = st.align;
+                    card.innerHTML = `
+                        <div><strong>Q :</strong> ${esc(fc.q)}</div>
+                        <div><strong>R :</strong> ${esc(fc.a)}</div>
+                        <div class="fc-card-actions" style="justify-content:flex-start;">
+                            <button class="lo-btn" data-edit-fc>✎ Style</button>
+                            <button class="lo-btn red" data-del-fc>×</button>
+                        </div>
+                    `;
                     renderTex(card);
+                    card.querySelector('[data-edit-fc]').onclick = () => {
+                        openCardModal(fc, (updated) => {
+                            doc.flashcards[fIdx] = { ...fc, ...updated };
+                            commitPages();
+                            rerenderSelf();
+                        });
+                    };
+                    card.querySelector('[data-del-fc]').onclick = () => {
+                        doc.flashcards.splice(fIdx, 1);
+                        commitPages();
+                        rerenderSelf();
+                    };
                     grid.appendChild(card);
                 });
                 desk.appendChild(dock);
@@ -2240,12 +2420,40 @@
         function collectCards(nodes, out = []) {
             for (const n of (nodes || [])) {
                 if (Array.isArray(n.flashcards)) {
-                    n.flashcards.forEach((fc, i) => { if (fc?.q && fc?.a) out.push({ id: `${n.id}_${i}`, title: n.title, q: fc.q, a: fc.a }); });
+                    n.flashcards.forEach((fc, i) => {
+                        const c = ensureCard(fc);
+                        if (c.q && c.a) {
+                            out.push({
+                                id: c.id || `${n.id}_${i}`,
+                                docObj: n,
+                                cardIdx: i,
+                                saveFn: saveCoursTree,
+                                title: n.title,
+                                q: c.q,
+                                a: c.a,
+                                style: c.style
+                            });
+                        }
+                    });
                 }
                 if (n.children?.length) collectCards(n.children, out);
             }
             getFnDocs().forEach(d => {
-                (d.flashcards || []).forEach((fc, i) => { if (fc?.q && fc?.a) out.push({ id: `${d.id}_${i}`, title: d.title, q: fc.q, a: fc.a }); });
+                (d.flashcards || []).forEach((fc, i) => {
+                    const c = ensureCard(fc);
+                    if (c.q && c.a) {
+                        out.push({
+                            id: c.id || `${d.id}_${i}`,
+                            docObj: d,
+                            cardIdx: i,
+                            saveFn: saveFnDocs,
+                            title: d.title,
+                            q: c.q,
+                            a: c.a,
+                            style: c.style
+                        });
+                    }
+                });
             });
             return out;
         }
@@ -2267,24 +2475,46 @@
 
             const cView = document.getElementById('reviser-cards-view');
             if (cards.length === 0) {
+                cView.style.backgroundColor = '';
+                cView.style.color = '';
+                cView.style.borderColor = '';
+                cView.style.fontFamily = '';
+                cView.style.fontSize = '';
+                cView.style.textAlign = '';
                 cView.innerHTML = `<p style="color:var(--text-muted);">Aucune FlowCard.</p>`;
             } else {
                 if (cIdx >= cards.length) cIdx = 0;
                 const c = cards[cIdx];
+                const st = makeCardStyle(c.style);
+                cView.style.backgroundColor = st.bg;
+                cView.style.color = st.fg;
+                cView.style.borderColor = st.border;
+                cView.style.fontFamily = st.font;
+                cView.style.fontSize = st.size;
+                cView.style.textAlign = st.align;
+
                 cView.innerHTML = `
                     <div class="fc-meta-row"><span>${esc(c.title)}</span><span>${cIdx + 1}/${cards.length}</span></div>
                     <div class="fc-question-box" id="rv-q">${c.q}</div>
                     ${showAns ? `<div class="fc-answer-box" id="rv-a">${c.a}</div>` : ''}
-                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:${st.align === 'center' ? 'center' : (st.align === 'right' ? 'flex-end' : 'flex-start')};">
                         <button class="lo-btn accent" id="rv-toggle">${showAns ? 'Masquer' : 'Réponse'}</button>
+                        <button class="lo-btn" id="rv-style-btn">✎ Style carte</button>
                         <button class="lo-btn" id="rv-prev">←</button>
                         <button class="lo-btn" id="rv-next">→</button>
                     </div>
-                    ${showAns ? `<div style="display:flex; gap:6px;"><button class="lo-btn red" data-r="hard">Difficile</button><button class="lo-btn amber" data-r="medium">Moyen</button><button class="lo-btn green" data-r="easy">Facile</button></div>` : ''}
+                    ${showAns ? `<div style="display:flex; gap:6px; justify-content:${st.align === 'center' ? 'center' : (st.align === 'right' ? 'flex-end' : 'flex-start')};"><button class="lo-btn red" data-r="hard">Difficile</button><button class="lo-btn amber" data-r="medium">Moyen</button><button class="lo-btn green" data-r="easy">Facile</button></div>` : ''}
                 `;
                 renderTex(cView.querySelector('#rv-q'));
                 const ae = cView.querySelector('#rv-a'); if (ae) renderTex(ae);
                 cView.querySelector('#rv-toggle').onclick = () => { showAns = !showAns; renderReviser(); };
+                cView.querySelector('#rv-style-btn').onclick = () => {
+                    openCardModal(c.docObj.flashcards[c.cardIdx], (updated) => {
+                        c.docObj.flashcards[c.cardIdx] = { ...c.docObj.flashcards[c.cardIdx], ...updated };
+                        if (c.saveFn) c.saveFn();
+                        renderReviser();
+                    });
+                };
                 cView.querySelector('#rv-prev').onclick = () => { showAns = false; cIdx = (cIdx - 1 + cards.length) % cards.length; renderReviser(); };
                 cView.querySelector('#rv-next').onclick = () => { showAns = false; cIdx = (cIdx + 1) % cards.length; renderReviser(); };
                 cView.querySelectorAll('[data-r]').forEach(b => {
@@ -2314,7 +2544,7 @@
             }
         }
 
-        document.getElementById('mode-btn-cards').onclick = () => { document.getElementById('reviser-cards-view').style.display = 'flex'; document.getElementById('reviser-qcm-view').style.display = 'none'; document.getElementById('reviser-create-qcm-view').style.display = 'none'; };
+        document.getElementById('mode-btn-cards').onclick = () => { document.getElementById('reviser-cards-view').style.display = 'flex'; document.getElementById('reviser-qcm-view').style.display = 'none'; document.getElementById('reviser-create-qcm-view').style.display = 'none'; renderReviser(); };
         document.getElementById('mode-btn-qcm').onclick = () => { document.getElementById('reviser-cards-view').style.display = 'none'; document.getElementById('reviser-qcm-view').style.display = 'flex'; document.getElementById('reviser-create-qcm-view').style.display = 'none'; qAns = null; renderReviser(); };
         document.getElementById('mode-btn-add-qcm').onclick = () => { document.getElementById('reviser-cards-view').style.display = 'none'; document.getElementById('reviser-qcm-view').style.display = 'none'; document.getElementById('reviser-create-qcm-view').style.display = 'flex'; };
         document.getElementById('btn-save-qcm').onclick = () => {
