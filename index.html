@@ -322,7 +322,6 @@
             color: var(--text-muted);
         }
 
-        /* Feuille standard : A4 portrait (210mm x 297mm) */
         .paper-sheet {
             width: var(--paper-w, 210mm);
             height: var(--paper-h, 297mm);
@@ -338,7 +337,6 @@
             position: relative;
         }
 
-        /* FlowPresents & FlowDesigns : A5 paysage (210mm x 148mm) */
         .paper-sheet[data-style="flowpresents"],
         .paper-sheet[data-style="flowdesigns"] {
             --paper-w: 210mm;
@@ -346,7 +344,6 @@
             padding: 10mm 14mm 8mm;
         }
 
-        /* FlowBooks : effet cahier */
         .paper-sheet[data-style="flowbooks"] {
             padding: 15mm 18mm 10mm 30mm;
             background-image: linear-gradient(to bottom, rgba(148, 163, 184, 0.24) 1px, transparent 1px);
@@ -387,12 +384,7 @@
             box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
         }
 
-        .paper-stage-wrap {
-            flex: 1;
-            min-height: 0;
-            position: relative;
-            display: flex;
-        }
+        .paper-stage-wrap { flex: 1; min-height: 0; position: relative; display: flex; }
 
         .paper-editable {
             flex: 1;
@@ -418,17 +410,9 @@
         .paper-editable sup { font-size: 0.72em; line-height: 0; position: relative; top: -0.45em; }
         .paper-editable sub { font-size: 0.72em; line-height: 0; position: relative; bottom: -0.2em; }
 
-        .paper-editable table.lo-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 6pt 0;
-        }
+        .paper-editable table.lo-table { width: 100%; border-collapse: collapse; margin: 6pt 0; }
         .paper-editable table.lo-table th,
-        .paper-editable table.lo-table td {
-            border: 1px solid currentColor;
-            padding: 4px 7px;
-            min-width: 48px;
-        }
+        .paper-editable table.lo-table td { border: 1px solid currentColor; padding: 4px 7px; min-width: 48px; }
 
         .design-draw-canvas {
             position: absolute;
@@ -439,11 +423,7 @@
             pointer-events: none;
             touch-action: none;
         }
-        .design-draw-canvas.drawing-active {
-            pointer-events: auto;
-            cursor: crosshair;
-            z-index: 15;
-        }
+        .design-draw-canvas.drawing-active { pointer-events: auto; cursor: crosshair; z-index: 15; }
 
         .paper-page-footer {
             font-size: 10.5px;
@@ -458,32 +438,9 @@
             z-index: 8;
         }
 
-        .lo-media-item {
-            display: inline-block;
-            vertical-align: middle;
-            margin: 4px 6px;
-            position: relative;
-            max-width: 100%;
-            z-index: 7;
-        }
-        .lo-media-item img {
-            display: block;
-            width: 180px;
-            height: auto;
-            max-width: 100%;
-            border-radius: 3px;
-        }
-        .lo-shape-box {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 120px;
-            height: 75px;
-            vertical-align: middle;
-            margin: 4px 6px;
-            position: relative;
-            z-index: 7;
-        }
+        .lo-media-item { display: inline-block; vertical-align: middle; margin: 4px 6px; position: relative; max-width: 100%; z-index: 7; }
+        .lo-media-item img { display: block; width: 180px; height: auto; max-width: 100%; border-radius: 3px; }
+        .lo-shape-box { display: inline-flex; align-items: center; justify-content: center; width: 120px; height: 75px; vertical-align: middle; margin: 4px 6px; position: relative; z-index: 7; }
         .lo-shape-box svg { width: 100%; height: 100%; display: block; }
 
         .lo-media-tools {
@@ -511,7 +468,6 @@
             cursor: pointer;
         }
 
-        /* Mode Présenter + transitions animées */
         .present-overlay {
             position: fixed;
             inset: 0;
@@ -567,13 +523,9 @@
         @keyframes trSlideIn { from { opacity: 0; transform: translateX(42px); } to { opacity: 1; transform: translateX(0); } }
         @keyframes trZoomIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
 
-        .present-controls {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
+        .present-controls { display: flex; align-items: center; gap: 12px; }
 
-        /* FlowCards customisables individuellement */
+        /* FlowCards customisables + notation scientifique en direct */
         .fc-dock {
             width: 210mm;
             max-width: 100%;
@@ -593,28 +545,23 @@
             flex-direction: column;
             gap: 6px;
         }
-        .fc-card-actions {
-            display: flex;
-            gap: 4px;
-            flex-wrap: wrap;
-            margin-top: 4px;
-        }
+        .fc-card-actions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
 
-        /* Modale personnalisation individuelle de FlowCard */
         .fc-modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(5, 8, 14, 0.75);
+            background: rgba(5, 8, 14, 0.78);
             z-index: 9500;
             display: none;
             align-items: center;
             justify-content: center;
             padding: 16px;
+            overflow-y: auto;
         }
         .fc-modal-backdrop.open { display: flex; }
         .fc-modal-card {
             width: 100%;
-            max-width: 480px;
+            max-width: 540px;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 10px;
@@ -622,14 +569,39 @@
             display: flex;
             flex-direction: column;
             gap: 10px;
+            max-height: 92vh;
+            overflow-y: auto;
         }
-        .fc-style-row {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
+        .fc-style-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+        .sci-live-preview {
+            background: var(--bg-input);
+            border: 1px dashed #38bdf8;
+            border-radius: 8px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .sci-live-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #38bdf8;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .sci-live-box {
+            font-size: 1rem;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+        .sci-quick-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 2px;
         }
 
-        /* Autres onglets */
         .edt-wrapper, .suivi-wrapper { padding: 18px; display: flex; flex-direction: column; gap: 16px; max-width: 1240px; width: 100%; margin: 0 auto; }
         .edt-grid-top { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
         .edt-card, .suivi-card, .settings-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
@@ -1051,24 +1023,45 @@
         </section>
     </div>
 
-    <!-- Modale customisation individuelle d'une FlowCard -->
+    <!-- Modale customisation individuelle + notation scientifique en direct -->
     <div class="fc-modal-backdrop" id="fc-modal">
-        <div class="fc-modal-card">
+        <div class="fc-modal-card" id="fc-modal-card">
             <h3 id="fc-modal-title">Personnaliser la FlowCard</h3>
-            <div class="form-group">
-                <label for="fc-m-q">Question</label>
-                <input type="text" id="fc-m-q" placeholder="Question...">
+            <div class="form-group" style="margin-bottom:4px;">
+                <label for="fc-m-q">Question (notation scientifique instantanée : ex. 3x10^8, 1,6e-19, H2O, $x^2$)</label>
+                <input type="text" id="fc-m-q" placeholder="Ex : Célérité de la lumière : 3x10^8 m/s">
+                <div class="sci-quick-bar" data-target="fc-m-q">
+                    <button type="button" class="lo-btn" data-ins=" × 10^">× 10ⁿ</button>
+                    <button type="button" class="lo-btn" data-ins=" × 10^-">× 10⁻ⁿ</button>
+                    <button type="button" class="lo-btn" data-ins="^2">x²</button>
+                    <button type="button" class="lo-btn" data-ins="_0">x₀</button>
+                    <button type="button" class="lo-btn" data-ins="$$...$$">$$...$$</button>
+                </div>
             </div>
-            <div class="form-group">
-                <label for="fc-m-a">Réponse</label>
-                <textarea id="fc-m-a" rows="2" placeholder="Réponse..."></textarea>
+            <div class="form-group" style="margin-bottom:4px;">
+                <label for="fc-m-a">Réponse (notation scientifique instantanée)</label>
+                <textarea id="fc-m-a" rows="2" placeholder="Ex : 1,6e-19 C ou $N_A = 6,02 \times 10^{23}\text{ mol}^{-1}$"></textarea>
+                <div class="sci-quick-bar" data-target="fc-m-a">
+                    <button type="button" class="lo-btn" data-ins=" × 10^">× 10ⁿ</button>
+                    <button type="button" class="lo-btn" data-ins=" × 10^-">× 10⁻ⁿ</button>
+                    <button type="button" class="lo-btn" data-ins="^2">x²</button>
+                    <button type="button" class="lo-btn" data-ins="_0">x₀</button>
+                    <button type="button" class="lo-btn" data-ins="$$...$$">$$...$$</button>
+                </div>
             </div>
+
+            <div class="sci-live-preview" id="fc-live-preview">
+                <span class="sci-live-label">Rendu scientifique en direct</span>
+                <div class="sci-live-box" id="fc-live-q"></div>
+                <div class="sci-live-box" id="fc-live-a"></div>
+            </div>
+
             <div class="fc-style-row">
                 <label class="lo-color-box" style="justify-content:space-between;"><span>Fond</span><input type="color" id="fc-m-bg" value="#1b2230"></label>
                 <label class="lo-color-box" style="justify-content:space-between;"><span>Texte</span><input type="color" id="fc-m-fg" value="#e2e8f0"></label>
                 <label class="lo-color-box" style="justify-content:space-between;"><span>Bordure</span><input type="color" id="fc-m-bd" value="#3b82f6"></label>
             </div>
-            <div class="fc-style-row" style="margin-top:6px;">
+            <div class="fc-style-row" style="margin-top:4px;">
                 <div class="form-group" style="margin-bottom:0;">
                     <label for="fc-m-font">Police</label>
                     <select id="fc-m-font">
@@ -1173,6 +1166,38 @@
         const delS = (k) => { delete MEM[k]; try { localStorage.removeItem(k); } catch {} };
         const parseJ = (r, fb) => { try { return r ? JSON.parse(r) : fb; } catch { return fb; } };
         const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+        /* Notation scientifique instantanée */
+        function formatScientificHtml(raw = '') {
+            let s = esc(String(raw));
+            // Notation exponentielle type 1,6e-19 ou 3E8 -> 1,6 × 10⁻¹⁹ (ou <sup>)
+            s = s.replace(/(\d+(?:[.,]\d+)?)\s*[eE]\s*([+-]?\d+)/g, (_, m, exp) => `${m} × 10<sup>${exp}</sup>`);
+            // Multiplicateur scientifique type x 10^-3 ou * 10^8 -> × 10⁻³
+            s = s.replace(/(?:\s*[xX*]\s*|\s*×\s*)10\s*\^\s*\{?([+-]?\d+)\}?/g, (_, exp) => ` × 10<sup>${exp}</sup>`);
+            // Exposants génériques ^{...} ou ^-12 ou ^2
+            s = s.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
+            s = s.replace(/\^([+-]?[a-zA-Z0-9]+)/g, '<sup>$1</sup>');
+            // Indices génériques _{...} ou _0
+            s = s.replace(/_\{([^}]+)\}/g, '<sub>$1</sub>');
+            s = s.replace(/_([a-zA-Z0-9]+)/g, '<sub>$1</sub>');
+            return s.replace(/\n/g, '<br>');
+        }
+
+        function renderScientificInto(el, raw = '') {
+            if (!el) return;
+            el.innerHTML = formatScientificHtml(raw);
+            if (window.renderMathInElement) {
+                try {
+                    renderMathInElement(el, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false }
+                        ],
+                        throwOnError: false
+                    });
+                } catch {}
+            }
+        }
 
         function fmtHM(mins) {
             const m = Math.max(0, Math.round(Number(mins) || 0));
@@ -1282,8 +1307,71 @@
             return doc;
         }
 
-        /* Modale de création / édition d'une FlowCard individuelle */
+        /* Modale FlowCard + rendu scientifique instantané */
         let fcModalCallback = null;
+
+        function refreshCardModalPreview() {
+            const qVal = document.getElementById('fc-m-q').value || '';
+            const aVal = document.getElementById('fc-m-a').value || '';
+            const bg = document.getElementById('fc-m-bg').value;
+            const fg = document.getElementById('fc-m-fg').value;
+            const bd = document.getElementById('fc-m-bd').value;
+            const font = document.getElementById('fc-m-font').value;
+            const size = document.getElementById('fc-m-size').value;
+            const align = document.getElementById('fc-m-align').value;
+
+            const prev = document.getElementById('fc-live-preview');
+            prev.style.backgroundColor = bg;
+            prev.style.color = fg;
+            prev.style.borderColor = bd;
+            prev.style.fontFamily = font;
+            prev.style.fontSize = size;
+            prev.style.textAlign = align;
+
+            const lq = document.getElementById('fc-live-q');
+            const la = document.getElementById('fc-live-a');
+            lq.innerHTML = '<strong>Q :</strong> ';
+            const qSpan = document.createElement('span');
+            renderScientificInto(qSpan, qVal || '...');
+            lq.appendChild(qSpan);
+
+            la.innerHTML = '<strong>R :</strong> ';
+            const aSpan = document.createElement('span');
+            renderScientificInto(aSpan, aVal || '...');
+            la.appendChild(aSpan);
+        }
+
+        ['fc-m-q', 'fc-m-a', 'fc-m-bg', 'fc-m-fg', 'fc-m-bd', 'fc-m-font', 'fc-m-size', 'fc-m-align'].forEach(id => {
+            const el = document.getElementById(id);
+            el.addEventListener('input', refreshCardModalPreview);
+            el.addEventListener('change', refreshCardModalPreview);
+        });
+
+        document.querySelectorAll('.sci-quick-bar button').forEach(btn => {
+            btn.onclick = () => {
+                const bar = btn.closest('.sci-quick-bar');
+                const targetId = bar?.getAttribute('data-target');
+                const inp = document.getElementById(targetId);
+                if (!inp) return;
+                const ins = btn.getAttribute('data-ins') || '';
+                const start = inp.selectionStart ?? inp.value.length;
+                const end = inp.selectionEnd ?? inp.value.length;
+                const before = inp.value.slice(0, start);
+                const after = inp.value.slice(end);
+                if (ins === '$$...$$') {
+                    inp.value = `${before}$$${after}`;
+                    inp.focus();
+                    inp.setSelectionRange(start + 2, start + 2);
+                } else {
+                    inp.value = `${before}${ins}${after}`;
+                    inp.focus();
+                    const pos = start + ins.length;
+                    inp.setSelectionRange(pos, pos);
+                }
+                refreshCardModalPreview();
+            };
+        });
+
         function openCardModal(initialCard, onConfirm) {
             const c = ensureCard(initialCard || {});
             document.getElementById('fc-modal-title').textContent = initialCard ? 'Personnaliser cette FlowCard' : 'Nouvelle FlowCard';
@@ -1297,6 +1385,7 @@
             document.getElementById('fc-m-align').value = c.style.align;
             fcModalCallback = onConfirm;
             document.getElementById('fc-modal').classList.add('open');
+            refreshCardModalPreview();
         }
         function closeCardModal() {
             document.getElementById('fc-modal').classList.remove('open');
@@ -2057,15 +2146,28 @@
                     card.style.fontFamily = st.font;
                     card.style.fontSize = st.size;
                     card.style.textAlign = st.align;
-                    card.innerHTML = `
-                        <div><strong>Q :</strong> ${esc(fc.q)}</div>
-                        <div><strong>R :</strong> ${esc(fc.a)}</div>
-                        <div class="fc-card-actions" style="justify-content:flex-start;">
-                            <button class="lo-btn" data-edit-fc>✎ Style</button>
-                            <button class="lo-btn red" data-del-fc>×</button>
-                        </div>
-                    `;
-                    renderTex(card);
+
+                    const qLine = document.createElement('div');
+                    qLine.innerHTML = '<strong>Q :</strong> ';
+                    const qBody = document.createElement('span');
+                    renderScientificInto(qBody, fc.q);
+                    qLine.appendChild(qBody);
+
+                    const aLine = document.createElement('div');
+                    aLine.innerHTML = '<strong>R :</strong> ';
+                    const aBody = document.createElement('span');
+                    renderScientificInto(aBody, fc.a);
+                    aLine.appendChild(aBody);
+
+                    const acts = document.createElement('div');
+                    acts.className = 'fc-card-actions';
+                    acts.style.justifyContent = st.align === 'center' ? 'center' : (st.align === 'right' ? 'flex-end' : 'flex-start');
+                    acts.innerHTML = `<button class="lo-btn" data-edit-fc>✎ Style</button><button class="lo-btn red" data-del-fc>×</button>`;
+
+                    card.appendChild(qLine);
+                    card.appendChild(aLine);
+                    card.appendChild(acts);
+
                     card.querySelector('[data-edit-fc]').onclick = () => {
                         openCardModal(fc, (updated) => {
                             doc.flashcards[fIdx] = { ...fc, ...updated };
@@ -2495,8 +2597,8 @@
 
                 cView.innerHTML = `
                     <div class="fc-meta-row"><span>${esc(c.title)}</span><span>${cIdx + 1}/${cards.length}</span></div>
-                    <div class="fc-question-box" id="rv-q">${c.q}</div>
-                    ${showAns ? `<div class="fc-answer-box" id="rv-a">${c.a}</div>` : ''}
+                    <div class="fc-question-box" id="rv-q"></div>
+                    ${showAns ? `<div class="fc-answer-box" id="rv-a"></div>` : ''}
                     <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:${st.align === 'center' ? 'center' : (st.align === 'right' ? 'flex-end' : 'flex-start')};">
                         <button class="lo-btn accent" id="rv-toggle">${showAns ? 'Masquer' : 'Réponse'}</button>
                         <button class="lo-btn" id="rv-style-btn">✎ Style carte</button>
@@ -2505,8 +2607,10 @@
                     </div>
                     ${showAns ? `<div style="display:flex; gap:6px; justify-content:${st.align === 'center' ? 'center' : (st.align === 'right' ? 'flex-end' : 'flex-start')};"><button class="lo-btn red" data-r="hard">Difficile</button><button class="lo-btn amber" data-r="medium">Moyen</button><button class="lo-btn green" data-r="easy">Facile</button></div>` : ''}
                 `;
-                renderTex(cView.querySelector('#rv-q'));
-                const ae = cView.querySelector('#rv-a'); if (ae) renderTex(ae);
+                renderScientificInto(cView.querySelector('#rv-q'), c.q);
+                const ae = cView.querySelector('#rv-a');
+                if (ae) renderScientificInto(ae, c.a);
+
                 cView.querySelector('#rv-toggle').onclick = () => { showAns = !showAns; renderReviser(); };
                 cView.querySelector('#rv-style-btn').onclick = () => {
                     openCardModal(c.docObj.flashcards[c.cardIdx], (updated) => {
