@@ -201,7 +201,7 @@
         .lo-color-box {
             display: inline-flex;
             align-items: center;
-            gap: 3px;
+            gap: 4px;
             height: 28px;
             padding: 0 6px;
             background: var(--bg-input);
@@ -223,8 +223,8 @@
         .workspace-layout { display: flex; flex: 1; min-height: calc(100vh - 102px); }
 
         .left-explorer {
-            width: 270px;
-            min-width: 220px;
+            width: 295px;
+            min-width: 235px;
             background: var(--bg-menu-1);
             border-right: 1px solid var(--border-color);
             padding: 10px;
@@ -234,32 +234,39 @@
         }
 
         .explorer-bar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-        .explorer-tree { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+        .explorer-tree { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
 
         .tree-node { display: flex; flex-direction: column; }
         .tree-row {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
             padding: 5px 7px;
             border-radius: 5px;
             cursor: pointer;
-            font-size: 0.85rem;
+            font-size: 0.86rem;
         }
         .tree-row:hover { background: var(--bg-hover); }
         .tree-row.selected { background: var(--accent-blue); }
         .tree-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .tree-children { margin-left: 14px; padding-left: 7px; border-left: 1px dashed var(--border-color); display: flex; flex-direction: column; gap: 2px; }
 
-        .style-tag {
-            font-size: 0.68rem;
-            font-weight: 700;
-            padding: 1px 6px;
+        .node-icon-svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            display: block;
+        }
+
+        .node-color-picker {
+            width: 18px;
+            height: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
             border-radius: 4px;
-            border: 1px solid var(--border-color);
-            background: var(--bg-input);
-            color: var(--text-main);
-            white-space: nowrap;
+            padding: 0;
+            background: transparent;
+            cursor: pointer;
+            flex-shrink: 0;
         }
 
         .lo-editor-pane {
@@ -525,7 +532,6 @@
 
         .present-controls { display: flex; align-items: center; gap: 12px; }
 
-        /* FlowCards customisables + notation scientifique en direct */
         .fc-dock {
             width: 210mm;
             max-width: 100%;
@@ -798,12 +804,12 @@
                         <div class="edt-day-tabs" id="edt-day-tabs"></div>
                         <div class="edt-form-grid">
                             <div class="form-group" style="margin-bottom:0;">
-                                <label for="edt-start">Début</label>
-                                <input type="time" id="edt-start" step="1800" value="08:00">
+                                <label for="edt-start">Début (5 min)</label>
+                                <input type="time" id="edt-start" step="300" value="08:00">
                             </div>
                             <div class="form-group" style="margin-bottom:0;">
-                                <label for="edt-end">Fin</label>
-                                <input type="time" id="edt-end" step="1800" value="09:30">
+                                <label for="edt-end">Fin (5 min)</label>
+                                <input type="time" id="edt-end" step="300" value="09:30">
                             </div>
                             <div class="form-group" style="margin-bottom:0;">
                                 <label for="edt-subject">Intitulé</label>
@@ -838,7 +844,17 @@
                             </select>
                             <select id="wh-mins">
                                 <option value="0" selected>00 min</option>
+                                <option value="5">05 min</option>
+                                <option value="10">10 min</option>
+                                <option value="15">15 min</option>
+                                <option value="20">20 min</option>
+                                <option value="25">25 min</option>
                                 <option value="30">30 min</option>
+                                <option value="35">35 min</option>
+                                <option value="40">40 min</option>
+                                <option value="45">45 min</option>
+                                <option value="50">50 min</option>
+                                <option value="55">55 min</option>
                             </select>
                             <button class="lo-btn green" id="btn-add-wh">+ Valider</button>
                         </div>
@@ -864,8 +880,8 @@
                                 <input type="text" id="timer-subject" placeholder="Matière">
                             </div>
                             <div class="form-group" style="margin-bottom:0;">
-                                <label for="timer-minutes">Minutes</label>
-                                <input type="number" id="timer-minutes" min="1" max="300" step="30" value="30">
+                                <label for="timer-minutes">Minutes (pas de 5 min)</label>
+                                <input type="number" id="timer-minutes" min="5" max="300" step="5" value="30">
                             </div>
                             <div class="timer-display" id="timer-display">30:00</div>
                             <div class="timer-controls">
@@ -1023,12 +1039,12 @@
         </section>
     </div>
 
-    <!-- Modale customisation individuelle + notation scientifique en direct -->
+    <!-- Modale customisation FlowCard + notation scientifique en direct -->
     <div class="fc-modal-backdrop" id="fc-modal">
         <div class="fc-modal-card" id="fc-modal-card">
             <h3 id="fc-modal-title">Personnaliser la FlowCard</h3>
             <div class="form-group" style="margin-bottom:4px;">
-                <label for="fc-m-q">Question (notation scientifique instantanée : ex. 3x10^8, 1,6e-19, H2O, $x^2$)</label>
+                <label for="fc-m-q">Question (ex. 3x10^8, 1,6e-19, H2O, $x^2$)</label>
                 <input type="text" id="fc-m-q" placeholder="Ex : Célérité de la lumière : 3x10^8 m/s">
                 <div class="sci-quick-bar" data-target="fc-m-q">
                     <button type="button" class="lo-btn" data-ins=" × 10^">× 10ⁿ</button>
@@ -1039,7 +1055,7 @@
                 </div>
             </div>
             <div class="form-group" style="margin-bottom:4px;">
-                <label for="fc-m-a">Réponse (notation scientifique instantanée)</label>
+                <label for="fc-m-a">Réponse</label>
                 <textarea id="fc-m-a" rows="2" placeholder="Ex : 1,6e-19 C ou $N_A = 6,02 \times 10^{23}\text{ mol}^{-1}$"></textarea>
                 <div class="sci-quick-bar" data-target="fc-m-a">
                     <button type="button" class="lo-btn" data-ins=" × 10^">× 10ⁿ</button>
@@ -1051,7 +1067,7 @@
             </div>
 
             <div class="sci-live-preview" id="fc-live-preview">
-                <span class="sci-live-label">Rendu scientifique en direct</span>
+                <span class="sci-live-label">Aperçu en direct</span>
                 <div class="sci-live-box" id="fc-live-q"></div>
                 <div class="sci-live-box" id="fc-live-a"></div>
             </div>
@@ -1167,17 +1183,49 @@
         const parseJ = (r, fb) => { try { return r ? JSON.parse(r) : fb; } catch { return fb; } };
         const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+        /* Couleur personnalisée indépendante par élément dans l'arborescence */
+        function getEffectiveNodeColor(node) {
+            if (node && node.iconColor) return node.iconColor;
+            return node?.type === 'folder' ? '#eab308' : '#38bdf8';
+        }
+
+        function buildNodeIconSvg(type, color) {
+            const c = color || (type === 'folder' ? '#eab308' : '#38bdf8');
+            if (type === 'folder') {
+                return `<svg class="node-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2.5 6.5A2 2 0 0 1 4.5 4.5H9.2L11.4 6.8H19.5A2 2 0 0 1 21.5 8.8V17.5A2 2 0 0 1 19.5 19.5H4.5A2 2 0 0 1 2.5 17.5V6.5Z" fill="${c}" fill-opacity="0.28" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>
+                </svg>`;
+            }
+            return `<svg class="node-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 3.5H14.5L18.5 7.5V20.5H6V3.5Z" fill="${c}" fill-opacity="0.22" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M14.5 3.5V7.5H18.5" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>
+                <line x1="8.8" y1="11.5" x2="15.7" y2="11.5" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="8.8" y1="15.2" x2="14.2" y2="15.2" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>`;
+        }
+
+        function createColorPicker(node, onChangeCb) {
+            const inp = document.createElement('input');
+            inp.type = 'color';
+            inp.className = 'node-color-picker';
+            inp.title = 'Couleur de cet élément';
+            inp.value = getEffectiveNodeColor(node);
+            inp.onclick = (e) => e.stopPropagation();
+            inp.oninput = (e) => {
+                e.stopPropagation();
+                node.iconColor = e.target.value;
+                if (onChangeCb) onChangeCb();
+            };
+            return inp;
+        }
+
         /* Notation scientifique instantanée */
         function formatScientificHtml(raw = '') {
             let s = esc(String(raw));
-            // Notation exponentielle type 1,6e-19 ou 3E8 -> 1,6 × 10⁻¹⁹ (ou <sup>)
             s = s.replace(/(\d+(?:[.,]\d+)?)\s*[eE]\s*([+-]?\d+)/g, (_, m, exp) => `${m} × 10<sup>${exp}</sup>`);
-            // Multiplicateur scientifique type x 10^-3 ou * 10^8 -> × 10⁻³
             s = s.replace(/(?:\s*[xX*]\s*|\s*×\s*)10\s*\^\s*\{?([+-]?\d+)\}?/g, (_, exp) => ` × 10<sup>${exp}</sup>`);
-            // Exposants génériques ^{...} ou ^-12 ou ^2
             s = s.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
             s = s.replace(/\^([+-]?[a-zA-Z0-9]+)/g, '<sup>$1</sup>');
-            // Indices génériques _{...} ou _0
             s = s.replace(/_\{([^}]+)\}/g, '<sub>$1</sub>');
             s = s.replace(/_([a-zA-Z0-9]+)/g, '<sub>$1</sub>');
             return s.replace(/\n/g, '<br>');
@@ -1279,6 +1327,7 @@
             return {
                 id: uid('doc'),
                 type: 'doc',
+                iconColor: '#38bdf8',
                 title: title || 'Sans titre',
                 style: st,
                 bookFormat: 'A4',
@@ -1293,6 +1342,7 @@
         }
 
         function ensureDocStructure(doc) {
+            if (!doc.iconColor) doc.iconColor = '#38bdf8';
             if (!DOC_STYLES.includes(doc.style)) doc.style = 'FlowDocs';
             if (!BOOK_FORMATS[doc.bookFormat]) doc.bookFormat = 'A4';
             if (!doc.transition) doc.transition = 'fade';
@@ -1307,7 +1357,7 @@
             return doc;
         }
 
-        /* Modale FlowCard + rendu scientifique instantané */
+        /* Modale FlowCard + notation scientifique en direct */
         let fcModalCallback = null;
 
         function refreshCardModalPreview() {
@@ -2199,15 +2249,23 @@
                 const row = document.createElement('div');
                 row.className = 'tree-row' + (node.id === selectedCoursId ? ' selected' : '');
 
-                const tag = document.createElement('span');
-                tag.className = 'style-tag';
-                tag.textContent = node.type === 'folder' ? 'Dossier' : (node.type === 'pdf' ? 'PDF' : (node.style || 'FlowDocs'));
-                row.appendChild(tag);
+                const col = getEffectiveNodeColor(node);
+
+                const iconWrap = document.createElement('span');
+                iconWrap.style.display = 'inline-flex';
+                iconWrap.innerHTML = buildNodeIconSvg(node.type, col);
+                row.appendChild(iconWrap);
 
                 const lbl = document.createElement('span');
                 lbl.className = 'tree-label';
                 lbl.textContent = node.title || 'Sans titre';
                 row.appendChild(lbl);
+
+                const picker = createColorPicker(node, () => {
+                    iconWrap.innerHTML = buildNodeIconSvg(node.type, node.iconColor);
+                    saveCoursTree();
+                });
+                row.appendChild(picker);
 
                 const del = document.createElement('button');
                 del.className = 'lo-btn red';
@@ -2258,21 +2316,29 @@
             }
 
             if (node.type === 'folder') {
+                const col = getEffectiveNodeColor(node);
                 pane.innerHTML = `
                     <div class="lo-top-toolbar">
-                        <span class="style-tag">Dossier</span>
+                        <span id="fld-top-icon" style="display:inline-flex;">${buildNodeIconSvg('folder', col)}</span>
+                        <input type="color" class="node-color-picker" id="fld-top-color" title="Couleur de ce dossier" value="${esc(col)}">
                         <input type="text" class="lo-title-input" id="fld-title-in" value="${esc(node.title)}">
                         <button class="lo-btn accent" id="fld-add-sub">+ Sous-dossier</button>
                         <button class="lo-btn green" id="fld-add-doc">+ Document</button>
                     </div>
                     <div class="lo-desk"><div class="empty-desk-msg">Dossier : <strong>${esc(node.title)}</strong></div></div>
                 `;
+                pane.querySelector('#fld-top-color').oninput = (e) => {
+                    node.iconColor = e.target.value;
+                    pane.querySelector('#fld-top-icon').innerHTML = buildNodeIconSvg('folder', node.iconColor);
+                    saveCoursTree();
+                    renderCoursTree();
+                };
                 pane.querySelector('#fld-title-in').oninput = (e) => { node.title = e.target.value; saveCoursTree(); renderCoursTree(); };
                 pane.querySelector('#fld-add-sub').onclick = () => {
                     const t = prompt('Nom du sous-dossier :');
                     if (!t || !t.trim()) return;
                     node.children = node.children || [];
-                    const nf = { id: uid('fld'), type: 'folder', title: t.trim(), children: [] };
+                    const nf = { id: uid('fld'), type: 'folder', iconColor: '#eab308', title: t.trim(), children: [] };
                     node.children.push(nf);
                     selectedCoursId = nf.id;
                     saveCoursTree();
@@ -2295,9 +2361,10 @@
             }
 
             if (node.type === 'pdf') {
+                const col = getEffectiveNodeColor(node);
                 pane.innerHTML = `
                     <div class="lo-top-toolbar">
-                        <span class="style-tag">PDF</span>
+                        <span style="display:inline-flex;">${buildNodeIconSvg('pdf', col)}</span>
                         <input type="text" class="lo-title-input" id="pdf-title-in" value="${esc(node.title)}">
                     </div>
                     <div class="lo-desk"><iframe src="${node.pdfDataUrl || ''}" style="width:210mm; max-width:100%; height:78vh; border:1px solid var(--border-color); background:#fff;"></iframe></div>
@@ -2312,7 +2379,7 @@
         document.getElementById('btn-cours-new-folder').onclick = () => {
             const t = prompt('Nom du dossier :');
             if (!t || !t.trim()) return;
-            const nf = { id: uid('fld'), type: 'folder', title: t.trim(), children: [] };
+            const nf = { id: uid('fld'), type: 'folder', iconColor: '#eab308', title: t.trim(), children: [] };
             getCoursTree().push(nf);
             selectedCoursId = nf.id;
             saveCoursTree();
@@ -2344,7 +2411,7 @@
             if (!f) return;
             const r = new FileReader();
             r.onload = () => {
-                const pn = { id: uid('pdf'), type: 'pdf', title: f.name.replace(/\.pdf$/i, ''), pdfDataUrl: r.result };
+                const pn = { id: uid('pdf'), type: 'pdf', iconColor: '#ef4444', title: f.name.replace(/\.pdf$/i, ''), pdfDataUrl: r.result };
                 const target = findNode(getCoursTree(), selectedCoursId);
                 if (target && target.type === 'folder') {
                     target.children = target.children || [];
@@ -2367,9 +2434,26 @@
             box.innerHTML = '';
             const docs = getFnDocs();
             docs.forEach(d => {
+                const col = getEffectiveNodeColor(d);
                 const row = document.createElement('div');
                 row.className = 'tree-row' + (d.id === fnActiveId ? ' selected' : '');
-                row.innerHTML = `<span class="style-tag">${esc(d.style || 'FlowDocs')}</span><span class="tree-label">${esc(d.title)}</span>`;
+
+                const iconWrap = document.createElement('span');
+                iconWrap.style.display = 'inline-flex';
+                iconWrap.innerHTML = buildNodeIconSvg('doc', col);
+                row.appendChild(iconWrap);
+
+                const lbl = document.createElement('span');
+                lbl.className = 'tree-label';
+                lbl.textContent = d.title || 'Sans titre';
+                row.appendChild(lbl);
+
+                const picker = createColorPicker(d, () => {
+                    iconWrap.innerHTML = buildNodeIconSvg('doc', d.iconColor);
+                    saveFnDocs();
+                });
+                row.appendChild(picker);
+
                 const del = document.createElement('button');
                 del.className = 'lo-btn red';
                 del.style.height = '20px';
@@ -2384,6 +2468,7 @@
                     renderFlowNotesPane();
                 };
                 row.appendChild(del);
+
                 row.onclick = () => {
                     fnActiveId = d.id;
                     saveFnDocs();
