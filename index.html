@@ -664,6 +664,8 @@
         .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .settings-actions { display: flex; flex-wrap: wrap; gap: 7px; }
         .status-box { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 7px; padding: 9px 11px; font-size: 0.82rem; color: var(--text-muted); }
+        .sync-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .sync-row input { flex: 1; min-width: 180px; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 6px; padding: 7px 10px; color: var(--text-main); font-size: 0.85rem; outline: none; }
 
         @media (max-width: 960px) {
             .workspace-layout, .reviser-layout { flex-direction: column; }
@@ -1003,6 +1005,14 @@
                     <div class="settings-card">
                         <h3>Compte & Données</h3>
                         <div class="status-box">État : <strong id="sess-label">Connecté</strong> — <span id="sess-email">Local</span></div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="sync-code-input">Synchro instantanée PC / Téléphone (même code sur les 2 appareils)</label>
+                            <div class="sync-row">
+                                <input type="text" id="sync-code-input" placeholder="Ex : sf-eden-2026">
+                                <button class="lo-btn green" id="btn-connect-sync">Activer</button>
+                            </div>
+                        </div>
+                        <div class="status-box" id="sync-status-box">Synchro : <strong id="sync-status-text">Non activée</strong></div>
                         <div class="settings-actions">
                             <button class="lo-btn accent" id="btn-login">Log In</button>
                             <button class="lo-btn" id="btn-logout">Log Out</button>
@@ -1163,6 +1173,10 @@
             '--border-color': '#263042'
         };
 
+        const SUPABASE_URL = 'https://hjnaffniuwuejigdtcf.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Jl7ayYqoYpTsuGh8_OM_Yw_kguAXsRs';
+        const SYNC_CODE_KEY = 'sf_sync_code_v1';
+
         const KEYS = {
             PROFILE: 'sf_empty_profile_v1',
             TREE: 'sf_empty_tree_v1',
@@ -1179,10 +1193,151 @@
         const MEM = {};
         const uid = (p = 'id') => `${p}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         const getS = (k) => { try { const v = localStorage.getItem(k); if (v !== null) return v; } catch {} return Object.prototype.hasOwnProperty.call(MEM, k) ? MEM[k] : null; };
-        const setS = (k, v) => { const s = typeof v === 'string' ? v : JSON.stringify(v); MEM[k] = s; try { localStorage.setItem(k, s); } catch {} };
         const delS = (k) => { delete MEM[k]; try { localStorage.removeItem(k); } catch {} };
         const parseJ = (r, fb) => { try { return r ? JSON.parse(r) : fb; } catch { return fb; } };
         const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+        /* Synchronisation Supabase en temps réel */
+        const sbClient = (window.supabase && SUPABASE_URL.startsWith('https://'))
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+            : null;
+
+        let isApplyingRemote = false;
+        let pushTimer = null;
+        let realtimeChannel = null;
+
+        function setSyncStatus(msg) {
+            const el = document.getElementById('sync-status-text');
+            if (el) el.textContent = msg;
+        }
+
+        function getSyncCode() {
+            return (getS(SYNC_CODE_KEY) || '').trim();
+        }
+
+        function buildFullDump() {
+            const dump = {};
+            Object.entries(KEYS).forEach(([k, sk]) => {
+                const raw = getS(sk);
+                if (raw !== null) dump[k] = parseJ(raw, raw);
+            });
+            return dump;
+        }
+
+        function applyRemoteDump(dump) {
+            if (!dump || typeof dump !== 'object') return;
+            isApplyingRemote = true;
+            try {
+                Object.entries(KEYS).forEach(([k, sk]) => {
+                    if (dump[k] !== undefined) {
+                        const s = typeof dump[k] === 'string' ? dump[k] : JSON.stringify(dump[k]);
+                        MEM[sk] = s;
+                        try { localStorage.setItem(sk, s); } catch {}
+                    }
+                });
+                coursTreeCache = null;
+                fnDocsCache = null;
+                edtCache = null;
+                whCache = null;
+                suiviCache = null;
+                applyTheme(parseJ(getS(KEYS.THEME), DEFAULT_THEME));
+                updSess();
+                const p = readProf();
+                if (p?.name) showApp(p);
+                setSyncStatus(`Synchronisé (${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`);
+            } finally {
+                isApplyingRemote = false;
+            }
+        }
+
+        async function pushCloudNow() {
+            const code = getSyncCode();
+            if (!sbClient || !code || isApplyingRemote) return;
+            const { error } = await sbClient
+                .from('studyflow_sync')
+                .upsert({
+                    sync_code: code,
+                    payload: buildFullDump(),
+                    updated_at: new Date().toISOString()
+                }, { onConflict: 'sync_code' });
+            if (error) {
+                setSyncStatus(`Erreur : ${error.message}`);
+            } else {
+                setSyncStatus(`À jour (${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`);
+            }
+        }
+
+        function scheduleCloudPush() {
+            if (!getSyncCode() || isApplyingRemote) return;
+            clearTimeout(pushTimer);
+            pushTimer = setTimeout(pushCloudNow, 350);
+        }
+
+        function setS(k, v) {
+            const s = typeof v === 'string' ? v : JSON.stringify(v);
+            MEM[k] = s;
+            try { localStorage.setItem(k, s); } catch {}
+            if (k !== SYNC_CODE_KEY) scheduleCloudPush();
+        }
+
+        async function startRealtimeSync(code) {
+            const clean = (code || '').trim();
+            if (!clean) return;
+            MEM[SYNC_CODE_KEY] = clean;
+            try { localStorage.setItem(SYNC_CODE_KEY, clean); } catch {}
+            const inp = document.getElementById('sync-code-input');
+            if (inp) inp.value = clean;
+
+            if (!sbClient) {
+                setSyncStatus('SDK Supabase indisponible');
+                return;
+            }
+
+            setSyncStatus(`Connexion (${clean})...`);
+
+            if (realtimeChannel) {
+                await sbClient.removeChannel(realtimeChannel);
+                realtimeChannel = null;
+            }
+
+            const { data, error } = await sbClient
+                .from('studyflow_sync')
+                .select('payload')
+                .eq('sync_code', clean)
+                .maybeSingle();
+
+            if (error) {
+                setSyncStatus(`Erreur : ${error.message}`);
+                return;
+            }
+
+            if (data?.payload && Object.keys(data.payload).length > 0) {
+                applyRemoteDump(data.payload);
+            } else {
+                await pushCloudNow();
+            }
+
+            realtimeChannel = sbClient
+                .channel(`sf_sync_${clean}`)
+                .on(
+                    'postgres_changes',
+                    {
+                        event: '*',
+                        schema: 'public',
+                        table: 'studyflow_sync',
+                        filter: `sync_code=eq.${clean}`
+                    },
+                    (event) => {
+                        const nextPayload = event.new?.payload;
+                        if (nextPayload) applyRemoteDump(nextPayload);
+                    }
+                )
+                .subscribe((status) => {
+                    if (status === 'SUBSCRIBED') {
+                        setSyncStatus(`En direct (${clean})`);
+                    }
+                });
+        }
 
         /* Couleur personnalisée indépendante par élément dans l'arborescence */
         function getEffectiveNodeColor(node) {
@@ -2912,6 +3067,10 @@
         const updSess = () => { const st = getSess(); document.getElementById('sess-label').textContent = st.loggedIn ? 'Connecté' : 'Déconnecté'; document.getElementById('sess-email').textContent = st.email || 'Local'; };
         document.getElementById('btn-login').onclick = () => { const em = prompt('Compte :'); if (em && em.trim()) { setS(KEYS.SESSION, { loggedIn: true, email: em.trim() }); updSess(); } };
         document.getElementById('btn-logout').onclick = () => { setS(KEYS.SESSION, { loggedIn: false, email: 'Déconnecté' }); updSess(); };
+        document.getElementById('btn-connect-sync').onclick = () => {
+            const code = (document.getElementById('sync-code-input').value || '').trim();
+            if (code) startRealtimeSync(code);
+        };
         document.getElementById('btn-save-json').onclick = () => {
             const dump = {};
             Object.entries(KEYS).forEach(([k, sk]) => { dump[k] = parseJ(getS(sk), getS(sk)); });
@@ -2983,6 +3142,12 @@
         applyTheme(parseJ(getS(KEYS.THEME), DEFAULT_THEME));
         updSess();
         updTimer();
+        const savedCode = getSyncCode();
+        if (savedCode) {
+            const inp = document.getElementById('sync-code-input');
+            if (inp) inp.value = savedCode;
+            startRealtimeSync(savedCode);
+        }
         const initP = readProf();
         if (initP?.name) showApp(initP);
     </script>
