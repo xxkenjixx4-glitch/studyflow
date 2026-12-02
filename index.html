@@ -111,7 +111,7 @@
 
         .header-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
         .header-greeting { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; }
-        .header-motivation { display: block; font-size: 0.84rem; color: var(--text-muted); font-style: italic; margin-top: 2px; }
+        .header-motivation { font-size: 0.82rem; color: var(--text-muted); font-style: italic; }
         .header-meta { display: flex; align-items: center; gap: 8px; }
         .badge {
             background: var(--bg-input);
@@ -241,7 +241,7 @@
         .tree-row {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
             padding: 5px 7px;
             border-radius: 5px;
             cursor: pointer;
@@ -251,24 +251,6 @@
         .tree-row.selected { background: var(--accent-blue); }
         .tree-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .tree-children { margin-left: 14px; padding-left: 7px; border-left: 1px dashed var(--border-color); display: flex; flex-direction: column; gap: 2px; }
-
-        .tree-toggle-btn {
-            width: 18px;
-            height: 18px;
-            border: none;
-            background: transparent;
-            color: var(--text-muted);
-            font-size: 0.75rem;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 4px;
-            flex-shrink: 0;
-        }
-        .tree-toggle-btn:hover { background: rgba(255, 255, 255, 0.08); color: var(--text-main); }
-        .tree-toggle-spacer { width: 18px; flex-shrink: 0; }
 
         .node-icon-svg {
             width: 18px;
@@ -1191,7 +1173,7 @@
             '--border-color': '#263042'
         };
 
-        const SUPABASE_URL = 'https://hjnaffniuwuuejigdtcf.supabase.co';
+        const SUPABASE_URL = 'https://hjnaffniuwuejigdtcf.supabase.co';
         const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Jl7ayYqoYpTsuGh8_OM_Yw_kguAXsRs';
         const SYNC_CODE_KEY = 'sf_sync_code_v1';
 
@@ -2410,7 +2392,7 @@
             }
         }
 
-        /* 1. COURS (dossiers pliables/dépliables) */
+        /* 1. COURS */
         function renderCoursTree() {
             const box = document.getElementById('cours-tree');
             if (!box) return;
@@ -2422,28 +2404,6 @@
                 wrap.className = 'tree-node';
                 const row = document.createElement('div');
                 row.className = 'tree-row' + (node.id === selectedCoursId ? ' selected' : '');
-
-                const isFolder = node.type === 'folder';
-                const isCollapsed = Boolean(node.collapsed);
-
-                if (isFolder) {
-                    const toggleBtn = document.createElement('button');
-                    toggleBtn.type = 'button';
-                    toggleBtn.className = 'tree-toggle-btn';
-                    toggleBtn.textContent = isCollapsed ? '▸' : '▾';
-                    toggleBtn.title = isCollapsed ? 'Déplier le dossier' : 'Plier le dossier';
-                    toggleBtn.onclick = (e) => {
-                        e.stopPropagation();
-                        node.collapsed = !isCollapsed;
-                        saveCoursTree();
-                        renderCoursTree();
-                    };
-                    row.appendChild(toggleBtn);
-                } else {
-                    const spacer = document.createElement('span');
-                    spacer.className = 'tree-toggle-spacer';
-                    row.appendChild(spacer);
-                }
 
                 const col = getEffectiveNodeColor(node);
 
@@ -2489,7 +2449,7 @@
                 };
                 wrap.appendChild(row);
 
-                if (isFolder && !isCollapsed && Array.isArray(node.children) && node.children.length > 0) {
+                if (Array.isArray(node.children) && node.children.length > 0) {
                     const chBox = document.createElement('div');
                     chBox.className = 'tree-children';
                     node.children.forEach(c => chBox.appendChild(build(c)));
@@ -2533,9 +2493,8 @@
                 pane.querySelector('#fld-add-sub').onclick = () => {
                     const t = prompt('Nom du sous-dossier :');
                     if (!t || !t.trim()) return;
-                    node.collapsed = false;
                     node.children = node.children || [];
-                    const nf = { id: uid('fld'), type: 'folder', iconColor: '#eab308', title: t.trim(), collapsed: false, children: [] };
+                    const nf = { id: uid('fld'), type: 'folder', iconColor: '#eab308', title: t.trim(), children: [] };
                     node.children.push(nf);
                     selectedCoursId = nf.id;
                     saveCoursTree();
@@ -2546,7 +2505,6 @@
                     const st = document.getElementById('cours-style-select')?.value || 'FlowDocs';
                     const t = prompt('Titre :');
                     if (!t || !t.trim()) return;
-                    node.collapsed = false;
                     node.children = node.children || [];
                     const nd = makeEmptyDoc(t.trim(), st);
                     node.children.push(nd);
@@ -2577,7 +2535,7 @@
         document.getElementById('btn-cours-new-folder').onclick = () => {
             const t = prompt('Nom du dossier :');
             if (!t || !t.trim()) return;
-            const nf = { id: uid('fld'), type: 'folder', iconColor: '#eab308', title: t.trim(), collapsed: false, children: [] };
+            const nf = { id: uid('fld'), type: 'folder', iconColor: '#eab308', title: t.trim(), children: [] };
             getCoursTree().push(nf);
             selectedCoursId = nf.id;
             saveCoursTree();
@@ -2592,7 +2550,6 @@
             const nd = makeEmptyDoc(t.trim(), st);
             const target = findNode(getCoursTree(), selectedCoursId);
             if (target && target.type === 'folder') {
-                target.collapsed = false;
                 target.children = target.children || [];
                 target.children.push(nd);
             } else {
@@ -2613,7 +2570,6 @@
                 const pn = { id: uid('pdf'), type: 'pdf', iconColor: '#ef4444', title: f.name.replace(/\.pdf$/i, ''), pdfDataUrl: r.result };
                 const target = findNode(getCoursTree(), selectedCoursId);
                 if (target && target.type === 'folder') {
-                    target.collapsed = false;
                     target.children = target.children || [];
                     target.children.push(pn);
                 } else {
@@ -3152,10 +3108,7 @@
         }
         function showApp(p) {
             document.getElementById('header-greeting').textContent = `Bonjour ${p.name}`;
-            const motEl = document.getElementById('header-motivation');
-            const motTxt = (p.motivation && p.motivation.trim()) ? p.motivation.trim() : MOTIVATIONS[0];
-            motEl.textContent = motTxt;
-            motEl.style.display = 'block';
+            document.getElementById('header-motivation').textContent = p.motivation || '';
             document.getElementById('header-class').textContent = p.userClass || '';
             document.getElementById('header-school').textContent = p.school || '';
             document.getElementById('onboarding-screen').style.display = 'none';
