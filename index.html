@@ -403,6 +403,45 @@
             cursor: pointer;
         }
 
+        .symbol-menu-wrap {
+            position: relative;
+            display: inline-block;
+        }
+
+        .symbol-menu-popover {
+            display: none;
+            position: absolute;
+            top: 34px;
+            left: 0;
+            width: 268px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+            z-index: 250;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .symbol-menu-popover.open {
+            display: flex;
+        }
+
+        .symbol-menu-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 4px;
+        }
+
+        .symbol-menu-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            padding-top: 6px;
+            border-top: 1px solid var(--border-color);
+        }
+
         .workspace-layout {
             display: flex;
             flex: 1;
@@ -544,16 +583,6 @@
             flex-wrap: wrap;
             align-items: center;
             gap: 4px;
-        }
-
-        .lo-greek-bar {
-            background: #0f141d;
-            border-bottom: 1px solid var(--border-color);
-            padding: 5px 10px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 3px;
         }
 
         .greek-btn {
@@ -1790,6 +1819,24 @@
     </section>
 </div>
 
+<div class="fc-modal-backdrop" id="import-cours-backdrop">
+    <div class="fc-modal-card" style="max-width:440px;">
+        <h3>Importer dans Cours</h3>
+        <div class="form-group" style="margin:0;">
+            <label for="import-target-folder">Dossier de destination dans Cours</label>
+            <select id="import-target-folder"></select>
+        </div>
+        <div class="form-group" style="margin:0;">
+            <label for="import-new-folder-name">Ou créer un nouveau dossier direct</label>
+            <input id="import-new-folder-name" type="text" placeholder="Ex : Physique-Chimie">
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+            <button type="button" class="lo-btn" id="import-cours-cancel">Annuler</button>
+            <button type="button" class="lo-btn green" id="import-cours-confirm">Importer</button>
+        </div>
+    </div>
+</div>
+
 <div class="fc-modal-backdrop" id="fc-modal-backdrop">
     <div class="fc-modal-card">
         <h3 id="fc-modal-title">Nouvelle FlowCard</h3>
@@ -1923,14 +1970,15 @@
     }
 
     function createDefaultWorkspace(rootName, defaultDocStyle, defaultDocTitle) {
+        const rootId = uid("root");
         const docId = uid("doc");
         const pageId = uid("page");
         return {
             selectedId: docId,
-            expandedIds: ["root_root", "root_cours"],
+            expandedIds: [rootId],
             nodes: [
                 {
-                    id: "root_root",
+                    id: rootId,
                     parentId: null,
                     type: "folder",
                     name: rootName,
@@ -1940,18 +1988,8 @@
                     flashcards: []
                 },
                 {
-                    id: "root_cours",
-                    parentId: "root_root",
-                    type: "folder",
-                    name: "1. Cours",
-                    color: "#16a34a",
-                    docStyle: null,
-                    pages: [],
-                    flashcards: []
-                },
-                {
                     id: docId,
-                    parentId: defaultDocStyle === "flowbooks" ? "root_cours" : "root_root",
+                    parentId: rootId,
                     type: "doc",
                     name: defaultDocTitle,
                     color: defaultDocStyle === "flowbooks" ? "#16a34a" : "#38bdf8",
@@ -1982,8 +2020,8 @@
                 logoUrl: DEFAULT_LOGO_SRC
             },
             colors: { ...DEFAULT_COLORS },
-            notesWorkspace: createDefaultWorkspace("FlowNotes", "flownotes", "Bienvenue sur FlowNotes"),
-            coursWorkspace: createDefaultWorkspace("FlowBooks", "flowbooks", "Mon premier cours"),
+            notesWorkspace: createDefaultWorkspace("FlowNotes", "flownotes", "Nouvelle note"),
+            coursWorkspace: createDefaultWorkspace("Cours", "flowbooks", "Nouveau cours"),
             edt: {
                 selectedDay: "Lundi",
                 slots: [
@@ -2028,6 +2066,7 @@
     let revDeckOrder = [];
     let fcModalContext = null;
     let shapeModalContext = null;
+    let pendingImportDoc = null;
     let presentSlides = [];
     let presentIndex = 0;
 
@@ -2479,19 +2518,10 @@
         } else if (act === "new-doc") {
             const name = prompt("Titre du document :");
             if (!name || !name.trim()) return;
-            const coursFolder =
-                tabName === "cours"
-                    ? ws.nodes.find(function (n) {
-                          return n.id === "root_cours";
-                      })
-                    : null;
             const parentId =
                 sel && sel.type === "folder"
                     ? sel.id
-                    : (sel && sel.parentId) ||
-                      (coursFolder && coursFolder.id) ||
-                      (rootFallback && rootFallback.id) ||
-                      null;
+                    : (sel && sel.parentId) || (rootFallback && rootFallback.id) || null;
             const defaultStyle = tabName === "cours" ? "flowbooks" : "flownotes";
             const id = uid("doc");
             ws.nodes.push({
@@ -2525,11 +2555,13 @@
             saveData();
             renderWorkspace(tabName);
         } else if (act === "delete") {
-            if (!sel || sel.parentId === null || sel.id === "root_cours") {
-                alert("Ce dossier principal ne peut pas être supprimé.");
+            if (!sel) return;
+            if (sel.parentId === null) {
+                alert("Le dossier racine ne peut pas être supprimé.");
                 return;
             }
             if (!confirm("Supprimer « " + sel.name + " » ?")) return;
+            const parentOfDeleted = sel.parentId;
             const toRemove = new Set([sel.id]);
             let added = true;
             while (added) {
@@ -2544,22 +2576,69 @@
             ws.nodes = ws.nodes.filter(function (n) {
                 return !toRemove.has(n.id);
             });
-            ws.selectedId = (rootFallback && rootFallback.id) || (ws.nodes[0] && ws.nodes[0].id) || null;
+            const nextDoc = ws.nodes.find(function (n) {
+                return n.type === "doc" && isNodeVisibleInTab(tabName, n);
+            });
+            ws.selectedId = (nextDoc && nextDoc.id) || parentOfDeleted || (rootFallback && rootFallback.id) || null;
             saveData();
             renderWorkspace(tabName);
         }
     }
 
-    function sendNoteToCours(doc) {
+    function openImportToCoursModal(doc) {
+        pendingImportDoc = doc;
         const coursWs = getWorkspaceForTab("cours");
-        const targetParent =
-            coursWs.nodes.find(function (n) {
-                return n.id === "root_cours";
-            }) ||
+        const selectEl = document.getElementById("import-target-folder");
+        const newFolderInp = document.getElementById("import-new-folder-name");
+        selectEl.innerHTML = "";
+        newFolderInp.value = "";
+
+        (coursWs.nodes || [])
+            .filter(function (n) {
+                return n.type === "folder";
+            })
+            .forEach(function (fld) {
+                const opt = document.createElement("option");
+                opt.value = fld.id;
+                opt.textContent = fld.parentId === null ? fld.name + " (Racine)" : fld.name;
+                selectEl.appendChild(opt);
+            });
+
+        document.getElementById("import-cours-backdrop").classList.add("open");
+    }
+
+    function closeImportToCoursModal() {
+        pendingImportDoc = null;
+        document.getElementById("import-cours-backdrop").classList.remove("open");
+    }
+
+    function confirmImportToCours() {
+        if (!pendingImportDoc) return;
+        const doc = pendingImportDoc;
+        const coursWs = getWorkspaceForTab("cours");
+        const selectEl = document.getElementById("import-target-folder");
+        const newFolderName = document.getElementById("import-new-folder-name").value.trim();
+        const rootNode =
             coursWs.nodes.find(function (n) {
                 return n.parentId === null;
-            }) ||
-            coursWs.nodes[0];
+            }) || coursWs.nodes[0];
+
+        let destFolderId = selectEl.value || (rootNode && rootNode.id) || null;
+        if (newFolderName) {
+            const newFldId = uid("fld");
+            coursWs.nodes.push({
+                id: newFldId,
+                parentId: destFolderId,
+                type: "folder",
+                name: newFolderName,
+                color: "#2563eb",
+                docStyle: null,
+                pages: [],
+                flashcards: []
+            });
+            if (destFolderId) ensureExpanded(coursWs, destFolderId);
+            destFolderId = newFldId;
+        }
 
         const newDocId = uid("doc");
         const clonedPages = (doc.pages || []).map(function (p) {
@@ -2578,7 +2657,7 @@
 
         coursWs.nodes.push({
             id: newDocId,
-            parentId: targetParent ? targetParent.id : null,
+            parentId: destFolderId,
             type: "doc",
             name: doc.name,
             color: "#16a34a",
@@ -2598,9 +2677,10 @@
             flashcards: clonedCards
         });
 
-        if (targetParent) ensureExpanded(coursWs, targetParent.id);
+        if (destFolderId) ensureExpanded(coursWs, destFolderId);
         coursWs.selectedId = newDocId;
         saveData();
+        closeImportToCoursModal();
         switchTab("cours");
     }
 
@@ -2892,9 +2972,17 @@
             '<span class="lo-sep"></span>' +
             '<button type="button" class="lo-btn" data-cmd="superscript">x<sup>2</sup></button>' +
             '<button type="button" class="lo-btn" data-cmd="subscript">x<sub>2</sub></button>' +
+            '<div class="symbol-menu-wrap">' +
+            '<button type="button" class="lo-btn" id="symbol-menu-toggle">Ω Symboles ▾</button>' +
+            '<div class="symbol-menu-popover" id="symbol-menu-popover">' +
+            '<div class="symbol-menu-grid" id="symbol-grid-' + tabName + '"></div>' +
+            '<div class="symbol-menu-actions">' +
             '<button type="button" class="lo-btn" id="sci-pow10-btn">×10<sup>n</sup></button>' +
             '<button type="button" class="lo-btn" id="sci-neg10-btn">×10<sup>-n</sup></button>' +
             '<button type="button" class="lo-btn" id="sci-latex-btn">f(x) LaTeX</button>' +
+            "</div>" +
+            "</div>" +
+            "</div>" +
             '<span class="lo-sep"></span>' +
             '<button type="button" class="lo-btn bic-preset" data-bic="#0f172a"><span class="bic-dot" style="background:#0f172a"></span>Noir</button>' +
             '<button type="button" class="lo-btn bic-preset" data-bic="#1d4ed8"><span class="bic-dot" style="background:#2563eb"></span>Bleu</button>' +
@@ -2929,10 +3017,11 @@
                 ? '<span class="lo-sep"></span><button type="button" class="lo-btn" id="draw-toggle-btn">Crayon</button><input type="color" id="draw-color" value="#1d4ed8"><button type="button" class="lo-btn red" id="draw-clear-btn">Effacer dessin</button>'
                 : "") +
             "</div>" +
-            '<div class="lo-greek-bar" id="greek-bar-' + tabName + '"><span style="font-size:0.72rem;color:var(--text-muted);font-weight:700;margin-right:4px;">Symboles :</span></div>' +
             '<div class="lo-desk" id="desk-' + tabName + '"></div>';
 
-        const greekBar = document.getElementById("greek-bar-" + tabName);
+        const symToggle = document.getElementById("symbol-menu-toggle");
+        const symPopover = document.getElementById("symbol-menu-popover");
+        const symGrid = document.getElementById("symbol-grid-" + tabName);
         GREEK_CHARS.forEach(function (sym) {
             const b = document.createElement("button");
             b.type = "button";
@@ -2942,7 +3031,11 @@
                 insertHtmlAtSelection(escapeHtml(sym));
                 saveData();
             });
-            greekBar.appendChild(b);
+            symGrid.appendChild(b);
+        });
+        symToggle.addEventListener("click", function (e) {
+            e.stopPropagation();
+            symPopover.classList.toggle("open");
         });
 
         const desk = document.getElementById("desk-" + tabName);
@@ -3209,7 +3302,8 @@
                 pageRefs.forEach(function (p) {
                     p.pageObj.html = p.editable.innerHTML;
                 });
-                sendNoteToCours(doc);
+                saveData();
+                openImportToCoursModal(doc);
             });
         }
 
@@ -4026,6 +4120,17 @@
     }
 
     function bindEvents() {
+        document.addEventListener("click", function (e) {
+            if (!e.target.closest || !e.target.closest(".symbol-menu-wrap")) {
+                document.querySelectorAll(".symbol-menu-popover.open").forEach(function (p) {
+                    p.classList.remove("open");
+                });
+            }
+        });
+
+        document.getElementById("import-cours-cancel").addEventListener("click", closeImportToCoursModal);
+        document.getElementById("import-cours-confirm").addEventListener("click", confirmImportToCours);
+
         document.getElementById("onboarding-form").addEventListener("submit", function (e) {
             e.preventDefault();
             appData.profile.name = document.getElementById("ob-name").value.trim();
