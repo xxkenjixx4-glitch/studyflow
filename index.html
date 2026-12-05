@@ -1214,10 +1214,6 @@
             font-size: 0.82rem;
         }
 
-        .suggestion-pill.ok {
-            border-left-color: #246b4a;
-        }
-
         .timer-card {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
@@ -1550,11 +1546,26 @@
                     <h3>Emploi du temps de la semaine</h3>
                     <div class="edt-day-tabs" id="edt-day-tabs"></div>
                     <form id="edt-add-form" class="edt-form-grid">
-                        <div class="form-group" style="margin:0"><label>Jour</label><select id="edt-day"></select></div>
-                        <div class="form-group" style="margin:0"><label>Début</label><input id="edt-start" type="time" value="08:00" required></div>
-                        <div class="form-group" style="margin:0"><label>Fin</label><input id="edt-end" type="time" value="09:00" required></div>
-                        <div class="form-group" style="margin:0"><label>Matière</label><input id="edt-subject" type="text" placeholder="Ex : Maths" required></div>
-                        <div class="form-group" style="margin:0"><label>Couleur</label><input id="edt-color" type="color" value="#1e3a5f"></div>
+                        <div class="form-group" style="margin:0">
+                            <label for="edt-day">Jour</label>
+                            <select id="edt-day"></select>
+                        </div>
+                        <div class="form-group" style="margin:0">
+                            <label for="edt-start">Début</label>
+                            <input id="edt-start" type="time" value="08:00" required>
+                        </div>
+                        <div class="form-group" style="margin:0">
+                            <label for="edt-end">Fin</label>
+                            <input id="edt-end" type="time" value="09:00" required>
+                        </div>
+                        <div class="form-group" style="margin:0">
+                            <label for="edt-subject">Matière</label>
+                            <input id="edt-subject" type="text" placeholder="Ex : Maths" required>
+                        </div>
+                        <div class="form-group" style="margin:0">
+                            <label for="edt-color">Couleur</label>
+                            <input id="edt-color" type="color" value="#1e3a5f">
+                        </div>
                         <button type="submit" class="lo-btn accent" style="height:33px;">+ Ajouter</button>
                     </form>
                     <div class="edt-slot-list" id="edt-slot-list"></div>
@@ -1562,6 +1573,9 @@
 
                 <div class="edt-card">
                     <h3>Heures de cours (ajout / suppression)</h3>
+                    <p style="font-size:0.83rem;color:var(--text-muted);">
+                        Total calculé automatiquement à partir de ton EDT, avec ajustements manuels (+ ou -).
+                    </p>
                     <form id="hours-adjust-form" class="hours-adjust-row">
                         <input id="hours-subject" type="text" placeholder="Matière (Ex : Physique-Chimie)" required>
                         <input id="hours-delta" type="number" step="0.5" value="1" required>
@@ -1584,6 +1598,7 @@
                     <div class="reviser-section-title">Suggestions de révision</div>
                     <div id="revision-suggestions" class="suggestion-box"></div>
                 </div>
+
                 <div class="timer-card">
                     <div class="reviser-section-title" style="margin:0;">Minuteur de révision</div>
                     <div class="timer-display" id="timer-display">25:00</div>
@@ -1598,6 +1613,7 @@
                     </div>
                 </div>
             </aside>
+
             <main class="reviser-right">
                 <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
                     <select id="rev-deck-filter" class="lo-select">
@@ -1620,17 +1636,20 @@
                 <button type="button" class="trim-btn" data-trim="3">Trimestre 3</button>
                 <button type="button" class="trim-btn" data-trim="annual">Annuel</button>
             </div>
+
             <div class="suivi-grid-top">
                 <div class="suivi-card">
                     <h3 id="chart-title">Évolution des notes — Trimestre 1</h3>
                     <canvas id="grades-chart" class="chart-canvas" width="640" height="240"></canvas>
                     <div class="chart-legend" id="chart-legend"></div>
                 </div>
+
                 <div class="suivi-card">
                     <h3>Moyennes par matière</h3>
                     <div id="averages-summary" style="display:flex;flex-direction:column;gap:8px;"></div>
                 </div>
             </div>
+
             <div class="suivi-card">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
                     <h3 id="grades-table-title">Notes — Trimestre 1</h3>
@@ -1639,7 +1658,14 @@
                 <div style="overflow-x:auto;">
                     <table class="grades-table">
                         <thead>
-                            <tr><th>Matière</th><th>Note</th><th>Sur</th><th>Coeff.</th><th>Date</th><th>Action</th></tr>
+                            <tr>
+                                <th>Matière</th>
+                                <th>Note</th>
+                                <th>Sur</th>
+                                <th>Coeff.</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
                         </thead>
                         <tbody id="grades-tbody"></tbody>
                     </table>
@@ -1654,11 +1680,23 @@
                 <h3>Profil &amp; Logo</h3>
                 <form id="settings-profile-form">
                     <div class="settings-grid-2">
-                        <div class="form-group"><label>Prénom / Nom</label><input id="set-name" type="text" required></div>
-                        <div class="form-group"><label>Classe / Niveau</label><input id="set-class" type="text" required></div>
+                        <div class="form-group">
+                            <label for="set-name">Prénom / Nom</label>
+                            <input id="set-name" type="text" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="set-class">Classe / Niveau</label>
+                            <input id="set-class" type="text" required>
+                        </div>
                     </div>
-                    <div class="form-group"><label>Phrase de motivation</label><input id="set-motivation" type="text"></div>
-                    <div class="form-group"><label>URL / chemin image logo (vide = icône SVG intégrée)</label><input id="set-logo-url" type="text" placeholder="Laisser vide pour l'icône SVG"></div>
+                    <div class="form-group">
+                        <label for="set-motivation">Phrase de motivation</label>
+                        <input id="set-motivation" type="text">
+                    </div>
+                    <div class="form-group">
+                        <label for="set-logo-url">Chemin ou URL image logo (laisser vide pour le logo SVG intégré)</label>
+                        <input id="set-logo-url" type="text" placeholder="Ex : logo.png ou laisser vide">
+                    </div>
                     <button type="submit" class="lo-btn accent" style="height:34px;padding:0 14px;">Enregistrer le profil</button>
                 </form>
             </div>
@@ -1667,13 +1705,13 @@
                 <h3>Couleurs de l'interface</h3>
                 <div class="settings-grid-2">
                     <div class="color-row"><label>Fond principal</label><input type="color" data-css-var="--bg-main" value="#0b0e14"></div>
-                    <div class="color-row"><label>Menu 1</label><input type="color" data-css-var="--bg-menu-1" value="#131822"></div>
-                    <div class="color-row"><label>Menu 2</label><input type="color" data-css-var="--bg-menu-2" value="#111620"></div>
-                    <div class="color-row"><label>Cartes</label><input type="color" data-css-var="--bg-card" value="#131822"></div>
-                    <div class="color-row"><label>Champs</label><input type="color" data-css-var="--bg-input" value="#1b2230"></div>
-                    <div class="color-row"><label>Feuille</label><input type="color" data-css-var="--bg-sheet" value="#ffffff"></div>
+                    <div class="color-row"><label>Menu 1 (barre haute / explorateur)</label><input type="color" data-css-var="--bg-menu-1" value="#131822"></div>
+                    <div class="color-row"><label>Menu 2 (onglets / barre format)</label><input type="color" data-css-var="--bg-menu-2" value="#111620"></div>
+                    <div class="color-row"><label>Cartes et panneaux</label><input type="color" data-css-var="--bg-card" value="#131822"></div>
+                    <div class="color-row"><label>Champs et boutons</label><input type="color" data-css-var="--bg-input" value="#1b2230"></div>
+                    <div class="color-row"><label>Fond feuille</label><input type="color" data-css-var="--bg-sheet" value="#ffffff"></div>
                     <div class="color-row"><label>Texte feuille</label><input type="color" data-css-var="--text-sheet" value="#0f172a"></div>
-                    <div class="color-row"><label>Courbe notes</label><input type="color" data-css-var="--chart-color" value="#38bdf8"></div>
+                    <div class="color-row"><label>Courbe des notes</label><input type="color" data-css-var="--chart-color" value="#38bdf8"></div>
                 </div>
                 <div class="data-actions-row" style="margin-top:8px;">
                     <button type="button" class="lo-btn" id="reset-colors-btn">Réinitialiser les couleurs</button>
@@ -1681,10 +1719,22 @@
             </div>
 
             <div class="settings-card">
-                <h3>Synchronisation cloud (Supabase)</h3>
-                <div class="form-group"><label>URL du projet Supabase</label><input id="sb-url" type="text" placeholder="https://xxxx.supabase.co"></div>
-                <div class="form-group"><label>Clé publique anon key</label><input id="sb-key" type="password" placeholder="eyJ..."></div>
-                <div class="form-group"><label>Code de jumelage</label><input id="sb-pair-code" type="text" placeholder="Ex : eden-1ere"></div>
+                <h3>Synchronisation cloud temps réel (Supabase)</h3>
+                <p style="font-size:0.84rem;color:var(--text-muted);">
+                    Renseigne l'URL et la clé publique (anon key) de ton projet Supabase ainsi qu'un code de jumelage identique sur tes appareils.
+                </p>
+                <div class="form-group">
+                    <label for="sb-url">URL du projet Supabase</label>
+                    <input id="sb-url" type="text" placeholder="https://xxxx.supabase.co">
+                </div>
+                <div class="form-group">
+                    <label for="sb-key">Clé publique anon key</label>
+                    <input id="sb-key" type="password" placeholder="eyJ...">
+                </div>
+                <div class="form-group">
+                    <label for="sb-pair-code">Code de jumelage</label>
+                    <input id="sb-pair-code" type="text" placeholder="Ex : eden-1ere">
+                </div>
                 <div class="data-actions-row">
                     <button type="button" class="lo-btn green" id="sb-connect-btn">Jumeler et synchroniser</button>
                     <button type="button" class="lo-btn accent" id="sb-push-now-btn">Envoyer maintenant</button>
@@ -1709,18 +1759,18 @@
 
 <div class="fc-modal-backdrop" id="import-cours-backdrop">
     <div class="fc-modal-card" style="max-width:440px;">
-        <h3>Importer dans Cours</h3>
+        <h3>Envoyer ce document vers Cours</h3>
         <div class="form-group" style="margin:0;">
             <label for="import-target-folder">Dossier de destination dans Cours</label>
             <select id="import-target-folder"></select>
         </div>
         <div class="form-group" style="margin:0;">
-            <label for="import-new-folder-name">Ou créer un nouveau dossier direct</label>
+            <label for="import-new-folder-name">Ou créer un nouveau dossier directement</label>
             <input id="import-new-folder-name" type="text" placeholder="Ex : Physique-Chimie">
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
             <button type="button" class="lo-btn" id="import-cours-cancel">Annuler</button>
-            <button type="button" class="lo-btn green" id="import-cours-confirm">Importer</button>
+            <button type="button" class="lo-btn green" id="import-cours-confirm">Importer dans Cours</button>
         </div>
     </div>
 </div>
@@ -1728,19 +1778,37 @@
 <div class="fc-modal-backdrop" id="fc-modal-backdrop">
     <div class="fc-modal-card">
         <h3 id="fc-modal-title">Nouvelle FlowCard</h3>
-        <div class="form-group" style="margin:0;"><label>Question / Recto</label><textarea id="fc-input-q" rows="2"></textarea></div>
-        <div class="form-group" style="margin:0;"><label>Réponse / Verso</label><textarea id="fc-input-a" rows="3"></textarea></div>
-        <div class="form-group" style="margin:0;"><label>Options QCM (1 par ligne, optionnel)</label><textarea id="fc-input-qcm" rows="3"></textarea></div>
+        <div class="form-group" style="margin:0;">
+            <label for="fc-input-q">Question / Recto (notation scientifique et LaTeX $...$ supportés)</label>
+            <textarea id="fc-input-q" rows="2" placeholder="Ex : Calculer $E = \frac{1}{2}mv^2$ pour $m = 2 \times 10^3\text{ kg}$"></textarea>
+        </div>
+        <div class="form-group" style="margin:0;">
+            <label for="fc-input-a">Réponse / Verso</label>
+            <textarea id="fc-input-a" rows="3" placeholder="Ex : $E = 10^5\text{ J}$ ou 1,5 × 10^-3 mol"></textarea>
+        </div>
+        <div class="form-group" style="margin:0;">
+            <label for="fc-input-qcm">Options QCM (1 par ligne, la 1ère est la bonne réponse — optionnel)</label>
+            <textarea id="fc-input-qcm" rows="3" placeholder="Bonne réponse&#10;Mauvaise réponse 1&#10;Mauvaise réponse 2"></textarea>
+        </div>
         <div class="sci-live-preview">
-            <div class="sci-live-label">Aperçu direct</div>
+            <div class="sci-live-label">Aperçu direct du rendu</div>
             <div class="sci-live-box" id="fc-live-q"></div>
             <div class="sci-live-box" id="fc-live-a" style="opacity:0.9;"></div>
             <div class="sci-quick-bar" id="fc-sci-bar"></div>
         </div>
         <div class="fc-style-row">
-            <div class="form-group" style="margin:0;"><label>Fond carte</label><input id="fc-input-bg" type="color" value="#1b2230"></div>
-            <div class="form-group" style="margin:0;"><label>Texte carte</label><input id="fc-input-fg" type="color" value="#e2e8f0"></div>
-            <div class="form-group" style="margin:0;"><label>Bordure</label><input id="fc-input-border" type="color" value="#38bdf8"></div>
+            <div class="form-group" style="margin:0;">
+                <label for="fc-input-bg">Fond carte</label>
+                <input id="fc-input-bg" type="color" value="#1b2230">
+            </div>
+            <div class="form-group" style="margin:0;">
+                <label for="fc-input-fg">Texte carte</label>
+                <input id="fc-input-fg" type="color" value="#e2e8f0">
+            </div>
+            <div class="form-group" style="margin:0;">
+                <label for="fc-input-border">Bordure</label>
+                <input id="fc-input-border" type="color" value="#38bdf8">
+            </div>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
             <button type="button" class="lo-btn" id="fc-modal-cancel">Annuler</button>
@@ -1753,7 +1821,7 @@
     <div class="fc-modal-card" style="max-width:420px;">
         <h3>Mise en forme de la forme</h3>
         <div class="form-group" style="margin:0;">
-            <label>Type de forme</label>
+            <label for="shape-opt-type">Type de forme</label>
             <select id="shape-opt-type">
                 <option value="rect">Rectangle</option>
                 <option value="roundrect">Rectangle arrondi</option>
@@ -1763,12 +1831,21 @@
             </select>
         </div>
         <div class="fc-style-row">
-            <div class="form-group" style="margin:0;"><label>Remplissage</label><input id="shape-opt-fill" type="color" value="#38bdf8"></div>
-            <div class="form-group" style="margin:0;"><label>Contour</label><input id="shape-opt-stroke" type="color" value="#0f172a"></div>
-            <div class="form-group" style="margin:0;"><label>Épaisseur (px)</label><input id="shape-opt-width" type="number" min="1" max="16" value="2"></div>
+            <div class="form-group" style="margin:0;">
+                <label for="shape-opt-fill">Remplissage</label>
+                <input id="shape-opt-fill" type="color" value="#38bdf8">
+            </div>
+            <div class="form-group" style="margin:0;">
+                <label for="shape-opt-stroke">Contour</label>
+                <input id="shape-opt-stroke" type="color" value="#0f172a">
+            </div>
+            <div class="form-group" style="margin:0;">
+                <label for="shape-opt-width">Épaisseur (px)</label>
+                <input id="shape-opt-width" type="number" min="1" max="16" value="2">
+            </div>
         </div>
         <div class="form-group" style="margin:0;">
-            <label>Transparence remplissage (0 à 100 %)</label>
+            <label for="shape-opt-opacity">Transparence remplissage (0 à 100 %)</label>
             <input id="shape-opt-opacity" type="range" min="0" max="100" value="28">
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
@@ -1783,9 +1860,9 @@
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="badge badge-class" id="present-counter">Diapositive 1 / 1</span>
             <select id="present-transition-select" class="lo-select">
-                <option value="tr-fade">Fondu</option>
-                <option value="tr-slide">Glissement</option>
-                <option value="tr-zoom">Zoom</option>
+                <option value="tr-fade">Transition : Fondu</option>
+                <option value="tr-slide">Transition : Glissement</option>
+                <option value="tr-zoom">Transition : Zoom</option>
             </select>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
@@ -1828,18 +1905,16 @@
         return (prefix || "id") + "_" + Math.random().toString(36).slice(2, 9) + "_" + Date.now().toString(36);
     }
 
-    function createDefaultWorkspace(rootName, defaultDocStyle, defaultDocTitle) {
-        const rootId = uid("root");
+    function createDefaultWorkspace(defaultDocStyle, defaultDocTitle) {
         const docId = uid("doc");
         const pageId = uid("page");
         return {
             selectedId: docId,
-            expandedIds: [rootId],
+            expandedIds: [],
             nodes: [
-                { id: rootId, parentId: null, type: "folder", name: rootName, color: "#2563eb", docStyle: null, pages: [], flashcards: [] },
                 {
                     id: docId,
-                    parentId: rootId,
+                    parentId: null,
                     type: "doc",
                     name: defaultDocTitle,
                     color: defaultDocStyle === "flowbooks" ? "#16a34a" : "#38bdf8",
@@ -1851,20 +1926,77 @@
         };
     }
 
+    function normalizeWorkspace(ws, defaultStyle, defaultTitle) {
+        if (!ws || !Array.isArray(ws.nodes)) {
+            return createDefaultWorkspace(defaultStyle, defaultTitle);
+        }
+        const topNodes = ws.nodes.filter(function (n) { return n.parentId === null; });
+        if (topNodes.length === 1 && topNodes[0].type === "folder" && (topNodes[0].name === "FlowNotes" || topNodes[0].name === "Cours")) {
+            const oldRootId = topNodes[0].id;
+            ws.nodes = ws.nodes.filter(function (n) { return n.id !== oldRootId; });
+            ws.nodes.forEach(function (n) {
+                if (n.parentId === oldRootId) {
+                    n.parentId = null;
+                }
+            });
+            if (ws.selectedId === oldRootId) {
+                const firstDoc = ws.nodes.find(function (n) { return n.type === "doc"; });
+                ws.selectedId = (firstDoc && firstDoc.id) || (ws.nodes[0] && ws.nodes[0].id) || null;
+            }
+        }
+        return {
+            selectedId: ws.selectedId || (ws.nodes[0] && ws.nodes[0].id) || null,
+            expandedIds: Array.isArray(ws.expandedIds) ? ws.expandedIds : [],
+            nodes: ws.nodes
+        };
+    }
+
     function createDefaultData() {
         return {
-            profile: { name: "", classLevel: "", motivation: "", onboarded: false, logoUrl: "" },
+            profile: {
+                name: "",
+                classLevel: "",
+                motivation: "",
+                onboarded: false,
+                logoUrl: ""
+            },
             colors: { ...DEFAULT_COLORS },
-            notesWorkspace: createDefaultWorkspace("FlowNotes", "flownotes", "Nouvelle note"),
-            coursWorkspace: createDefaultWorkspace("Cours", "flowbooks", "Nouveau cours"),
+            notesWorkspace: createDefaultWorkspace("flownotes", "Nouvelle note"),
+            coursWorkspace: createDefaultWorkspace("flowbooks", "Nouveau cours"),
             edt: {
                 selectedDay: "Lundi",
-                slots: [{ id: uid("slot"), day: "Lundi", start: "08:30", end: "10:00", subject: "Mathématiques", color: "#2563eb" }],
+                slots: [
+                    {
+                        id: uid("slot"),
+                        day: "Lundi",
+                        start: "08:30",
+                        end: "10:00",
+                        subject: "Mathématiques",
+                        color: "#2563eb"
+                    }
+                ],
                 hoursAdjustments: []
             },
-            reviser: { mode: "flip", deckFilter: "__all__", timerSeconds: 25 * 60, timerRunning: false },
-            suivi: { activeTrimester: "1", grades: { "1": [], "2": [], "3": [] } },
-            cloud: { url: "", anonKey: "", pairCode: "", lastSync: null }
+            reviser: {
+                mode: "flip",
+                deckFilter: "__all__",
+                timerSeconds: 25 * 60,
+                timerRunning: false
+            },
+            suivi: {
+                activeTrimester: "1",
+                grades: {
+                    "1": [],
+                    "2": [],
+                    "3": []
+                }
+            },
+            cloud: {
+                url: "",
+                anonKey: "",
+                pairCode: "",
+                lastSync: null
+            }
         };
     }
 
@@ -1896,8 +2028,8 @@
                 ...parsed,
                 profile: { ...def.profile, ...(parsed.profile || {}) },
                 colors: { ...def.colors, ...(parsed.colors || {}) },
-                notesWorkspace: parsed.notesWorkspace || def.notesWorkspace,
-                coursWorkspace: parsed.coursWorkspace || def.coursWorkspace,
+                notesWorkspace: normalizeWorkspace(parsed.notesWorkspace, "flownotes", "Nouvelle note"),
+                coursWorkspace: normalizeWorkspace(parsed.coursWorkspace, "flowbooks", "Nouveau cours"),
                 edt: { ...def.edt, ...(parsed.edt || {}) },
                 reviser: { ...def.reviser, ...(parsed.reviser || {}) },
                 suivi: {
@@ -1919,7 +2051,9 @@
     function saveData(options) {
         const opts = options || {};
         lastLocalWriteAt = Date.now();
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        } catch (e) {}
         if (!opts.skipCloud && sbClient && appData.cloud && appData.cloud.pairCode) {
             scheduleCloudPush();
         }
@@ -1960,7 +2094,10 @@
         if (!el || typeof window.renderMathInElement !== "function") return;
         try {
             window.renderMathInElement(el, {
-                delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }],
+                delimiters: [
+                    { left: "$$", right: "$$", display: true },
+                    { left: "$", right: "$", display: false }
+                ],
                 throwOnError: false
             });
         } catch (e) {}
@@ -1981,7 +2118,9 @@
 
     function isNodeVisibleInTab(tabName, node) {
         if (!node) return false;
-        if (tabName === "notes" && node.type === "doc" && (node.docStyle || "flownotes") !== "flownotes") return false;
+        if (tabName === "notes" && node.type === "doc") {
+            return (node.docStyle || "flownotes") === "flownotes";
+        }
         return true;
     }
 
@@ -2000,12 +2139,21 @@
             badge.textContent = text;
             badge.classList.toggle("badge-class", state === "ok");
         }
-        if (statusText) statusText.textContent = text;
+        if (statusText) {
+            statusText.textContent = text;
+        }
     }
 
     function stopRealtimeSync() {
-        if (sbDebounceTimer) { clearTimeout(sbDebounceTimer); sbDebounceTimer = null; }
-        if (sbChannel && sbClient) { try { sbClient.removeChannel(sbChannel); } catch (e) {} }
+        if (sbDebounceTimer) {
+            clearTimeout(sbDebounceTimer);
+            sbDebounceTimer = null;
+        }
+        if (sbChannel && sbClient) {
+            try {
+                sbClient.removeChannel(sbChannel);
+            } catch (e) {}
+        }
         sbChannel = null;
         sbClient = null;
         setSyncBadge("Hors ligne", "off");
@@ -2017,12 +2165,30 @@
         const editing = active && (active.classList.contains("paper-editable") || active.tagName === "INPUT" || active.tagName === "TEXTAREA");
         if (!force && (isPushingLocal || editing || Date.now() - lastLocalWriteAt < 2500)) return;
         try {
-            const res = await sbClient.from("studyflow_sync").select("payload, updated_at").eq("pair_code", appData.cloud.pairCode).maybeSingle();
-            if (res.error) { setSyncBadge("Erreur sync", "err"); return; }
+            const res = await sbClient
+                .from("studyflow_sync")
+                .select("payload, updated_at")
+                .eq("pair_code", appData.cloud.pairCode)
+                .maybeSingle();
+            if (res.error) {
+                setSyncBadge("Erreur sync", "err");
+                return;
+            }
             if (res.data && res.data.payload) {
                 const remote = res.data.payload;
                 const def = createDefaultData();
-                appData = { ...def, ...remote, profile: { ...def.profile, ...(remote.profile || {}), onboarded: true }, colors: { ...DEFAULT_COLORS, ...(remote.colors || {}) }, cloud: { ...appData.cloud, lastSync: res.data.updated_at || new Date().toISOString() } };
+                appData = {
+                    ...def,
+                    ...remote,
+                    profile: { ...def.profile, ...(remote.profile || {}), onboarded: true },
+                    colors: { ...DEFAULT_COLORS, ...(remote.colors || {}) },
+                    notesWorkspace: normalizeWorkspace(remote.notesWorkspace, "flownotes", "Nouvelle note"),
+                    coursWorkspace: normalizeWorkspace(remote.coursWorkspace, "flowbooks", "Nouveau cours"),
+                    cloud: {
+                        ...appData.cloud,
+                        lastSync: res.data.updated_at || new Date().toISOString()
+                    }
+                };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
                 applyColors();
                 renderHeader();
@@ -2034,18 +2200,36 @@
                 renderSettingsForm();
                 setSyncBadge("Synchronisé", "ok");
             }
-        } catch (e) { setSyncBadge("Erreur réseau", "err"); }
+        } catch (e) {
+            setSyncBadge("Erreur réseau", "err");
+        }
     }
 
     async function pushToCloud() {
         if (!sbClient || !appData.cloud.pairCode) return;
         isPushingLocal = true;
         try {
-            const payloadToSave = { ...appData, cloud: { url: "", anonKey: "", pairCode: "", lastSync: null } };
-            const res = await sbClient.from("studyflow_sync").upsert({ pair_code: appData.cloud.pairCode, payload: payloadToSave, updated_at: new Date().toISOString() }, { onConflict: "pair_code" });
-            setSyncBadge(res.error ? "Erreur envoi" : "Synchronisé", res.error ? "err" : "ok");
-        } catch (e) { setSyncBadge("Erreur envoi", "err"); }
-        finally { setTimeout(function () { isPushingLocal = false; }, 600); }
+            const payloadToSave = {
+                ...appData,
+                cloud: { url: "", anonKey: "", pairCode: "", lastSync: null }
+            };
+            const res = await sbClient
+                .from("studyflow_sync")
+                .upsert({
+                    pair_code: appData.cloud.pairCode,
+                    payload: payloadToSave,
+                    updated_at: new Date().toISOString()
+                }, { onConflict: "pair_code" });
+            if (res.error) {
+                setSyncBadge("Erreur envoi", "err");
+            } else {
+                setSyncBadge("Synchronisé", "ok");
+            }
+        } catch (e) {
+            setSyncBadge("Erreur envoi", "err");
+        } finally {
+            setTimeout(function () { isPushingLocal = false; }, 600);
+        }
     }
 
     function scheduleCloudPush() {
@@ -2058,26 +2242,52 @@
         const url = (appData.cloud.url || "").trim();
         const key = (appData.cloud.anonKey || "").trim();
         const pairCode = (appData.cloud.pairCode || "").trim();
-        if (!url || !key || !pairCode || !window.supabase) { setSyncBadge("Hors ligne", "off"); return; }
+        if (!url || !key || !pairCode || !window.supabase) {
+            setSyncBadge("Hors ligne", "off");
+            return;
+        }
         try {
             sbClient = window.supabase.createClient(url, key);
             setSyncBadge("Connecté (" + pairCode + ")", "ok");
-            sbChannel = sbClient.channel("studyflow_" + pairCode).on("postgres_changes", { event: "*", schema: "public", table: "studyflow_sync", filter: "pair_code=eq." + pairCode }, function () { pullFromCloud(false); }).subscribe();
+            sbChannel = sbClient
+                .channel("studyflow_" + pairCode)
+                .on("postgres_changes", {
+                    event: "*",
+                    schema: "public",
+                    table: "studyflow_sync",
+                    filter: "pair_code=eq." + pairCode
+                }, function () {
+                    pullFromCloud(false);
+                })
+                .subscribe();
             if (autoPull) pullFromCloud(true);
-        } catch (e) { setSyncBadge("Config invalide", "err"); }
+        } catch (e) {
+            setSyncBadge("Config invalide", "err");
+        }
     }
 
     function buildNodeIconSvg(type, color) {
         const c = color || (type === "folder" ? "#2563eb" : "#38bdf8");
         if (type === "folder") {
-            return '<svg class="node-icon-svg" viewBox="0 0 24 24" fill="none"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H9.6L11.6 6.2H18.5A2.5 2.5 0 0 1 21 8.7V17.5A2.5 2.5 0 0 1 18.5 20H5.5A2.5 2.5 0 0 1 3 17.5V6.5Z" fill="' + c + '" fill-opacity="0.28" stroke="' + c + '" stroke-width="1.8"/></svg>';
+            return '<svg class="node-icon-svg" viewBox="0 0 24 24" fill="none">' +
+                '<path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H9.6L11.6 6.2H18.5A2.5 2.5 0 0 1 21 8.7V17.5A2.5 2.5 0 0 1 18.5 20H5.5A2.5 2.5 0 0 1 3 17.5V6.5Z" fill="' + c + '" fill-opacity="0.28" stroke="' + c + '" stroke-width="1.8"/>' +
+                '</svg>';
         }
-        return '<svg class="node-icon-svg" viewBox="0 0 24 24" fill="none"><path d="M6 3.5H14.5L19 8V20.5H6V3.5Z" fill="' + c + '" fill-opacity="0.2" stroke="' + c + '" stroke-width="1.8"/><path d="M14.5 3.5V8H19" stroke="' + c + '" stroke-width="1.8"/></svg>';
+        return '<svg class="node-icon-svg" viewBox="0 0 24 24" fill="none">' +
+            '<path d="M6 3.5H14.5L19 8V20.5H6V3.5Z" fill="' + c + '" fill-opacity="0.2" stroke="' + c + '" stroke-width="1.8"/>' +
+            '<path d="M14.5 3.5V8H19" stroke="' + c + '" stroke-width="1.8"/>' +
+            '</svg>';
     }
 
     function getSelectedNode(tabName, ws) {
         if (!ws || !Array.isArray(ws.nodes)) return null;
-        return ws.nodes.find(function (n) { return n.id === ws.selectedId && isNodeVisibleInTab(tabName, n); }) || ws.nodes.find(function (n) { return n.type === "doc" && isNodeVisibleInTab(tabName, n); }) || null;
+        const found = ws.nodes.find(function (n) {
+            return n.id === ws.selectedId && isNodeVisibleInTab(tabName, n);
+        });
+        if (found) return found;
+        return ws.nodes.find(function (n) {
+            return n.type === "doc" && isNodeVisibleInTab(tabName, n);
+        }) || null;
     }
 
     function ensureExpanded(ws, nodeId) {
@@ -2089,6 +2299,7 @@
         const container = document.getElementById(tabName === "cours" ? "cours-workspace" : "notes-workspace");
         const ws = getWorkspaceForTab(tabName);
         if (!container || !ws) return;
+
         container.innerHTML =
             '<aside class="left-explorer">' +
             '<div class="explorer-bar">' +
@@ -2105,7 +2316,9 @@
         renderEditor(tabName, ws);
 
         container.querySelectorAll(".explorer-bar button").forEach(function (btn) {
-            btn.addEventListener("click", function () { handleExplorerAction(tabName, btn.getAttribute("data-act")); });
+            btn.addEventListener("click", function () {
+                handleExplorerAction(tabName, btn.getAttribute("data-act"));
+            });
         });
     }
 
@@ -2125,62 +2338,79 @@
         }
 
         function appendChildren(parentId, targetContainer) {
-            ws.nodes.filter(function (n) { return n.parentId === parentId && isNodeVisibleInTab(tabName, n); }).forEach(function (node) {
-                const nodeWrap = document.createElement("div");
-                nodeWrap.className = "tree-node";
-                const row = document.createElement("div");
-                row.className = "tree-row" + (ws.selectedId === node.id ? " selected" : "");
-                const hasKids = node.type === "folder" ? hasVisibleDescendant(node.id) : ws.nodes.some(function (c) { return c.parentId === node.id && isNodeVisibleInTab(tabName, c); });
+            ws.nodes
+                .filter(function (n) { return n.parentId === parentId && isNodeVisibleInTab(tabName, n); })
+                .forEach(function (node) {
+                    const nodeWrap = document.createElement("div");
+                    nodeWrap.className = "tree-node";
 
-                if (hasKids) {
-                    const isExp = expandedSet.has(node.id);
-                    const tBtn = document.createElement("button");
-                    tBtn.type = "button";
-                    tBtn.className = "tree-toggle-btn";
-                    tBtn.textContent = isExp ? "▾" : "▸";
-                    tBtn.addEventListener("click", function (ev) {
-                        ev.stopPropagation();
-                        if (expandedSet.has(node.id)) expandedSet.delete(node.id);
-                        else expandedSet.add(node.id);
-                        ws.expandedIds = Array.from(expandedSet);
+                    const row = document.createElement("div");
+                    row.className = "tree-row" + (ws.selectedId === node.id ? " selected" : "");
+
+                    const hasKids = node.type === "folder"
+                        ? hasVisibleDescendant(node.id)
+                        : ws.nodes.some(function (c) { return c.parentId === node.id && isNodeVisibleInTab(tabName, c); });
+
+                    if (hasKids) {
+                        const isExp = expandedSet.has(node.id);
+                        const tBtn = document.createElement("button");
+                        tBtn.type = "button";
+                        tBtn.className = "tree-toggle-btn";
+                        tBtn.textContent = isExp ? "▾" : "▸";
+                        tBtn.addEventListener("click", function (ev) {
+                            ev.stopPropagation();
+                            if (expandedSet.has(node.id)) expandedSet.delete(node.id);
+                            else expandedSet.add(node.id);
+                            ws.expandedIds = Array.from(expandedSet);
+                            saveData();
+                            renderTree(tabName, ws);
+                        });
+                        row.appendChild(tBtn);
+                    } else {
+                        const sp = document.createElement("span");
+                        sp.className = "tree-toggle-spacer";
+                        row.appendChild(sp);
+                    }
+
+                    const iconSpan = document.createElement("span");
+                    iconSpan.innerHTML = buildNodeIconSvg(node.type, node.color);
+                    row.appendChild(iconSpan.firstChild);
+
+                    const label = document.createElement("span");
+                    label.className = "tree-label";
+                    label.textContent = node.name;
+                    row.appendChild(label);
+
+                    const colorInp = document.createElement("input");
+                    colorInp.type = "color";
+                    colorInp.className = "node-color-picker";
+                    colorInp.value = node.color || (node.type === "folder" ? "#2563eb" : "#38bdf8");
+                    colorInp.addEventListener("click", function (ev) { ev.stopPropagation(); });
+                    colorInp.addEventListener("input", function () {
+                        node.color = colorInp.value;
                         saveData();
                         renderTree(tabName, ws);
                     });
-                    row.appendChild(tBtn);
-                } else {
-                    const sp = document.createElement("span");
-                    sp.className = "tree-toggle-spacer";
-                    row.appendChild(sp);
-                }
+                    row.appendChild(colorInp);
 
-                const iconSpan = document.createElement("span");
-                iconSpan.innerHTML = buildNodeIconSvg(node.type, node.color);
-                row.appendChild(iconSpan.firstChild);
+                    row.addEventListener("click", function () {
+                        ws.selectedId = node.id;
+                        saveData();
+                        renderTree(tabName, ws);
+                        renderEditor(tabName, ws);
+                    });
 
-                const label = document.createElement("span");
-                label.className = "tree-label";
-                label.textContent = node.name;
-                row.appendChild(label);
+                    nodeWrap.appendChild(row);
 
-                const colorInp = document.createElement("input");
-                colorInp.type = "color";
-                colorInp.className = "node-color-picker";
-                colorInp.value = node.color || (node.type === "folder" ? "#2563eb" : "#38bdf8");
-                colorInp.addEventListener("click", function (ev) { ev.stopPropagation(); });
-                colorInp.addEventListener("input", function () { node.color = colorInp.value; saveData(); renderTree(tabName, ws); });
-                row.appendChild(colorInp);
+                    if (hasKids && expandedSet.has(node.id)) {
+                        const childBox = document.createElement("div");
+                        childBox.className = "tree-children";
+                        appendChildren(node.id, childBox);
+                        nodeWrap.appendChild(childBox);
+                    }
 
-                row.addEventListener("click", function () { ws.selectedId = node.id; saveData(); renderTree(tabName, ws); renderEditor(tabName, ws); });
-                nodeWrap.appendChild(row);
-
-                if (hasKids && expandedSet.has(node.id)) {
-                    const childBox = document.createElement("div");
-                    childBox.className = "tree-children";
-                    appendChildren(node.id, childBox);
-                    nodeWrap.appendChild(childBox);
-                }
-                targetContainer.appendChild(nodeWrap);
-            });
+                    targetContainer.appendChild(nodeWrap);
+                });
         }
 
         appendChildren(null, treeEl);
@@ -2188,15 +2418,25 @@
 
     function handleExplorerAction(tabName, act) {
         const ws = getWorkspaceForTab(tabName);
-        const sel = getSelectedNode(tabName, ws);
-        const rootFallback = ws.nodes.find(function (n) { return n.parentId === null; }) || ws.nodes[0];
+        const sel = ws.nodes.find(function (n) {
+            return n.id === ws.selectedId && isNodeVisibleInTab(tabName, n);
+        }) || null;
 
         if (act === "new-folder") {
             const name = prompt("Nom du dossier :");
             if (!name || !name.trim()) return;
-            const parentId = sel && sel.type === "folder" ? sel.id : (sel && sel.parentId) || (rootFallback && rootFallback.id) || null;
+            const parentId = sel && sel.type === "folder" ? sel.id : (sel && sel.parentId) || null;
             const id = uid("fld");
-            ws.nodes.push({ id: id, parentId: parentId, type: "folder", name: name.trim(), color: "#2563eb", docStyle: null, pages: [], flashcards: [] });
+            ws.nodes.push({
+                id: id,
+                parentId: parentId,
+                type: "folder",
+                name: name.trim(),
+                color: "#2563eb",
+                docStyle: null,
+                pages: [],
+                flashcards: []
+            });
             if (parentId) ensureExpanded(ws, parentId);
             ws.selectedId = id;
             saveData();
@@ -2204,10 +2444,19 @@
         } else if (act === "new-doc") {
             const name = prompt("Titre du document :");
             if (!name || !name.trim()) return;
-            const parentId = sel && sel.type === "folder" ? sel.id : (sel && sel.parentId) || (rootFallback && rootFallback.id) || null;
+            const parentId = sel && sel.type === "folder" ? sel.id : (sel && sel.parentId) || null;
             const defaultStyle = tabName === "cours" ? "flowbooks" : "flownotes";
             const id = uid("doc");
-            ws.nodes.push({ id: id, parentId: parentId, type: "doc", name: name.trim(), color: defaultStyle === "flowbooks" ? "#16a34a" : "#38bdf8", docStyle: defaultStyle, pages: [{ id: uid("page"), html: "<p></p>", drawData: "", lineMode: "none", lineGap: 24, lineColor: "#94a3b8" }], flashcards: [] });
+            ws.nodes.push({
+                id: id,
+                parentId: parentId,
+                type: "doc",
+                name: name.trim(),
+                color: defaultStyle === "flowbooks" ? "#16a34a" : "#38bdf8",
+                docStyle: defaultStyle,
+                pages: [{ id: uid("page"), html: "<p></p>", drawData: "", lineMode: "none", lineGap: 24, lineColor: "#94a3b8" }],
+                flashcards: []
+            });
             if (parentId) ensureExpanded(ws, parentId);
             ws.selectedId = id;
             saveData();
@@ -2221,20 +2470,22 @@
             renderWorkspace(tabName);
         } else if (act === "delete") {
             if (!sel) return;
-            if (sel.parentId === null) { alert("Le dossier racine ne peut pas être supprimé."); return; }
             if (!confirm("Supprimer « " + sel.name + " » ?")) return;
-            const parentOfDeleted = sel.parentId;
             const toRemove = new Set([sel.id]);
             let added = true;
             while (added) {
                 added = false;
                 ws.nodes.forEach(function (n) {
-                    if (n.parentId && toRemove.has(n.parentId) && !toRemove.has(n.id)) { toRemove.add(n.id); added = true; }
+                    if (n.parentId && toRemove.has(n.parentId) && !toRemove.has(n.id)) {
+                        toRemove.add(n.id);
+                        added = true;
+                    }
                 });
             }
             ws.nodes = ws.nodes.filter(function (n) { return !toRemove.has(n.id); });
             const nextDoc = ws.nodes.find(function (n) { return n.type === "doc" && isNodeVisibleInTab(tabName, n); });
-            ws.selectedId = (nextDoc && nextDoc.id) || parentOfDeleted || (rootFallback && rootFallback.id) || null;
+            const nextAny = ws.nodes.find(function (n) { return isNodeVisibleInTab(tabName, n); });
+            ws.selectedId = (nextDoc && nextDoc.id) || (nextAny && nextAny.id) || null;
             saveData();
             renderWorkspace(tabName);
         }
@@ -2245,12 +2496,12 @@
         const coursWs = getWorkspaceForTab("cours");
         const selectEl = document.getElementById("import-target-folder");
         const newFolderInp = document.getElementById("import-new-folder-name");
-        selectEl.innerHTML = "";
+        selectEl.innerHTML = '<option value="">Niveau supérieur (sans dossier)</option>';
         newFolderInp.value = "";
         (coursWs.nodes || []).filter(function (n) { return n.type === "folder"; }).forEach(function (fld) {
             const opt = document.createElement("option");
             opt.value = fld.id;
-            opt.textContent = fld.parentId === null ? fld.name + " (Racine)" : fld.name;
+            opt.textContent = fld.name;
             selectEl.appendChild(opt);
         });
         document.getElementById("import-cours-backdrop").classList.add("open");
@@ -2267,19 +2518,34 @@
         const coursWs = getWorkspaceForTab("cours");
         const selectEl = document.getElementById("import-target-folder");
         const newFolderName = document.getElementById("import-new-folder-name").value.trim();
-        const rootNode = coursWs.nodes.find(function (n) { return n.parentId === null; }) || coursWs.nodes[0];
-        let destFolderId = selectEl.value || (rootNode && rootNode.id) || null;
+        let destFolderId = selectEl.value || null;
 
         if (newFolderName) {
             const newFldId = uid("fld");
-            coursWs.nodes.push({ id: newFldId, parentId: destFolderId, type: "folder", name: newFolderName, color: "#2563eb", docStyle: null, pages: [], flashcards: [] });
+            coursWs.nodes.push({
+                id: newFldId,
+                parentId: destFolderId,
+                type: "folder",
+                name: newFolderName,
+                color: "#2563eb",
+                docStyle: null,
+                pages: [],
+                flashcards: []
+            });
             if (destFolderId) ensureExpanded(coursWs, destFolderId);
             destFolderId = newFldId;
         }
 
         const newDocId = uid("doc");
         const clonedPages = (doc.pages || []).map(function (p) {
-            return { id: uid("page"), html: p.html || "<p></p>", drawData: p.drawData || "", lineMode: p.lineMode || "lined", lineGap: p.lineGap || 24, lineColor: p.lineColor || "#94a3b8" };
+            return {
+                id: uid("page"),
+                html: p.html || "<p></p>",
+                drawData: p.drawData || "",
+                lineMode: p.lineMode || "lined",
+                lineGap: p.lineGap || 24,
+                lineColor: p.lineColor || "#94a3b8"
+            };
         });
         coursWs.nodes.push({
             id: newDocId,
@@ -2300,22 +2566,34 @@
 
     function getDocStyleMeta(doc) {
         const s = doc.docStyle || "flownotes";
-        if (s === "flowbooks") return { label: "FlowBooks", rings: true, isSlide: false, isDraw: false, bg: "#ffffff", fg: "#0f172a", border: "#cbd5e1" };
-        if (s === "flowpresents") return { label: "FlowPresents", rings: false, isSlide: true, isDraw: false, bg: "#ffffff", fg: "#0f172a", border: "#cbd5e1" };
-        if (s === "flowdesigns") return { label: "FlowDesigns", rings: false, isSlide: true, isDraw: true, bg: "#ffffff", fg: "#0f172a", border: "#cbd5e1" };
+        if (s === "flowbooks") {
+            return { label: "FlowBooks", rings: true, isSlide: false, isDraw: false, bg: "#ffffff", fg: "#0f172a", border: "#cbd5e1" };
+        }
+        if (s === "flowpresents") {
+            return { label: "FlowPresents", rings: false, isSlide: true, isDraw: false, bg: "#ffffff", fg: "#0f172a", border: "#cbd5e1" };
+        }
+        if (s === "flowdesigns") {
+            return { label: "FlowDesigns", rings: false, isSlide: true, isDraw: true, bg: "#ffffff", fg: "#0f172a", border: "#cbd5e1" };
+        }
         return { label: "FlowNotes", rings: false, isSlide: false, isDraw: false, bg: "#ffffff", fg: "#0f172a", border: "#cbd5e1" };
     }
 
     function insertHtmlAtSelection(html) {
         const sel = window.getSelection();
-        if (!sel || !sel.rangeCount) { document.execCommand("insertHTML", false, html); return; }
+        if (!sel || !sel.rangeCount) {
+            document.execCommand("insertHTML", false, html);
+            return;
+        }
         const range = sel.getRangeAt(0);
         range.deleteContents();
         const temp = document.createElement("div");
         temp.innerHTML = html;
         const frag = document.createDocumentFragment();
         let lastNode = null;
-        while (temp.firstChild) { lastNode = temp.firstChild; frag.appendChild(lastNode); }
+        while (temp.firstChild) {
+            lastNode = temp.firstChild;
+            frag.appendChild(lastNode);
+        }
         range.insertNode(frag);
         if (lastNode) {
             const afterRange = document.createRange();
@@ -2328,28 +2606,45 @@
 
     function applyOverlineToSelection() {
         const sel = window.getSelection();
-        if (!sel || !sel.rangeCount || sel.isCollapsed) { insertHtmlAtSelection('<span style="text-decoration:overline;">x</span>'); return; }
+        if (!sel || !sel.rangeCount || sel.isCollapsed) {
+            insertHtmlAtSelection('<span style="text-decoration:overline;">x</span>');
+            return;
+        }
         const range = sel.getRangeAt(0);
         const span = document.createElement("span");
         span.style.textDecoration = "overline";
-        try { range.surroundContents(span); }
-        catch (e) { insertHtmlAtSelection('<span style="text-decoration:overline;">' + escapeHtml(sel.toString()) + "</span>"); }
+        try {
+            range.surroundContents(span);
+        } catch (e) {
+            insertHtmlAtSelection('<span style="text-decoration:overline;">' + escapeHtml(sel.toString()) + "</span>");
+        }
     }
 
     function applyHighlightToSelection(color) {
-        try { document.execCommand("hiliteColor", false, color); }
-        catch (e) { document.execCommand("backColor", false, color); }
+        try {
+            document.execCommand("hiliteColor", false, color);
+        } catch (e) {
+            document.execCommand("backColor", false, color);
+        }
     }
 
     function attachShapeDrag(box, sheet, pageObj, onPersist) {
-        let startX = 0, startY = 0, origLeft = 0, origTop = 0, dragging = false;
+        let startX = 0;
+        let startY = 0;
+        let origLeft = 0;
+        let origTop = 0;
+        let dragging = false;
+
         box.addEventListener("pointerdown", function (e) {
-            if ((e.target && e.target.closest(".lo-media-tools")) || e.button !== 0) return;
+            if (e.target && e.target.closest(".lo-media-tools")) return;
+            if (e.button !== 0) return;
             dragging = true;
             box.classList.add("dragging");
             box.setPointerCapture(e.pointerId);
+
             const sheetRect = sheet.getBoundingClientRect();
             const boxRect = box.getBoundingClientRect();
+
             if (!box.classList.contains("is-free-pos")) {
                 origLeft = Math.max(8, boxRect.left - sheetRect.left);
                 origTop = Math.max(8, boxRect.top - sheetRect.top);
@@ -2361,22 +2656,30 @@
                 origLeft = parseFloat(box.style.left) || 0;
                 origTop = parseFloat(box.style.top) || 0;
             }
+
             startX = e.clientX;
             startY = e.clientY;
         });
+
         box.addEventListener("pointermove", function (e) {
             if (!dragging) return;
             const sheetRect = sheet.getBoundingClientRect();
             const boxRect = box.getBoundingClientRect();
-            box.style.left = Math.max(4, Math.min(Math.max(0, sheetRect.width - boxRect.width - 6), origLeft + (e.clientX - startX))) + "px";
-            box.style.top = Math.max(4, Math.min(Math.max(0, sheetRect.height - boxRect.height - 6), origTop + (e.clientY - startY))) + "px";
+            const maxLeft = Math.max(0, sheetRect.width - boxRect.width - 6);
+            const maxTop = Math.max(0, sheetRect.height - boxRect.height - 6);
+            const nextLeft = Math.max(4, Math.min(maxLeft, origLeft + (e.clientX - startX)));
+            const nextTop = Math.max(4, Math.min(maxTop, origTop + (e.clientY - startY)));
+            box.style.left = nextLeft + "px";
+            box.style.top = nextTop + "px";
         });
+
         const endDrag = function () {
             if (!dragging) return;
             dragging = false;
             box.classList.remove("dragging");
             if (typeof onPersist === "function") onPersist();
         };
+
         box.addEventListener("pointerup", endDrag);
         box.addEventListener("pointercancel", endDrag);
     }
@@ -2384,16 +2687,29 @@
     function buildShapeInnerHtml(type, fill, stroke, width, opacityPct) {
         const alpha = Math.max(0, Math.min(1, (Number(opacityPct) || 0) / 100));
         const sw = Number(width) || 2;
-        if (type === "circle") return '<svg viewBox="0 0 120 80"><ellipse cx="60" cy="40" rx="52" ry="32" fill="' + fill + '" fill-opacity="' + alpha + '" stroke="' + stroke + '" stroke-width="' + sw + '"/></svg>';
-        if (type === "triangle") return '<svg viewBox="0 0 120 80"><polygon points="60,8 110,72 10,72" fill="' + fill + '" fill-opacity="' + alpha + '" stroke="' + stroke + '" stroke-width="' + sw + '"/></svg>';
-        if (type === "roundrect") return '<svg viewBox="0 0 120 80"><rect x="8" y="8" width="104" height="64" rx="14" ry="14" fill="' + fill + '" fill-opacity="' + alpha + '" stroke="' + stroke + '" stroke-width="' + sw + '"/></svg>';
-        if (type === "line") return '<svg viewBox="0 0 120 80"><defs><marker id="arrHead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="' + stroke + '"/></marker></defs><line x1="10" y1="40" x2="108" y2="40" stroke="' + stroke + '" stroke-width="' + sw + '" marker-end="url(#arrHead)"/></svg>';
+        if (type === "circle") {
+            return '<svg viewBox="0 0 120 80"><ellipse cx="60" cy="40" rx="52" ry="32" fill="' + fill + '" fill-opacity="' + alpha + '" stroke="' + stroke + '" stroke-width="' + sw + '"/></svg>';
+        }
+        if (type === "triangle") {
+            return '<svg viewBox="0 0 120 80"><polygon points="60,8 110,72 10,72" fill="' + fill + '" fill-opacity="' + alpha + '" stroke="' + stroke + '" stroke-width="' + sw + '"/></svg>';
+        }
+        if (type === "roundrect") {
+            return '<svg viewBox="0 0 120 80"><rect x="8" y="8" width="104" height="64" rx="14" ry="14" fill="' + fill + '" fill-opacity="' + alpha + '" stroke="' + stroke + '" stroke-width="' + sw + '"/></svg>';
+        }
+        if (type === "line") {
+            return '<svg viewBox="0 0 120 80"><defs><marker id="arrHead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="' + stroke + '"/></marker></defs><line x1="10" y1="40" x2="108" y2="40" stroke="' + stroke + '" stroke-width="' + sw + '" marker-end="url(#arrHead)"/></svg>';
+        }
         return '<svg viewBox="0 0 120 80"><rect x="8" y="8" width="104" height="64" fill="' + fill + '" fill-opacity="' + alpha + '" stroke="' + stroke + '" stroke-width="' + sw + '"/></svg>';
     }
 
     function createShapeElement(type, opts) {
-        const t = type || "rect", o = opts || {};
-        const fill = o.fill || "#38bdf8", stroke = o.stroke || "#0f172a", width = o.width || 2, opacity = o.opacity != null ? o.opacity : 28;
+        const t = type || "rect";
+        const o = opts || {};
+        const fill = o.fill || "#38bdf8";
+        const stroke = o.stroke || "#0f172a";
+        const width = o.width || 2;
+        const opacity = o.opacity != null ? o.opacity : 28;
+
         const box = document.createElement("div");
         box.className = "lo-shape-box";
         box.setAttribute("data-shape-type", t);
@@ -2405,14 +2721,49 @@
 
         const tools = document.createElement("div");
         tools.className = "lo-media-tools";
-        const cfgBtn = document.createElement("button"); cfgBtn.type = "button"; cfgBtn.textContent = "⚙";
-        cfgBtn.addEventListener("click", function (e) { e.stopPropagation(); openShapeModal(box); });
-        const plusBtn = document.createElement("button"); plusBtn.type = "button"; plusBtn.textContent = "+";
-        plusBtn.addEventListener("click", function (e) { e.stopPropagation(); box.style.width = Math.min(420, (box.offsetWidth || 130) + 20) + "px"; box.style.height = Math.min(300, (box.offsetHeight || 82) + 14) + "px"; box.dispatchEvent(new CustomEvent("shape-changed", { bubbles: true })); });
-        const minusBtn = document.createElement("button"); minusBtn.type = "button"; minusBtn.textContent = "-";
-        minusBtn.addEventListener("click", function (e) { e.stopPropagation(); box.style.width = Math.max(44, (box.offsetWidth || 130) - 20) + "px"; box.style.height = Math.max(30, (box.offsetHeight || 82) - 14) + "px"; box.dispatchEvent(new CustomEvent("shape-changed", { bubbles: true })); });
-        const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.textContent = "✕";
-        delBtn.addEventListener("click", function (e) { e.stopPropagation(); const p = box.parentElement; box.remove(); if (p) p.dispatchEvent(new CustomEvent("shape-changed", { bubbles: true })); });
+
+        const cfgBtn = document.createElement("button");
+        cfgBtn.type = "button";
+        cfgBtn.textContent = "⚙";
+        cfgBtn.title = "Modifier la forme";
+        cfgBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            openShapeModal(box);
+        });
+
+        const plusBtn = document.createElement("button");
+        plusBtn.type = "button";
+        plusBtn.textContent = "+";
+        plusBtn.title = "Agrandir";
+        plusBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            box.style.width = Math.min(420, (box.offsetWidth || 130) + 20) + "px";
+            box.style.height = Math.min(300, (box.offsetHeight || 82) + 14) + "px";
+            box.dispatchEvent(new CustomEvent("shape-changed", { bubbles: true }));
+        });
+
+        const minusBtn = document.createElement("button");
+        minusBtn.type = "button";
+        minusBtn.textContent = "-";
+        minusBtn.title = "Réduire";
+        minusBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            box.style.width = Math.max(44, (box.offsetWidth || 130) - 20) + "px";
+            box.style.height = Math.max(30, (box.offsetHeight || 82) - 14) + "px";
+            box.dispatchEvent(new CustomEvent("shape-changed", { bubbles: true }));
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.textContent = "✕";
+        delBtn.title = "Supprimer";
+        delBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            const parent = box.parentElement;
+            box.remove();
+            if (parent) parent.dispatchEvent(new CustomEvent("shape-changed", { bubbles: true }));
+        });
+
         tools.append(cfgBtn, plusBtn, minusBtn, delBtn);
         box.appendChild(tools);
 
@@ -2440,12 +2791,24 @@
         document.getElementById("shape-modal-backdrop").classList.remove("open");
     }
 
+    function serializeSheetPage(pageRef) {
+        const cloneEditable = pageRef.editable.cloneNode(true);
+        pageRef.sheet.querySelectorAll(":scope > .lo-shape-box.is-free-pos").forEach(function (freeBox) {
+            cloneEditable.appendChild(freeBox.cloneNode(true));
+        });
+        pageRef.pageObj.html = cloneEditable.innerHTML;
+    }
+
     function renderEditor(tabName, ws) {
         const pane = document.getElementById("editor-" + tabName);
         if (!pane) return;
         const doc = getSelectedNode(tabName, ws);
         if (!doc || doc.type !== "doc") {
-            pane.innerHTML = '<div class="lo-desk"><div class="empty-desk-msg"><h3>Aucun document sélectionné</h3><p style="margin-top:8px;">Clique sur <strong>+ Document</strong> pour créer un document.</p></div></div>';
+            pane.innerHTML =
+                '<div class="lo-desk"><div class="empty-desk-msg">' +
+                '<h3>Aucun document sélectionné</h3>' +
+                '<p style="margin-top:8px;">Clique sur <strong>+ Document</strong> dans l\'explorateur pour créer un document.</p>' +
+                '</div></div>';
             return;
         }
         if (!Array.isArray(doc.pages) || doc.pages.length === 0) {
@@ -2461,7 +2824,7 @@
               '<option value="flowbooks" ' + (doc.docStyle === "flowbooks" ? "selected" : "") + '>FlowBooks (Cahier)</option>' +
               '<option value="flowpresents" ' + (doc.docStyle === "flowpresents" ? "selected" : "") + '>FlowPresents (Diapos)</option>' +
               '<option value="flowdesigns" ' + (doc.docStyle === "flowdesigns" ? "selected" : "") + '>FlowDesigns (Dessin)</option>' +
-              '<option value="flownotes" ' + (doc.docStyle === "flownotes" ? "selected" : "") + '>FlowNotes</option>' +
+              '<option value="flownotes" ' + (doc.docStyle === "flownotes" ? "selected" : "") + '>FlowNotes (Note)</option>' +
               '</select>';
 
         pane.innerHTML =
@@ -2479,48 +2842,66 @@
             '<button type="button" class="lo-btn accent" id="save-doc-btn">Enregistrer</button>' +
             '</div>' +
             '<div class="lo-format-toolbar">' +
-            '<select class="lo-select" id="fmt-font-family">' +
+            '<select class="lo-select" id="fmt-font-family" title="Police">' +
             '<option value="\'Liberation Serif\', Georgia, serif">Liberation Serif</option>' +
             '<option value="\'Liberation Sans\', Arial, sans-serif">Liberation Sans</option>' +
             '<option value="Inter, sans-serif">Inter</option>' +
             '<option value="\'Space Grotesk\', sans-serif">Space Grotesk</option>' +
             '<option value="monospace">Monospace</option>' +
             '</select>' +
-            '<select class="lo-select" id="fmt-font-size">' +
-            '<option value="1">10pt</option><option value="2">11pt</option><option value="3" selected>12pt</option><option value="4">14pt</option><option value="5">18pt</option><option value="6">24pt</option>' +
+            '<select class="lo-select" id="fmt-font-size" title="Taille">' +
+            '<option value="1">10pt</option><option value="2">11pt</option><option value="3" selected>12pt</option>' +
+            '<option value="4">14pt</option><option value="5">18pt</option><option value="6">24pt</option>' +
             '</select>' +
-            '<button type="button" class="lo-btn" data-cmd="bold"><b>G</b></button>' +
-            '<button type="button" class="lo-btn" data-cmd="italic"><i>I</i></button>' +
-            '<button type="button" class="lo-btn" data-cmd="underline"><u>S</u></button>' +
-            '<button type="button" class="lo-btn" data-cmd="strikeThrough"><s>B</s></button>' +
-            '<button type="button" class="lo-btn" id="fmt-overline-btn"><span style="text-decoration:overline;">x</span></button>' +
+            '<button type="button" class="lo-btn" data-cmd="bold" title="Gras"><b>G</b></button>' +
+            '<button type="button" class="lo-btn" data-cmd="italic" title="Italique"><i>I</i></button>' +
+            '<button type="button" class="lo-btn" data-cmd="underline" title="Souligné"><u>S</u></button>' +
+            '<button type="button" class="lo-btn" data-cmd="strikeThrough" title="Barré"><s>B</s></button>' +
+            '<button type="button" class="lo-btn" id="fmt-overline-btn" title="Surligner au-dessus"><span style="text-decoration:overline;">x</span></button>' +
             '<span class="lo-sep"></span>' +
-            '<button type="button" class="lo-btn" data-cmd="superscript">x<sup>2</sup></button>' +
-            '<button type="button" class="lo-btn" data-cmd="subscript">x<sub>2</sub></button>' +
+            '<button type="button" class="lo-btn" data-cmd="superscript" title="Exposant">x<sup>2</sup></button>' +
+            '<button type="button" class="lo-btn" data-cmd="subscript" title="Indice">x<sub>2</sub></button>' +
             '<div class="symbol-menu-wrap">' +
-            '<button type="button" class="lo-btn" id="symbol-menu-toggle">Ω Symboles ▾</button>' +
+            '<button type="button" class="lo-btn" id="symbol-menu-toggle" title="Symboles grecs et notation scientifique">Ω Symboles ▾</button>' +
             '<div class="symbol-menu-popover" id="symbol-menu-popover">' +
             '<div class="symbol-menu-grid" id="symbol-grid-' + tabName + '"></div>' +
             '<div class="symbol-menu-actions">' +
             '<button type="button" class="lo-btn" id="sci-pow10-btn">×10<sup>n</sup></button>' +
             '<button type="button" class="lo-btn" id="sci-neg10-btn">×10<sup>-n</sup></button>' +
             '<button type="button" class="lo-btn" id="sci-latex-btn">f(x) LaTeX</button>' +
-            '</div></div></div>' +
+            '</div>' +
+            '</div>' +
+            '</div>' +
             '<span class="lo-sep"></span>' +
-            '<button type="button" class="lo-btn bic-preset" data-bic="#0f172a"><span class="bic-dot" style="background:#0f172a"></span>Noir</button>' +
-            '<button type="button" class="lo-btn bic-preset" data-bic="#1d4ed8"><span class="bic-dot" style="background:#2563eb"></span>Bleu</button>' +
-            '<button type="button" class="lo-btn bic-preset" data-bic="#dc2626"><span class="bic-dot" style="background:#ef4444"></span>Rouge</button>' +
-            '<button type="button" class="lo-btn bic-preset" data-bic="#15803d"><span class="bic-dot" style="background:#22c55e"></span>Vert</button>' +
-            '<label class="lo-color-box">Encre<input type="color" id="fmt-fore-color" value="#0f172a"></label>' +
-            '<button type="button" class="lo-btn" id="fmt-hilite-btn"><span class="bic-dot" id="hilite-dot" style="background:#fde047"></span>Surligneur</button>' +
-            '<label class="lo-color-box">Fluores.<input type="color" id="fmt-hilite-color" value="#fde047"></label>' +
+            '<button type="button" class="lo-btn bic-preset" data-bic="#0f172a" title="Stylo Noir"><span class="bic-dot" style="background:#0f172a"></span>Noir</button>' +
+            '<button type="button" class="lo-btn bic-preset" data-bic="#1d4ed8" title="Stylo Bleu"><span class="bic-dot" style="background:#2563eb"></span>Bleu</button>' +
+            '<button type="button" class="lo-btn bic-preset" data-bic="#dc2626" title="Stylo Rouge"><span class="bic-dot" style="background:#ef4444"></span>Rouge</button>' +
+            '<button type="button" class="lo-btn bic-preset" data-bic="#15803d" title="Stylo Vert"><span class="bic-dot" style="background:#22c55e"></span>Vert</button>' +
+            '<label class="lo-color-box" title="Couleur libre">Encre<input type="color" id="fmt-fore-color" value="#0f172a"></label>' +
+            '<button type="button" class="lo-btn" id="fmt-hilite-btn" title="Surligner la sélection"><span class="bic-dot" id="hilite-dot" style="background:#fde047"></span>Surligneur</button>' +
+            '<label class="lo-color-box" title="Couleur du surligneur">Fluores.<input type="color" id="fmt-hilite-color" value="#fde047"></label>' +
             '<span class="lo-sep"></span>' +
-            '<select class="lo-select" id="fmt-line-mode"><option value="none">Sans lignes</option><option value="lined">Lignes cahier</option><option value="seyes">Grands carreaux</option><option value="grid">Quadrillage</option></select>' +
-            '<select class="lo-select" id="fmt-line-gap"><option value="20">20px</option><option value="24" selected>24px</option><option value="28">28px</option><option value="32">32px</option></select>' +
-            '<label class="lo-color-box">Lignes<input type="color" id="fmt-line-color" value="#94a3b8"></label>' +
+            '<select class="lo-select" id="fmt-line-mode" title="Lignes et quadrillage">' +
+            '<option value="none">Sans lignes</option>' +
+            '<option value="lined">Lignes cahier</option>' +
+            '<option value="seyes">Grands carreaux</option>' +
+            '<option value="grid">Quadrillage</option>' +
+            '</select>' +
+            '<select class="lo-select" id="fmt-line-gap" title="Écartement des lignes">' +
+            '<option value="20">20px</option>' +
+            '<option value="24" selected>24px</option>' +
+            '<option value="28">28px</option>' +
+            '<option value="32">32px</option>' +
+            '</select>' +
+            '<label class="lo-color-box" title="Couleur des lignes">Lignes<input type="color" id="fmt-line-color" value="#94a3b8"></label>' +
             '<span class="lo-sep"></span>' +
-            '<button type="button" class="lo-btn" data-shape="rect">▭</button><button type="button" class="lo-btn" data-shape="roundrect">▢</button><button type="button" class="lo-btn" data-shape="circle">○</button><button type="button" class="lo-btn" data-shape="triangle">△</button><button type="button" class="lo-btn" data-shape="line">→</button>' +
-            '<button type="button" class="lo-btn" id="ins-img-btn">Image</button><input type="file" id="ins-img-file" accept="image/*" style="display:none;">' +
+            '<button type="button" class="lo-btn" data-shape="rect" title="Rectangle">▭</button>' +
+            '<button type="button" class="lo-btn" data-shape="roundrect" title="Rectangle arrondi">▢</button>' +
+            '<button type="button" class="lo-btn" data-shape="circle" title="Cercle">○</button>' +
+            '<button type="button" class="lo-btn" data-shape="triangle" title="Triangle">△</button>' +
+            '<button type="button" class="lo-btn" data-shape="line" title="Flèche">→</button>' +
+            '<button type="button" class="lo-btn" id="ins-img-btn">Image</button>' +
+            '<input type="file" id="ins-img-file" accept="image/*" style="display:none;">' +
             (meta.isDraw ? '<span class="lo-sep"></span><button type="button" class="lo-btn" id="draw-toggle-btn">Crayon</button><input type="color" id="draw-color" value="#1d4ed8"><button type="button" class="lo-btn red" id="draw-clear-btn">Effacer dessin</button>' : '') +
             '</div>' +
             '<div class="lo-desk" id="desk-' + tabName + '"></div>';
@@ -2533,10 +2914,16 @@
             b.type = "button";
             b.className = "greek-btn";
             b.textContent = sym;
-            b.addEventListener("click", function () { insertHtmlAtSelection(escapeHtml(sym)); saveData(); });
+            b.addEventListener("click", function () {
+                insertHtmlAtSelection(escapeHtml(sym));
+                saveData();
+            });
             symGrid.appendChild(b);
         });
-        symToggle.addEventListener("click", function (e) { e.stopPropagation(); symPopover.classList.toggle("open"); });
+        symToggle.addEventListener("click", function (e) {
+            e.stopPropagation();
+            symPopover.classList.toggle("open");
+        });
 
         const desk = document.getElementById("desk-" + tabName);
         const pageRefs = [];
@@ -2552,21 +2939,38 @@
             if (meta.rings) {
                 const rings = document.createElement("div");
                 rings.className = "notebook-rings";
-                for (let r = 0; r < 14; r++) { const hole = document.createElement("div"); hole.className = "notebook-ring"; rings.appendChild(hole); }
+                for (let r = 0; r < 14; r++) {
+                    const hole = document.createElement("div");
+                    hole.className = "notebook-ring";
+                    rings.appendChild(hole);
+                }
                 sheet.appendChild(rings);
             }
 
             const stageWrap = document.createElement("div");
             stageWrap.className = "paper-stage-wrap";
-            const lMode = pageObj.lineMode || "none", lGap = pageObj.lineGap || 24, lColor = pageObj.lineColor || "#94a3b8";
+            const lMode = pageObj.lineMode || "none";
+            const lGap = pageObj.lineGap || 24;
+            const lColor = pageObj.lineColor || "#94a3b8";
             stageWrap.style.setProperty("--line-gap", lGap + "px");
             stageWrap.style.setProperty("--line-color", lColor);
-            if (lMode !== "none") stageWrap.classList.add("lines-" + lMode, "has-active-lines");
+            if (lMode !== "none") {
+                stageWrap.classList.add("lines-" + lMode, "has-active-lines");
+            }
 
             const editable = document.createElement("div");
             editable.className = "paper-editable";
             editable.contentEditable = "true";
             editable.innerHTML = pageObj.html || "<p></p>";
+
+            const refObj = {
+                pageObj: pageObj,
+                sheet: sheet,
+                stageWrap: stageWrap,
+                editable: editable,
+                canvas: null,
+                ctx: null
+            };
 
             editable.querySelectorAll(".lo-shape-box").forEach(function (shBox) {
                 const rebuilt = createShapeElement(shBox.getAttribute("data-shape-type") || "rect", {
@@ -2581,67 +2985,100 @@
                     rebuilt.classList.add("is-free-pos");
                     rebuilt.style.left = shBox.style.left;
                     rebuilt.style.top = shBox.style.top;
-                    shBox.replaceWith(rebuilt);
+                    shBox.remove();
                     sheet.appendChild(rebuilt);
                 } else {
                     shBox.replaceWith(rebuilt);
                 }
-                attachShapeDrag(rebuilt, sheet, pageObj, function () { pageObj.html = editable.innerHTML; saveData(); });
+                attachShapeDrag(rebuilt, sheet, pageObj, function () {
+                    serializeSheetPage(refObj);
+                    saveData();
+                });
             });
 
-            sheet.querySelectorAll(".lo-shape-box.is-free-pos").forEach(function (freeBox) {
-                attachShapeDrag(freeBox, sheet, pageObj, function () { pageObj.html = editable.innerHTML; saveData(); });
+            editable.addEventListener("input", function () {
+                serializeSheetPage(refObj);
+                saveData();
             });
 
-            editable.addEventListener("input", function () { pageObj.html = editable.innerHTML; saveData(); });
-            sheet.addEventListener("shape-changed", function () { pageObj.html = editable.innerHTML; saveData(); });
+            sheet.addEventListener("shape-changed", function () {
+                serializeSheetPage(refObj);
+                saveData();
+            });
+
             stageWrap.appendChild(editable);
 
-            let canvas = null, ctx = null;
             if (meta.isDraw) {
-                canvas = document.createElement("canvas");
+                const canvas = document.createElement("canvas");
                 canvas.className = "design-draw-canvas";
                 stageWrap.appendChild(canvas);
+                refObj.canvas = canvas;
                 requestAnimationFrame(function () {
                     canvas.width = stageWrap.clientWidth || 700;
                     canvas.height = stageWrap.clientHeight || 420;
-                    ctx = canvas.getContext("2d");
+                    const ctx = canvas.getContext("2d");
+                    refObj.ctx = ctx;
                     if (pageObj.drawData) {
                         const img = new Image();
                         img.onload = function () { ctx.drawImage(img, 0, 0, canvas.width, canvas.height); };
                         img.src = pageObj.drawData;
                     }
                 });
-                let drawing = false, lastX = 0, lastY = 0;
+                let drawing = false;
+                let lastX = 0;
+                let lastY = 0;
                 canvas.addEventListener("pointerdown", function (e) {
-                    if (!canvas.classList.contains("drawing-active") || !ctx) return;
-                    drawing = true; canvas.setPointerCapture(e.pointerId);
-                    const r = canvas.getBoundingClientRect(); lastX = e.clientX - r.left; lastY = e.clientY - r.top;
+                    if (!canvas.classList.contains("drawing-active") || !refObj.ctx) return;
+                    drawing = true;
+                    canvas.setPointerCapture(e.pointerId);
+                    const r = canvas.getBoundingClientRect();
+                    lastX = e.clientX - r.left;
+                    lastY = e.clientY - r.top;
                 });
                 canvas.addEventListener("pointermove", function (e) {
-                    if (!drawing || !ctx) return;
-                    const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-                    ctx.strokeStyle = (document.getElementById("draw-color") && document.getElementById("draw-color").value) || "#1d4ed8";
-                    ctx.lineWidth = 3; ctx.lineCap = "round";
-                    ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(x, y); ctx.stroke();
-                    lastX = x; lastY = y;
+                    if (!drawing || !refObj.ctx) return;
+                    const r = canvas.getBoundingClientRect();
+                    const x = e.clientX - r.left;
+                    const y = e.clientY - r.top;
+                    refObj.ctx.strokeStyle = (document.getElementById("draw-color") && document.getElementById("draw-color").value) || "#1d4ed8";
+                    refObj.ctx.lineWidth = 3;
+                    refObj.ctx.lineCap = "round";
+                    refObj.ctx.beginPath();
+                    refObj.ctx.moveTo(lastX, lastY);
+                    refObj.ctx.lineTo(x, y);
+                    refObj.ctx.stroke();
+                    lastX = x;
+                    lastY = y;
                 });
-                const stopDraw = function () { if (!drawing) return; drawing = false; if (canvas) pageObj.drawData = canvas.toDataURL("image/png"); saveData(); };
-                canvas.addEventListener("pointerup", stopDraw); canvas.addEventListener("pointercancel", stopDraw);
+                const stopDraw = function () {
+                    if (!drawing) return;
+                    drawing = false;
+                    if (refObj.canvas) pageObj.drawData = refObj.canvas.toDataURL("image/png");
+                    saveData();
+                };
+                canvas.addEventListener("pointerup", stopDraw);
+                canvas.addEventListener("pointercancel", stopDraw);
             }
 
             sheet.appendChild(stageWrap);
+
             const footer = document.createElement("div");
             footer.className = "paper-page-footer";
             footer.textContent = meta.label + " — Page " + (idx + 1) + " / " + doc.pages.length;
             sheet.appendChild(footer);
+
             desk.appendChild(sheet);
-            pageRefs.push({ pageObj: pageObj, sheet: sheet, stageWrap: stageWrap, editable: editable, canvas: canvas, ctx: ctx });
+            pageRefs.push(refObj);
         });
 
         const dock = document.createElement("div");
         dock.className = "fc-dock";
-        dock.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><strong>FlowCards de ce document (' + doc.flashcards.length + ')</strong><button type="button" class="lo-btn green" id="dock-new-fc-btn">+ Créer une FlowCard</button></div><div class="fc-grid" id="doc-fc-grid"></div>';
+        dock.innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+            '<strong>FlowCards de ce document (' + doc.flashcards.length + ')</strong>' +
+            '<button type="button" class="lo-btn green" id="dock-new-fc-btn">+ Créer une FlowCard</button>' +
+            '</div>' +
+            '<div class="fc-grid" id="doc-fc-grid"></div>';
         desk.appendChild(dock);
 
         const fcGrid = document.getElementById("doc-fc-grid");
@@ -2651,44 +3088,95 @@
             el.style.backgroundColor = card.bgColor || "#1b2230";
             el.style.color = card.textColor || "#e2e8f0";
             el.style.borderColor = card.borderColor || "#38bdf8";
-            el.innerHTML = '<div style="font-size:0.75rem;opacity:0.75;">Q</div><div>' + formatSciTextForDisplay(card.q) + '</div><div style="font-size:0.75rem;opacity:0.75;margin-top:4px;">R</div><div>' + formatSciTextForDisplay(card.a) + '</div>';
+            el.innerHTML =
+                '<div style="font-size:0.75rem;opacity:0.75;">Q</div>' +
+                '<div>' + formatSciTextForDisplay(card.q) + '</div>' +
+                '<div style="font-size:0.75rem;opacity:0.75;margin-top:4px;">R</div>' +
+                '<div>' + formatSciTextForDisplay(card.a) + '</div>';
             renderMathInElement(el);
 
             const actions = document.createElement("div");
             actions.className = "fc-card-actions";
-            const editBtn = document.createElement("button"); editBtn.type = "button"; editBtn.className = "lo-btn"; editBtn.textContent = "Modifier";
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "lo-btn";
+            editBtn.textContent = "Modifier";
             editBtn.addEventListener("click", function () { openFcModal(doc, card); });
-            const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "lo-btn red"; delBtn.textContent = "Suppr.";
-            delBtn.addEventListener("click", function () { doc.flashcards = doc.flashcards.filter(function (c) { return c.id !== card.id; }); saveData(); renderEditor(tabName, ws); renderReviserTab(); });
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "lo-btn red";
+            delBtn.textContent = "Suppr.";
+            delBtn.addEventListener("click", function () {
+                doc.flashcards = doc.flashcards.filter(function (c) { return c.id !== card.id; });
+                saveData();
+                renderEditor(tabName, ws);
+                renderReviserTab();
+            });
+
             actions.append(editBtn, delBtn);
             el.appendChild(actions);
             fcGrid.appendChild(el);
         });
 
-        document.getElementById("doc-title-input").addEventListener("change", function (e) { doc.name = e.target.value.trim() || doc.name; saveData(); renderTree(tabName, ws); });
-        document.getElementById("doc-style-select").addEventListener("change", function (e) { doc.docStyle = isNotesTab ? "flownotes" : e.target.value; saveData(); renderWorkspace(tabName); });
-        document.getElementById("add-page-btn").addEventListener("click", function () { doc.pages.push({ id: uid("page"), html: "<p></p>", drawData: "", lineMode: "none", lineGap: 24, lineColor: "#94a3b8" }); saveData(); renderEditor(tabName, ws); });
+        document.getElementById("doc-title-input").addEventListener("change", function (e) {
+            doc.name = e.target.value.trim() || doc.name;
+            saveData();
+            renderTree(tabName, ws);
+        });
+
+        document.getElementById("doc-style-select").addEventListener("change", function (e) {
+            doc.docStyle = isNotesTab ? "flownotes" : e.target.value;
+            saveData();
+            renderWorkspace(tabName);
+        });
+
+        document.getElementById("add-page-btn").addEventListener("click", function () {
+            doc.pages.push({ id: uid("page"), html: "<p></p>", drawData: "", lineMode: "none", lineGap: 24, lineColor: "#94a3b8" });
+            saveData();
+            renderEditor(tabName, ws);
+        });
+
         document.getElementById("dup-page-btn").addEventListener("click", function () {
             const first = doc.pages[0] || { html: "<p></p>", drawData: "", lineMode: "none", lineGap: 24, lineColor: "#94a3b8" };
-            doc.pages.push({ id: uid("page"), html: first.html, drawData: first.drawData || "", lineMode: first.lineMode || "none", lineGap: first.lineGap || 24, lineColor: first.lineColor || "#94a3b8" });
-            saveData(); renderEditor(tabName, ws);
+            doc.pages.push({
+                id: uid("page"),
+                html: first.html,
+                drawData: first.drawData || "",
+                lineMode: first.lineMode || "none",
+                lineGap: first.lineGap || 24,
+                lineColor: first.lineColor || "#94a3b8"
+            });
+            saveData();
+            renderEditor(tabName, ws);
         });
-        document.getElementById("del-page-btn").addEventListener("click", function () { if (doc.pages.length <= 1) { alert("Il faut au moins une page."); return; } doc.pages.pop(); saveData(); renderEditor(tabName, ws); });
+
+        document.getElementById("del-page-btn").addEventListener("click", function () {
+            if (doc.pages.length <= 1) {
+                alert("Il faut au moins une page.");
+                return;
+            }
+            doc.pages.pop();
+            saveData();
+            renderEditor(tabName, ws);
+        });
 
         const sendCoursBtn = document.getElementById("send-to-cours-btn");
         if (sendCoursBtn) {
             sendCoursBtn.addEventListener("click", function () {
-                pageRefs.forEach(function (p) { p.pageObj.html = p.editable.innerHTML; });
+                pageRefs.forEach(function (p) { serializeSheetPage(p); });
                 saveData();
                 openImportToCoursModal(doc);
             });
         }
 
         const presBtn = document.getElementById("present-start-btn");
-        if (presBtn) presBtn.addEventListener("click", function () { openPresentation(doc); });
+        if (presBtn) {
+            presBtn.addEventListener("click", function () { openPresentation(doc); });
+        }
 
         document.getElementById("save-doc-btn").addEventListener("click", function () {
-            pageRefs.forEach(function (p) { p.pageObj.html = p.editable.innerHTML; });
+            pageRefs.forEach(function (p) { serializeSheetPage(p); });
             saveData();
             alert("Document enregistré.");
         });
@@ -2697,25 +3185,66 @@
         document.getElementById("dock-new-fc-btn").addEventListener("click", function () { openFcModal(doc, null); });
 
         document.querySelectorAll(".lo-format-toolbar [data-cmd]").forEach(function (btn) {
-            btn.addEventListener("click", function () { document.execCommand(btn.getAttribute("data-cmd"), false, null); saveData(); });
+            btn.addEventListener("click", function () {
+                document.execCommand(btn.getAttribute("data-cmd"), false, null);
+                saveData();
+            });
         });
+
         document.getElementById("fmt-overline-btn").addEventListener("click", function () { applyOverlineToSelection(); saveData(); });
-        document.getElementById("sci-pow10-btn").addEventListener("click", function () { const exp = prompt("Exposant :", "3"); if (exp && exp.trim()) { insertHtmlAtSelection("× 10<sup>" + escapeHtml(exp.trim()) + "</sup>"); saveData(); } });
-        document.getElementById("sci-neg10-btn").addEventListener("click", function () { const exp = prompt("Exposant négatif :", "6"); if (exp && exp.trim()) { insertHtmlAtSelection("× 10<sup>-" + escapeHtml(exp.trim().replace(/^-+/, "")) + "</sup>"); saveData(); } });
-        document.getElementById("sci-latex-btn").addEventListener("click", function () { const expr = prompt("Formule LaTeX :", "\\frac{1}{2}mv^2"); if (expr && expr.trim()) { insertHtmlAtSelection("$" + expr.trim() + "$"); saveData(); } });
-        document.getElementById("fmt-font-family").addEventListener("change", function (e) { document.execCommand("fontName", false, e.target.value); saveData(); });
-        document.getElementById("fmt-font-size").addEventListener("change", function (e) { document.execCommand("fontSize", false, e.target.value); saveData(); });
+        document.getElementById("sci-pow10-btn").addEventListener("click", function () {
+            const exp = prompt("Exposant :", "3");
+            if (exp && exp.trim()) {
+                insertHtmlAtSelection("× 10<sup>" + escapeHtml(exp.trim()) + "</sup>");
+                saveData();
+            }
+        });
+        document.getElementById("sci-neg10-btn").addEventListener("click", function () {
+            const exp = prompt("Exposant négatif :", "6");
+            if (exp && exp.trim()) {
+                insertHtmlAtSelection("× 10<sup>-" + escapeHtml(exp.trim().replace(/^-+/, "")) + "</sup>");
+                saveData();
+            }
+        });
+        document.getElementById("sci-latex-btn").addEventListener("click", function () {
+            const expr = prompt("Formule LaTeX :", "\\frac{1}{2}mv^2");
+            if (expr && expr.trim()) {
+                insertHtmlAtSelection("$" + expr.trim() + "$");
+                saveData();
+            }
+        });
+
+        document.getElementById("fmt-font-family").addEventListener("change", function (e) {
+            document.execCommand("fontName", false, e.target.value);
+            saveData();
+        });
+
+        document.getElementById("fmt-font-size").addEventListener("change", function (e) {
+            document.execCommand("fontSize", false, e.target.value);
+            saveData();
+        });
 
         const foreInp = document.getElementById("fmt-fore-color");
-        foreInp.addEventListener("input", function () { document.execCommand("foreColor", false, foreInp.value); saveData(); });
+        foreInp.addEventListener("input", function () {
+            document.execCommand("foreColor", false, foreInp.value);
+            saveData();
+        });
         document.querySelectorAll(".bic-preset").forEach(function (btn) {
-            btn.addEventListener("click", function () { const c = btn.getAttribute("data-bic"); foreInp.value = c; document.execCommand("foreColor", false, c); saveData(); });
+            btn.addEventListener("click", function () {
+                const c = btn.getAttribute("data-bic");
+                foreInp.value = c;
+                document.execCommand("foreColor", false, c);
+                saveData();
+            });
         });
 
         const hiliteInp = document.getElementById("fmt-hilite-color");
         const hiliteDot = document.getElementById("hilite-dot");
         hiliteInp.addEventListener("input", function () { hiliteDot.style.background = hiliteInp.value; });
-        document.getElementById("fmt-hilite-btn").addEventListener("click", function () { applyHighlightToSelection(hiliteInp.value); saveData(); });
+        document.getElementById("fmt-hilite-btn").addEventListener("click", function () {
+            applyHighlightToSelection(hiliteInp.value);
+            saveData();
+        });
 
         const lineModeSel = document.getElementById("fmt-line-mode");
         const lineGapSel = document.getElementById("fmt-line-gap");
@@ -2727,13 +3256,19 @@
         }
 
         const applyLinesToAllPages = function () {
-            const mode = lineModeSel.value, gap = Number(lineGapSel.value) || 24, col = lineColorInp.value || "#94a3b8";
+            const mode = lineModeSel.value;
+            const gap = Number(lineGapSel.value) || 24;
+            const col = lineColorInp.value || "#94a3b8";
             pageRefs.forEach(function (p) {
-                p.pageObj.lineMode = mode; p.pageObj.lineGap = gap; p.pageObj.lineColor = col;
+                p.pageObj.lineMode = mode;
+                p.pageObj.lineGap = gap;
+                p.pageObj.lineColor = col;
                 p.stageWrap.style.setProperty("--line-gap", gap + "px");
                 p.stageWrap.style.setProperty("--line-color", col);
                 p.stageWrap.classList.remove("lines-lined", "lines-seyes", "lines-grid", "has-active-lines");
-                if (mode !== "none") p.stageWrap.classList.add("lines-" + mode, "has-active-lines");
+                if (mode !== "none") {
+                    p.stageWrap.classList.add("lines-" + mode, "has-active-lines");
+                }
             });
             saveData();
         };
@@ -2747,8 +3282,11 @@
                 if (!target) return;
                 const sh = createShapeElement(btn.getAttribute("data-shape"));
                 target.editable.appendChild(sh);
-                attachShapeDrag(sh, target.sheet, target.pageObj, function () { target.pageObj.html = target.editable.innerHTML; saveData(); });
-                target.pageObj.html = target.editable.innerHTML;
+                attachShapeDrag(sh, target.sheet, target.pageObj, function () {
+                    serializeSheetPage(target);
+                    saveData();
+                });
+                serializeSheetPage(target);
                 saveData();
             });
         });
@@ -2765,13 +3303,31 @@
                 const wrap = document.createElement("span");
                 wrap.className = "lo-media-item";
                 wrap.contentEditable = "false";
-                wrap.innerHTML = '<div class="lo-media-tools"><button type="button" class="img-p">+</button><button type="button" class="img-m">-</button><button type="button" class="img-d">✕</button></div><img src="' + reader.result + '" alt="">';
+                wrap.innerHTML =
+                    '<div class="lo-media-tools">' +
+                    '<button type="button" class="img-p">+</button>' +
+                    '<button type="button" class="img-m">-</button>' +
+                    '<button type="button" class="img-d">✕</button>' +
+                    '</div>' +
+                    '<img src="' + reader.result + '" alt="">';
                 const imgEl = wrap.querySelector("img");
-                wrap.querySelector(".img-p").addEventListener("click", function () { imgEl.style.width = Math.min(620, (imgEl.offsetWidth || 180) + 40) + "px"; target.pageObj.html = target.editable.innerHTML; saveData(); });
-                wrap.querySelector(".img-m").addEventListener("click", function () { imgEl.style.width = Math.max(60, (imgEl.offsetWidth || 180) - 40) + "px"; target.pageObj.html = target.editable.innerHTML; saveData(); });
-                wrap.querySelector(".img-d").addEventListener("click", function () { wrap.remove(); target.pageObj.html = target.editable.innerHTML; saveData(); });
+                wrap.querySelector(".img-p").addEventListener("click", function () {
+                    imgEl.style.width = Math.min(620, (imgEl.offsetWidth || 180) + 40) + "px";
+                    serializeSheetPage(target);
+                    saveData();
+                });
+                wrap.querySelector(".img-m").addEventListener("click", function () {
+                    imgEl.style.width = Math.max(60, (imgEl.offsetWidth || 180) - 40) + "px";
+                    serializeSheetPage(target);
+                    saveData();
+                });
+                wrap.querySelector(".img-d").addEventListener("click", function () {
+                    wrap.remove();
+                    serializeSheetPage(target);
+                    saveData();
+                });
                 target.editable.appendChild(wrap);
-                target.pageObj.html = target.editable.innerHTML;
+                serializeSheetPage(target);
                 saveData();
             };
             reader.readAsDataURL(file);
@@ -2781,16 +3337,29 @@
         if (meta.isDraw) {
             const drawBtn = document.getElementById("draw-toggle-btn");
             const clearBtn = document.getElementById("draw-clear-btn");
-            drawBtn.addEventListener("click", function () { const on = drawBtn.classList.toggle("is-on"); pageRefs.forEach(function (p) { if (p.canvas) p.canvas.classList.toggle("drawing-active", on); }); });
-            clearBtn.addEventListener("click", function () { pageRefs.forEach(function (p) { if (p.ctx && p.canvas) p.ctx.clearRect(0, 0, p.canvas.width, p.canvas.height); p.pageObj.drawData = ""; }); saveData(); });
+            drawBtn.addEventListener("click", function () {
+                const on = drawBtn.classList.toggle("is-on");
+                pageRefs.forEach(function (p) {
+                    if (p.canvas) p.canvas.classList.toggle("drawing-active", on);
+                });
+            });
+            clearBtn.addEventListener("click", function () {
+                pageRefs.forEach(function (p) {
+                    if (p.ctx && p.canvas) p.ctx.clearRect(0, 0, p.canvas.width, p.canvas.height);
+                    p.pageObj.drawData = "";
+                });
+                saveData();
+            });
         }
     }
 
     function updateFcLivePreview() {
-        const qBox = document.getElementById("fc-live-q"), aBox = document.getElementById("fc-live-a");
+        const qBox = document.getElementById("fc-live-q");
+        const aBox = document.getElementById("fc-live-a");
         qBox.innerHTML = "<strong>Question :</strong> " + (formatSciTextForDisplay(document.getElementById("fc-input-q").value) || "<em>Aperçu...</em>");
         aBox.innerHTML = "<strong>Réponse :</strong> " + (formatSciTextForDisplay(document.getElementById("fc-input-a").value) || "<em>Aperçu...</em>");
-        renderMathInElement(qBox); renderMathInElement(aBox);
+        renderMathInElement(qBox);
+        renderMathInElement(aBox);
     }
 
     function initFcSciBar() {
@@ -2798,11 +3367,17 @@
         if (!bar || bar.dataset.ready) return;
         bar.dataset.ready = "1";
         ["α", "β", "γ", "Δ", "μ", "π", "Ω", "× 10^3", "× 10^-6", "$...$"].forEach(function (t) {
-            const b = document.createElement("button"); b.type = "button"; b.className = "greek-btn"; b.textContent = t;
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "greek-btn";
+            b.textContent = t;
             b.addEventListener("click", function () {
-                const target = document.activeElement && document.activeElement.id === "fc-input-q" ? document.getElementById("fc-input-q") : document.getElementById("fc-input-a");
+                const target = document.activeElement && document.activeElement.id === "fc-input-q"
+                    ? document.getElementById("fc-input-q")
+                    : document.getElementById("fc-input-a");
                 target.value = (target.value || "") + (t === "$...$" ? "$\\frac{a}{b}$" : t);
-                target.focus(); updateFcLivePreview();
+                target.focus();
+                updateFcLivePreview();
             });
             bar.appendChild(b);
         });
@@ -2822,7 +3397,10 @@
         document.getElementById("fc-modal-backdrop").classList.add("open");
     }
 
-    function closeFcModal() { fcModalContext = null; document.getElementById("fc-modal-backdrop").classList.remove("open"); }
+    function closeFcModal() {
+        fcModalContext = null;
+        document.getElementById("fc-modal-backdrop").classList.remove("open");
+    }
 
     function openPresentation(doc) {
         presentSlides = (doc.pages || []).map(function (p) { return p.html || ""; });
@@ -2840,145 +3418,254 @@
         document.getElementById("present-counter").textContent = "Diapositive " + (presentIndex + 1) + " / " + presentSlides.length;
     }
 
-    function closePresentation() { document.getElementById("present-overlay").classList.remove("open"); }
+    function closePresentation() {
+        document.getElementById("present-overlay").classList.remove("open");
+    }
 
     function getAllFlashcards() {
         const list = [];
         [appData.notesWorkspace, appData.coursWorkspace].forEach(function (ws) {
             ((ws && ws.nodes) || []).forEach(function (n) {
-                if (n.type === "doc" && Array.isArray(n.flashcards)) n.flashcards.forEach(function (c) { list.push({ ...c, docId: n.id, docName: n.name }); });
+                if (n.type === "doc" && Array.isArray(n.flashcards)) {
+                    n.flashcards.forEach(function (c) {
+                        list.push({ ...c, docId: n.id, docName: n.name });
+                    });
+                }
             });
         });
         return list;
     }
 
     function renderReviserTab() {
-        const sugBox = document.getElementById("revision-suggestions"), allCards = getAllFlashcards();
+        const sugBox = document.getElementById("revision-suggestions");
+        const allCards = getAllFlashcards();
         sugBox.innerHTML = "";
         if (!allCards.length) {
             sugBox.innerHTML = '<div class="suggestion-pill">Crée des FlowCards dans tes documents pour réviser.</div>';
         } else {
             const low = allCards.filter(function (c) { return (c.ease || 0) < 2; });
-            if (low.length) sugBox.innerHTML += '<div class="suggestion-pill">' + low.length + ' FlowCard(s) à revoir en priorité.</div>';
+            if (low.length) {
+                sugBox.innerHTML += '<div class="suggestion-pill">' + low.length + ' FlowCard(s) à revoir en priorité.</div>';
+            }
         }
 
-        const deckSel = document.getElementById("rev-deck-filter"), prevFilter = appData.reviser.deckFilter || "__all__", docs = [];
-        [appData.notesWorkspace, appData.coursWorkspace].forEach(function (ws) { (ws.nodes || []).forEach(function (n) { if (n.type === "doc") docs.push(n); }); });
+        const deckSel = document.getElementById("rev-deck-filter");
+        const prevFilter = appData.reviser.deckFilter || "__all__";
+        const docs = [];
+        [appData.notesWorkspace, appData.coursWorkspace].forEach(function (ws) {
+            (ws.nodes || []).forEach(function (n) {
+                if (n.type === "doc") docs.push(n);
+            });
+        });
         deckSel.innerHTML = '<option value="__all__">Toutes les FlowCards (' + allCards.length + ')</option>';
         docs.forEach(function (d) {
-            const opt = document.createElement("option"); opt.value = d.id; opt.textContent = d.name + " (" + ((d.flashcards || []).length) + ")";
-            if (d.id === prevFilter) opt.selected = true; deckSel.appendChild(opt);
+            const opt = document.createElement("option");
+            opt.value = d.id;
+            opt.textContent = d.name + " (" + ((d.flashcards || []).length) + ")";
+            if (d.id === prevFilter) opt.selected = true;
+            deckSel.appendChild(opt);
         });
 
         const filtered = prevFilter === "__all__" ? allCards : allCards.filter(function (c) { return c.docId === prevFilter; });
         if (!revDeckOrder.length || !revDeckOrder.every(function (id) { return filtered.some(function (f) { return f.id === id; }); })) {
-            revDeckOrder = filtered.map(function (f) { return f.id; }); revCardIndex = 0;
+            revDeckOrder = filtered.map(function (f) { return f.id; });
+            revCardIndex = 0;
         }
         if (revCardIndex >= revDeckOrder.length) revCardIndex = 0;
 
         const stage = document.getElementById("rev-stage-container");
-        if (!revDeckOrder.length) { stage.innerHTML = '<div class="flashcard-stage"><p style="color:var(--text-muted)">Aucune FlowCard dans cette sélection.</p></div>'; return; }
+        if (!revDeckOrder.length) {
+            stage.innerHTML = '<div class="flashcard-stage"><p style="color:var(--text-muted)">Aucune FlowCard dans cette sélection.</p></div>';
+            return;
+        }
         const currentCard = filtered.find(function (c) { return c.id === revDeckOrder[revCardIndex]; }) || filtered[0];
 
         stage.innerHTML =
             '<div class="flashcard-stage" style="background:' + escapeHtml(currentCard.bgColor || "#131822") + ';color:' + escapeHtml(currentCard.textColor || "#e2e8f0") + ';border-color:' + escapeHtml(currentCard.borderColor || "#38bdf8") + ';">' +
-            '<div><div class="fc-meta-row"><span>' + escapeHtml(currentCard.docName) + '</span><span>Carte ' + (revCardIndex + 1) + ' / ' + revDeckOrder.length + '</span></div><div class="fc-question-box" id="rev-q-box" style="margin-top:10px;">' + formatSciTextForDisplay(currentCard.q) + '</div></div>' +
+            '<div><div class="fc-meta-row"><span>' + escapeHtml(currentCard.docName) + '</span><span>Carte ' + (revCardIndex + 1) + ' / ' + revDeckOrder.length + '</span></div>' +
+            '<div class="fc-question-box" id="rev-q-box" style="margin-top:10px;">' + formatSciTextForDisplay(currentCard.q) + '</div></div>' +
             '<div id="rev-interactive-area"></div>' +
-            '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><button type="button" class="lo-btn" id="rev-prev-btn">← Précédente</button><button type="button" class="lo-btn accent" id="rev-next-btn">Suivante →</button></div></div>';
+            '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+            '<button type="button" class="lo-btn" id="rev-prev-btn">← Précédente</button>' +
+            '<button type="button" class="lo-btn accent" id="rev-next-btn">Suivante →</button>' +
+            '</div></div>';
         renderMathInElement(document.getElementById("rev-q-box"));
 
         const interArea = document.getElementById("rev-interactive-area");
         if ((appData.reviser.mode || "flip") === "qcm" && Array.isArray(currentCard.qcmOptions) && currentCard.qcmOptions.length >= 2) {
-            const optsBox = document.createElement("div"); optsBox.style.display = "flex"; optsBox.style.flexDirection = "column"; optsBox.style.gap = "8px";
+            const optsBox = document.createElement("div");
+            optsBox.style.display = "flex";
+            optsBox.style.flexDirection = "column";
+            optsBox.style.gap = "8px";
             currentCard.qcmOptions.forEach(function (optText, idx) {
-                const b = document.createElement("button"); b.type = "button"; b.className = "qcm-option-btn"; b.innerHTML = formatSciTextForDisplay(optText); renderMathInElement(b);
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "qcm-option-btn";
+                b.innerHTML = formatSciTextForDisplay(optText);
+                renderMathInElement(b);
                 b.addEventListener("click", function () {
                     optsBox.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
-                    if (idx === 0) { b.classList.add("correct"); currentCard.ease = (currentCard.ease || 0) + 1; }
-                    else { b.classList.add("wrong"); optsBox.children[0].classList.add("correct"); currentCard.ease = Math.max(0, (currentCard.ease || 0) - 1); }
+                    if (idx === 0) {
+                        b.classList.add("correct");
+                        currentCard.ease = (currentCard.ease || 0) + 1;
+                    } else {
+                        b.classList.add("wrong");
+                        optsBox.children[0].classList.add("correct");
+                        currentCard.ease = Math.max(0, (currentCard.ease || 0) - 1);
+                    }
                     persistFlashcardReview(currentCard);
                 });
                 optsBox.appendChild(b);
             });
             interArea.appendChild(optsBox);
         } else {
-            const toggleBtn = document.createElement("button"); toggleBtn.type = "button"; toggleBtn.className = "lo-btn green";
+            const toggleBtn = document.createElement("button");
+            toggleBtn.type = "button";
+            toggleBtn.className = "lo-btn green";
             toggleBtn.textContent = revAnswerShown ? "Masquer la réponse" : "Afficher la réponse";
             interArea.appendChild(toggleBtn);
             if (revAnswerShown) {
-                const ansBox = document.createElement("div"); ansBox.className = "fc-answer-box"; ansBox.style.marginTop = "10px";
-                ansBox.innerHTML = formatSciTextForDisplay(currentCard.a); renderMathInElement(ansBox); interArea.appendChild(ansBox);
+                const ansBox = document.createElement("div");
+                ansBox.className = "fc-answer-box";
+                ansBox.style.marginTop = "10px";
+                ansBox.innerHTML = formatSciTextForDisplay(currentCard.a);
+                renderMathInElement(ansBox);
+                interArea.appendChild(ansBox);
             }
-            toggleBtn.addEventListener("click", function () { revAnswerShown = !revAnswerShown; renderReviserTab(); });
+            toggleBtn.addEventListener("click", function () {
+                revAnswerShown = !revAnswerShown;
+                renderReviserTab();
+            });
         }
 
-        document.getElementById("rev-prev-btn").addEventListener("click", function () { revAnswerShown = false; revCardIndex = (revCardIndex - 1 + revDeckOrder.length) % revDeckOrder.length; renderReviserTab(); });
-        document.getElementById("rev-next-btn").addEventListener("click", function () { revAnswerShown = false; revCardIndex = (revCardIndex + 1) % revDeckOrder.length; renderReviserTab(); });
+        document.getElementById("rev-prev-btn").addEventListener("click", function () {
+            revAnswerShown = false;
+            revCardIndex = (revCardIndex - 1 + revDeckOrder.length) % revDeckOrder.length;
+            renderReviserTab();
+        });
+        document.getElementById("rev-next-btn").addEventListener("click", function () {
+            revAnswerShown = false;
+            revCardIndex = (revCardIndex + 1) % revDeckOrder.length;
+            renderReviserTab();
+        });
     }
 
     function persistFlashcardReview(card) {
         [appData.notesWorkspace, appData.coursWorkspace].forEach(function (ws) {
             const doc = (ws.nodes || []).find(function (n) { return n.id === card.docId; });
-            if (doc && Array.isArray(doc.flashcards)) { const found = doc.flashcards.find(function (c) { return c.id === card.id; }); if (found) found.ease = card.ease; }
+            if (doc && Array.isArray(doc.flashcards)) {
+                const found = doc.flashcards.find(function (c) { return c.id === card.id; });
+                if (found) found.ease = card.ease;
+            }
         });
         saveData();
     }
-
     function renderTimerDisplay() {
         const sec = Math.max(0, Number(appData.reviser.timerSeconds) || 0);
-        document.getElementById("timer-display").textContent = String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+        document.getElementById("timer-display").textContent =
+            String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
     }
 
     function startTimer() {
         if (timerInterval) return;
         appData.reviser.timerRunning = true;
         timerInterval = setInterval(function () {
-            if (appData.reviser.timerSeconds > 0) { appData.reviser.timerSeconds -= 1; renderTimerDisplay(); }
-            else { pauseTimer(); alert("Temps de révision écoulé !"); }
+            if (appData.reviser.timerSeconds > 0) {
+                appData.reviser.timerSeconds -= 1;
+                renderTimerDisplay();
+            } else {
+                pauseTimer();
+                alert("Temps de révision écoulé !");
+            }
         }, 1000);
     }
 
     function pauseTimer() {
         appData.reviser.timerRunning = false;
-        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
     }
 
     function renderEdtTab() {
-        const dayTabs = document.getElementById("edt-day-tabs"), daySelect = document.getElementById("edt-day"), slotList = document.getElementById("edt-slot-list");
+        const dayTabs = document.getElementById("edt-day-tabs");
+        const daySelect = document.getElementById("edt-day");
+        const slotList = document.getElementById("edt-slot-list");
         const selectedDay = appData.edt.selectedDay || "Lundi";
-        dayTabs.innerHTML = ""; daySelect.innerHTML = "";
+        dayTabs.innerHTML = "";
+        daySelect.innerHTML = "";
         DAYS.forEach(function (d) {
-            const btn = document.createElement("button"); btn.type = "button"; btn.className = "edt-day-btn" + (d === selectedDay ? " active" : ""); btn.textContent = d;
-            btn.addEventListener("click", function () { appData.edt.selectedDay = d; saveData(); renderEdtTab(); });
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "edt-day-btn" + (d === selectedDay ? " active" : "");
+            btn.textContent = d;
+            btn.addEventListener("click", function () {
+                appData.edt.selectedDay = d;
+                saveData();
+                renderEdtTab();
+            });
             dayTabs.appendChild(btn);
-            const opt = document.createElement("option"); opt.value = d; opt.textContent = d; if (d === selectedDay) opt.selected = true; daySelect.appendChild(opt);
+
+            const opt = document.createElement("option");
+            opt.value = d;
+            opt.textContent = d;
+            if (d === selectedDay) opt.selected = true;
+            daySelect.appendChild(opt);
         });
-        const daySlots = (appData.edt.slots || []).filter(function (s) { return s.day === selectedDay; }).sort(function (a, b) { return a.start.localeCompare(b.start); });
-        slotList.innerHTML = daySlots.length ? "" : '<div style="color:var(--text-muted);font-size:0.86rem;">Aucun créneau le ' + selectedDay + '.</div>';
+
+        const daySlots = (appData.edt.slots || [])
+            .filter(function (s) { return s.day === selectedDay; })
+            .sort(function (a, b) { return a.start.localeCompare(b.start); });
+        slotList.innerHTML = daySlots.length
+            ? ""
+            : '<div style="color:var(--text-muted);font-size:0.86rem;">Aucun créneau le ' + selectedDay + '.</div>';
         daySlots.forEach(function (slot) {
-            const row = document.createElement("div"); row.className = "edt-slot-row"; row.style.borderLeftColor = slot.color || "#2563eb";
+            const row = document.createElement("div");
+            row.className = "edt-slot-row";
+            row.style.borderLeftColor = slot.color || "#2563eb";
             row.innerHTML = '<div><strong>' + escapeHtml(slot.start) + ' - ' + escapeHtml(slot.end) + '</strong> — ' + escapeHtml(slot.subject) + '</div>';
-            const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "lo-btn red"; delBtn.textContent = "Suppr.";
-            delBtn.addEventListener("click", function () { appData.edt.slots = appData.edt.slots.filter(function (x) { return x.id !== slot.id; }); saveData(); renderEdtTab(); });
-            row.appendChild(delBtn); slotList.appendChild(row);
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "lo-btn red";
+            delBtn.textContent = "Suppr.";
+            delBtn.addEventListener("click", function () {
+                appData.edt.slots = appData.edt.slots.filter(function (x) { return x.id !== slot.id; });
+                saveData();
+                renderEdtTab();
+            });
+            row.appendChild(delBtn);
+            slotList.appendChild(row);
         });
         renderHoursSummary();
     }
 
     function parseDurationHours(s, e) {
-        const sp = (s || "0:0").split(":").map(Number), ep = (e || "0:0").split(":").map(Number);
+        const sp = (s || "0:0").split(":").map(Number);
+        const ep = (e || "0:0").split(":").map(Number);
         return Math.max(0, (ep[0] * 60 + ep[1] - (sp[0] * 60 + sp[1])) / 60);
     }
 
     function renderHoursSummary() {
-        const box = document.getElementById("hours-summary-list"), totals = {};
-        (appData.edt.slots || []).forEach(function (s) { const subj = (s.subject || "").trim(); if (subj) totals[subj] = (totals[subj] || 0) + parseDurationHours(s.start, s.end); });
-        (appData.edt.hoursAdjustments || []).forEach(function (adj) { const subj = (adj.subject || "").trim(); if (subj) totals[subj] = (totals[subj] || 0) + (adj.mode === "remove" ? -Math.abs(adj.hours) : Math.abs(adj.hours)); });
+        const box = document.getElementById("hours-summary-list");
+        const totals = {};
+        (appData.edt.slots || []).forEach(function (s) {
+            const subj = (s.subject || "").trim();
+            if (subj) totals[subj] = (totals[subj] || 0) + parseDurationHours(s.start, s.end);
+        });
+        (appData.edt.hoursAdjustments || []).forEach(function (adj) {
+            const subj = (adj.subject || "").trim();
+            if (subj) totals[subj] = (totals[subj] || 0) + (adj.mode === "remove" ? -Math.abs(adj.hours) : Math.abs(adj.hours));
+        });
         box.innerHTML = "";
         const entries = Object.entries(totals);
-        if (!entries.length) { box.innerHTML = '<div style="color:var(--text-muted);font-size:0.84rem;">Aucune heure enregistrée.</div>'; return; }
+        if (!entries.length) {
+            box.innerHTML = '<div style="color:var(--text-muted);font-size:0.84rem;">Aucune heure enregistrée.</div>';
+            return;
+        }
         entries.forEach(function (entry) {
-            const card = document.createElement("div"); card.className = "hours-item-card";
+            const card = document.createElement("div");
+            card.className = "hours-item-card";
             card.innerHTML = '<strong>' + escapeHtml(entry[0]) + '</strong><span class="badge">' + Math.max(0, Math.round(entry[1] * 100) / 100) + ' h</span>';
             box.appendChild(card);
         });
@@ -2986,31 +3673,49 @@
 
     function getGradesForActiveView() {
         const trim = appData.suivi.activeTrimester || "1";
-        if (trim === "annual") return [...(appData.suivi.grades["1"] || []), ...(appData.suivi.grades["2"] || []), ...(appData.suivi.grades["3"] || [])];
+        if (trim === "annual") {
+            return [...(appData.suivi.grades["1"] || []), ...(appData.suivi.grades["2"] || []), ...(appData.suivi.grades["3"] || [])];
+        }
         return appData.suivi.grades[trim] || [];
     }
 
     function renderSuiviTab() {
         const trim = appData.suivi.activeTrimester || "1";
-        document.querySelectorAll("#trimester-switcher .trim-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-trim") === trim); });
+        document.querySelectorAll("#trimester-switcher .trim-btn").forEach(function (b) {
+            b.classList.toggle("active", b.getAttribute("data-trim") === trim);
+        });
         const label = trim === "annual" ? "Annuel" : "Trimestre " + trim;
         document.getElementById("chart-title").textContent = "Évolution des notes — " + label;
         document.getElementById("grades-table-title").textContent = "Notes — " + label;
-        const list = getGradesForActiveView(), tbody = document.getElementById("grades-tbody");
+        const list = getGradesForActiveView();
+        const tbody = document.getElementById("grades-tbody");
         tbody.innerHTML = "";
         list.forEach(function (g) {
             const tr = document.createElement("tr");
-            tr.innerHTML = '<td><input type="text" class="grade-input wide g-subj" value="' + escapeHtml(g.subject) + '"></td><td><input type="number" step="0.25" class="grade-input g-score" value="' + g.score + '"></td><td><input type="number" step="1" class="grade-input g-outof" value="' + (g.outOf || 20) + '"></td><td><input type="number" step="0.5" class="grade-input g-coeff" value="' + (g.coeff || 1) + '"></td><td><input type="date" class="grade-input wide g-date" value="' + (g.date || "") + '"></td><td><button type="button" class="lo-btn red g-del">Suppr.</button></td>';
+            tr.innerHTML =
+                '<td><input type="text" class="grade-input wide g-subj" value="' + escapeHtml(g.subject) + '"></td>' +
+                '<td><input type="number" step="0.25" class="grade-input g-score" value="' + g.score + '"></td>' +
+                '<td><input type="number" step="1" class="grade-input g-outof" value="' + (g.outOf || 20) + '"></td>' +
+                '<td><input type="number" step="0.5" class="grade-input g-coeff" value="' + (g.coeff || 1) + '"></td>' +
+                '<td><input type="date" class="grade-input wide g-date" value="' + (g.date || "") + '"></td>' +
+                '<td><button type="button" class="lo-btn red g-del">Suppr.</button></td>';
             tr.querySelectorAll("input").forEach(function (inp) {
                 inp.addEventListener("change", function () {
-                    g.subject = tr.querySelector(".g-subj").value; g.score = parseFloat(tr.querySelector(".g-score").value) || 0;
-                    g.outOf = parseFloat(tr.querySelector(".g-outof").value) || 20; g.coeff = parseFloat(tr.querySelector(".g-coeff").value) || 1;
-                    g.date = tr.querySelector(".g-date").value; saveData(); renderAveragesAndChart();
+                    g.subject = tr.querySelector(".g-subj").value;
+                    g.score = parseFloat(tr.querySelector(".g-score").value) || 0;
+                    g.outOf = parseFloat(tr.querySelector(".g-outof").value) || 20;
+                    g.coeff = parseFloat(tr.querySelector(".g-coeff").value) || 1;
+                    g.date = tr.querySelector(".g-date").value;
+                    saveData();
+                    renderAveragesAndChart();
                 });
             });
             tr.querySelector(".g-del").addEventListener("click", function () {
-                ["1", "2", "3"].forEach(function (k) { appData.suivi.grades[k] = (appData.suivi.grades[k] || []).filter(function (x) { return x.id !== g.id; }); });
-                saveData(); renderSuiviTab();
+                ["1", "2", "3"].forEach(function (k) {
+                    appData.suivi.grades[k] = (appData.suivi.grades[k] || []).filter(function (x) { return x.id !== g.id; });
+                });
+                saveData();
+                renderSuiviTab();
             });
             tbody.appendChild(tr);
         });
@@ -3018,37 +3723,59 @@
     }
 
     function renderAveragesAndChart() {
-        const list = getGradesForActiveView(), avgBox = document.getElementById("averages-summary"), bySubj = {};
+        const list = getGradesForActiveView();
+        const avgBox = document.getElementById("averages-summary");
+        const bySubj = {};
         list.forEach(function (g) {
-            const subj = (g.subject || "Matière").trim(), norm20 = (g.score / (g.outOf || 20)) * 20, coeff = g.coeff || 1;
+            const subj = (g.subject || "Matière").trim();
+            const norm20 = (g.score / (g.outOf || 20)) * 20;
+            const coeff = g.coeff || 1;
             if (!bySubj[subj]) bySubj[subj] = { sum: 0, w: 0 };
-            bySubj[subj].sum += norm20 * coeff; bySubj[subj].w += coeff;
+            bySubj[subj].sum += norm20 * coeff;
+            bySubj[subj].w += coeff;
         });
         avgBox.innerHTML = "";
         const entries = Object.entries(bySubj);
         if (!entries.length) {
             avgBox.innerHTML = '<div style="color:var(--text-muted);font-size:0.86rem;">Aucune note enregistrée.</div>';
         } else {
-            let totalSum = 0, totalW = 0;
+            let totalSum = 0;
+            let totalW = 0;
             entries.forEach(function (entry) {
                 const moy = entry[1].w > 0 ? entry[1].sum / entry[1].w : 0;
-                totalSum += moy * entry[1].w; totalW += entry[1].w;
+                totalSum += moy * entry[1].w;
+                totalW += entry[1].w;
                 avgBox.innerHTML += '<div style="display:flex;justify-content:space-between;"><span>' + escapeHtml(entry[0]) + '</span><strong>' + moy.toFixed(2) + ' / 20</strong></div>';
             });
             avgBox.innerHTML += '<div style="display:flex;justify-content:space-between;border-top:1px solid var(--border-color);padding-top:8px;"><strong>Moyenne générale</strong><strong>' + (totalW > 0 ? (totalSum / totalW).toFixed(2) : "0.00") + ' / 20</strong></div>';
         }
 
-        const canvas = document.getElementById("grades-chart"), legend = document.getElementById("chart-legend"), ctx = canvas.getContext("2d");
-        const w = canvas.width, h = canvas.height;
-        ctx.clearRect(0, 0, w, h); legend.innerHTML = "";
-        const padL = 38, padR = 18, padT = 18, padB = 28, plotW = w - padL - padR, plotH = h - padT - padB;
+        const canvas = document.getElementById("grades-chart");
+        const legend = document.getElementById("chart-legend");
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        legend.innerHTML = "";
+        const padL = 38;
+        const padR = 18;
+        const padT = 18;
+        const padB = 28;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
         const gridColor = getComputedStyle(document.documentElement).getPropertyValue("--chart-grid").trim() || "#334155";
         const lineColor = getComputedStyle(document.documentElement).getPropertyValue("--chart-color").trim() || "#38bdf8";
 
-        ctx.strokeStyle = gridColor; ctx.lineWidth = 1; ctx.fillStyle = "#94a3b8"; ctx.font = "11px Inter, sans-serif";
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "11px Inter, sans-serif";
         for (let v = 0; v <= 20; v += 5) {
             const y = padT + plotH - (v / 20) * plotH;
-            ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(padL, y);
+            ctx.lineTo(w - padR, y);
+            ctx.stroke();
             ctx.fillText(String(v), 8, y + 4);
         }
         if (!list.length) return;
@@ -3058,10 +3785,20 @@
                 y: padT + plotH - (Math.max(0, Math.min(20, (g.score / (g.outOf || 20)) * 20)) / 20) * plotH
             };
         });
-        ctx.strokeStyle = lineColor; ctx.lineWidth = 2.5; ctx.beginPath();
-        points.forEach(function (pt, i) { if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        points.forEach(function (pt, i) {
+            if (i === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+        });
         ctx.stroke();
-        points.forEach(function (pt) { ctx.fillStyle = lineColor; ctx.beginPath(); ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2); ctx.fill(); });
+        points.forEach(function (pt) {
+            ctx.fillStyle = lineColor;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+        });
         legend.innerHTML = '<span class="legend-item"><span class="legend-dot" style="background:' + lineColor + '"></span>Notes (/20)</span>';
     }
 
@@ -3077,8 +3814,12 @@
 
     function switchTab(tabName) {
         activeTab = tabName;
-        document.querySelectorAll(".main-tabs .tab-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-tab") === tabName); });
-        document.querySelectorAll(".tab-content").forEach(function (s) { s.classList.remove("active"); });
+        document.querySelectorAll(".main-tabs .tab-btn").forEach(function (b) {
+            b.classList.toggle("active", b.getAttribute("data-tab") === tabName);
+        });
+        document.querySelectorAll(".tab-content").forEach(function (s) {
+            s.classList.remove("active");
+        });
         const sec = document.getElementById("tab-" + tabName);
         if (sec) sec.classList.add("active");
         if (tabName === "notes" || tabName === "cours") renderWorkspace(tabName);
@@ -3091,9 +3832,12 @@
     function bindEvents() {
         document.addEventListener("click", function (e) {
             if (!e.target.closest || !e.target.closest(".symbol-menu-wrap")) {
-                document.querySelectorAll(".symbol-menu-popover.open").forEach(function (p) { p.classList.remove("open"); });
+                document.querySelectorAll(".symbol-menu-popover.open").forEach(function (p) {
+                    p.classList.remove("open");
+                });
             }
         });
+
         document.getElementById("import-cours-cancel").addEventListener("click", closeImportToCoursModal);
         document.getElementById("import-cours-confirm").addEventListener("click", confirmImportToCours);
 
@@ -3103,7 +3847,8 @@
             appData.profile.classLevel = document.getElementById("ob-class").value.trim();
             appData.profile.motivation = document.getElementById("ob-motivation").value.trim();
             appData.profile.onboarded = true;
-            saveData(); showMainApp();
+            saveData();
+            showMainApp();
         });
 
         document.querySelectorAll(".main-tabs .tab-btn").forEach(function (btn) {
@@ -3112,41 +3857,93 @@
 
         document.getElementById("edt-add-form").addEventListener("submit", function (e) {
             e.preventDefault();
-            const day = document.getElementById("edt-day").value, start = document.getElementById("edt-start").value, end = document.getElementById("edt-end").value;
-            const subject = document.getElementById("edt-subject").value.trim(), color = document.getElementById("edt-color").value;
+            const day = document.getElementById("edt-day").value;
+            const start = document.getElementById("edt-start").value;
+            const end = document.getElementById("edt-end").value;
+            const subject = document.getElementById("edt-subject").value.trim();
+            const color = document.getElementById("edt-color").value;
             if (!subject) return;
             appData.edt.slots.push({ id: uid("slot"), day: day, start: start, end: end, subject: subject, color: color });
-            appData.edt.selectedDay = day; saveData(); document.getElementById("edt-subject").value = ""; renderEdtTab();
+            appData.edt.selectedDay = day;
+            saveData();
+            document.getElementById("edt-subject").value = "";
+            renderEdtTab();
         });
 
         document.getElementById("hours-adjust-form").addEventListener("submit", function (e) {
             e.preventDefault();
-            const subject = document.getElementById("hours-subject").value.trim(), hours = parseFloat(document.getElementById("hours-delta").value), mode = document.getElementById("hours-mode").value;
+            const subject = document.getElementById("hours-subject").value.trim();
+            const hours = parseFloat(document.getElementById("hours-delta").value);
+            const mode = document.getElementById("hours-mode").value;
             if (!subject || isNaN(hours) || hours <= 0) return;
             appData.edt.hoursAdjustments.push({ id: uid("adj"), subject: subject, hours: hours, mode: mode });
-            saveData(); renderHoursSummary();
+            saveData();
+            renderHoursSummary();
         });
 
-        document.getElementById("timer-set-btn").addEventListener("click", function () { pauseTimer(); appData.reviser.timerSeconds = Math.max(1, Math.min(180, parseInt(document.getElementById("timer-custom-min").value, 10) || 25)) * 60; renderTimerDisplay(); });
+        document.getElementById("timer-set-btn").addEventListener("click", function () {
+            pauseTimer();
+            appData.reviser.timerSeconds = Math.max(1, Math.min(180, parseInt(document.getElementById("timer-custom-min").value, 10) || 25)) * 60;
+            renderTimerDisplay();
+        });
         document.getElementById("timer-start-btn").addEventListener("click", startTimer);
         document.getElementById("timer-pause-btn").addEventListener("click", pauseTimer);
-        document.getElementById("timer-reset-btn").addEventListener("click", function () { pauseTimer(); appData.reviser.timerSeconds = (parseInt(document.getElementById("timer-custom-min").value, 10) || 25) * 60; renderTimerDisplay(); });
+        document.getElementById("timer-reset-btn").addEventListener("click", function () {
+            pauseTimer();
+            appData.reviser.timerSeconds = (parseInt(document.getElementById("timer-custom-min").value, 10) || 25) * 60;
+            renderTimerDisplay();
+        });
 
-        document.getElementById("rev-deck-filter").addEventListener("change", function (e) { appData.reviser.deckFilter = e.target.value; revDeckOrder = []; revCardIndex = 0; revAnswerShown = false; saveData(); renderReviserTab(); });
-        document.getElementById("rev-mode-flip-btn").addEventListener("click", function () { appData.reviser.mode = "flip"; saveData(); renderReviserTab(); });
-        document.getElementById("rev-mode-qcm-btn").addEventListener("click", function () { appData.reviser.mode = "qcm"; saveData(); renderReviserTab(); });
+        document.getElementById("rev-deck-filter").addEventListener("change", function (e) {
+            appData.reviser.deckFilter = e.target.value;
+            revDeckOrder = [];
+            revCardIndex = 0;
+            revAnswerShown = false;
+            saveData();
+            renderReviserTab();
+        });
+        document.getElementById("rev-mode-flip-btn").addEventListener("click", function () {
+            appData.reviser.mode = "flip";
+            saveData();
+            renderReviserTab();
+        });
+        document.getElementById("rev-mode-qcm-btn").addEventListener("click", function () {
+            appData.reviser.mode = "qcm";
+            saveData();
+            renderReviserTab();
+        });
         document.getElementById("rev-shuffle-btn").addEventListener("click", function () {
-            for (let i = revDeckOrder.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = revDeckOrder[i]; revDeckOrder[i] = revDeckOrder[j]; revDeckOrder[j] = t; }
-            revCardIndex = 0; revAnswerShown = false; renderReviserTab();
+            for (let i = revDeckOrder.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const t = revDeckOrder[i];
+                revDeckOrder[i] = revDeckOrder[j];
+                revDeckOrder[j] = t;
+            }
+            revCardIndex = 0;
+            revAnswerShown = false;
+            renderReviserTab();
         });
 
         document.querySelectorAll("#trimester-switcher .trim-btn").forEach(function (btn) {
-            btn.addEventListener("click", function () { appData.suivi.activeTrimester = btn.getAttribute("data-trim"); saveData(); renderSuiviTab(); });
+            btn.addEventListener("click", function () {
+                appData.suivi.activeTrimester = btn.getAttribute("data-trim");
+                saveData();
+                renderSuiviTab();
+            });
         });
+
         document.getElementById("add-grade-row-btn").addEventListener("click", function () {
             const trim = appData.suivi.activeTrimester === "annual" ? "1" : appData.suivi.activeTrimester;
-            appData.suivi.grades[trim].push({ id: uid("g"), subject: "Matière", score: 14, outOf: 20, coeff: 1, date: new Date().toISOString().slice(0, 10) });
-            saveData(); renderSuiviTab();
+            appData.suivi.grades[trim].push({
+                id: uid("g"),
+                subject: "Matière",
+                score: 14,
+                outOf: 20,
+                coeff: 1,
+                date: new Date().toISOString().slice(0, 10)
+            });
+            saveData();
+            renderSuiviTab();
         });
 
         document.getElementById("fc-input-q").addEventListener("input", updateFcLivePreview);
@@ -3154,35 +3951,77 @@
         document.getElementById("fc-modal-cancel").addEventListener("click", closeFcModal);
         document.getElementById("fc-modal-save").addEventListener("click", function () {
             if (!fcModalContext) return;
-            const q = document.getElementById("fc-input-q").value.trim(), a = document.getElementById("fc-input-a").value.trim();
-            if (!q || !a) { alert("Remplis la question et la réponse."); return; }
-            const qcmOptions = document.getElementById("fc-input-qcm").value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
-            const cardData = { q: q, a: a, qcmOptions: qcmOptions, bgColor: document.getElementById("fc-input-bg").value, textColor: document.getElementById("fc-input-fg").value, borderColor: document.getElementById("fc-input-border").value };
+            const q = document.getElementById("fc-input-q").value.trim();
+            const a = document.getElementById("fc-input-a").value.trim();
+            if (!q || !a) {
+                alert("Remplis la question et la réponse.");
+                return;
+            }
+            const qcmOptions = document.getElementById("fc-input-qcm").value
+                .split(/\r?\n/)
+                .map(function (s) { return s.trim(); })
+                .filter(Boolean);
+            const cardData = {
+                q: q,
+                a: a,
+                qcmOptions: qcmOptions,
+                bgColor: document.getElementById("fc-input-bg").value,
+                textColor: document.getElementById("fc-input-fg").value,
+                borderColor: document.getElementById("fc-input-border").value
+            };
             if (fcModalContext.existingCard) Object.assign(fcModalContext.existingCard, cardData);
             else fcModalContext.doc.flashcards.push({ id: uid("fc"), ...cardData, ease: 0 });
-            saveData(); closeFcModal(); renderWorkspace(activeTab); renderReviserTab();
+            saveData();
+            closeFcModal();
+            renderWorkspace(activeTab);
+            renderReviserTab();
         });
 
         document.getElementById("shape-modal-cancel").addEventListener("click", closeShapeModal);
         document.getElementById("shape-modal-save").addEventListener("click", function () {
             if (!shapeModalContext) return;
-            const type = document.getElementById("shape-opt-type").value, fill = document.getElementById("shape-opt-fill").value, stroke = document.getElementById("shape-opt-stroke").value, width = document.getElementById("shape-opt-width").value, opacity = document.getElementById("shape-opt-opacity").value;
-            shapeModalContext.setAttribute("data-shape-type", type); shapeModalContext.setAttribute("data-shape-fill", fill); shapeModalContext.setAttribute("data-shape-stroke", stroke); shapeModalContext.setAttribute("data-shape-width", width); shapeModalContext.setAttribute("data-shape-opacity", opacity);
+            const type = document.getElementById("shape-opt-type").value;
+            const fill = document.getElementById("shape-opt-fill").value;
+            const stroke = document.getElementById("shape-opt-stroke").value;
+            const width = document.getElementById("shape-opt-width").value;
+            const opacity = document.getElementById("shape-opt-opacity").value;
+            shapeModalContext.setAttribute("data-shape-type", type);
+            shapeModalContext.setAttribute("data-shape-fill", fill);
+            shapeModalContext.setAttribute("data-shape-stroke", stroke);
+            shapeModalContext.setAttribute("data-shape-width", width);
+            shapeModalContext.setAttribute("data-shape-opacity", opacity);
             const holder = shapeModalContext.querySelector(".shape-svg-holder");
             if (holder) holder.innerHTML = buildShapeInnerHtml(type, fill, stroke, width, opacity);
             shapeModalContext.dispatchEvent(new CustomEvent("shape-changed", { bubbles: true }));
             closeShapeModal();
         });
 
-        document.getElementById("present-prev-btn").addEventListener("click", function () { if (presentSlides.length) { presentIndex = (presentIndex - 1 + presentSlides.length) % presentSlides.length; renderSlideView(); } });
-        document.getElementById("present-next-btn").addEventListener("click", function () { if (presentSlides.length) { presentIndex = (presentIndex + 1) % presentSlides.length; renderSlideView(); } });
+        document.getElementById("present-prev-btn").addEventListener("click", function () {
+            if (presentSlides.length) {
+                presentIndex = (presentIndex - 1 + presentSlides.length) % presentSlides.length;
+                renderSlideView();
+            }
+        });
+        document.getElementById("present-next-btn").addEventListener("click", function () {
+            if (presentSlides.length) {
+                presentIndex = (presentIndex + 1) % presentSlides.length;
+                renderSlideView();
+            }
+        });
         document.getElementById("present-close-btn").addEventListener("click", closePresentation);
         document.getElementById("present-transition-select").addEventListener("change", renderSlideView);
         document.addEventListener("keydown", function (e) {
             if (!document.getElementById("present-overlay").classList.contains("open")) return;
             if (e.key === "Escape") closePresentation();
-            else if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); presentIndex = (presentIndex + 1) % presentSlides.length; renderSlideView(); }
-            else if (e.key === "ArrowLeft") { e.preventDefault(); presentIndex = (presentIndex - 1 + presentSlides.length) % presentSlides.length; renderSlideView(); }
+            else if (e.key === "ArrowRight" || e.key === " ") {
+                e.preventDefault();
+                presentIndex = (presentIndex + 1) % presentSlides.length;
+                renderSlideView();
+            } else if (e.key === "ArrowLeft") {
+                e.preventDefault();
+                presentIndex = (presentIndex - 1 + presentSlides.length) % presentSlides.length;
+                renderSlideView();
+            }
         });
 
         document.getElementById("settings-profile-form").addEventListener("submit", function (e) {
@@ -3191,55 +4030,108 @@
             appData.profile.classLevel = document.getElementById("set-class").value.trim();
             appData.profile.motivation = document.getElementById("set-motivation").value.trim();
             appData.profile.logoUrl = document.getElementById("set-logo-url").value.trim();
-            saveData(); applyColors(); renderHeader(); alert("Profil mis à jour.");
+            saveData();
+            applyColors();
+            renderHeader();
+            alert("Profil mis à jour.");
         });
 
         document.querySelectorAll('.color-row input[type="color"]').forEach(function (inp) {
-            inp.addEventListener("input", function () { appData.colors[inp.getAttribute("data-css-var")] = inp.value; applyColors(); saveData(); if (activeTab === "suivi") renderAveragesAndChart(); });
+            inp.addEventListener("input", function () {
+                appData.colors[inp.getAttribute("data-css-var")] = inp.value;
+                applyColors();
+                saveData();
+                if (activeTab === "suivi") renderAveragesAndChart();
+            });
         });
-        document.getElementById("reset-colors-btn").addEventListener("click", function () { appData.colors = { ...DEFAULT_COLORS }; applyColors(); saveData(); if (activeTab === "suivi") renderAveragesAndChart(); });
 
-        document.getElementById("sb-connect-btn").addEventListener("click", function () { appData.cloud.url = document.getElementById("sb-url").value.trim(); appData.cloud.anonKey = document.getElementById("sb-key").value.trim(); appData.cloud.pairCode = document.getElementById("sb-pair-code").value.trim(); saveData({ skipCloud: true }); connectSupabase(true); });
+        document.getElementById("reset-colors-btn").addEventListener("click", function () {
+            appData.colors = { ...DEFAULT_COLORS };
+            applyColors();
+            saveData();
+            if (activeTab === "suivi") renderAveragesAndChart();
+        });
+
+        document.getElementById("sb-connect-btn").addEventListener("click", function () {
+            appData.cloud.url = document.getElementById("sb-url").value.trim();
+            appData.cloud.anonKey = document.getElementById("sb-key").value.trim();
+            appData.cloud.pairCode = document.getElementById("sb-pair-code").value.trim();
+            saveData({ skipCloud: true });
+            connectSupabase(true);
+        });
         document.getElementById("sb-push-now-btn").addEventListener("click", pushToCloud);
         document.getElementById("sb-pull-now-btn").addEventListener("click", function () { pullFromCloud(true); });
-        document.getElementById("sb-disconnect-btn").addEventListener("click", function () { stopRealtimeSync(); appData.cloud.pairCode = ""; saveData({ skipCloud: true }); renderSettingsForm(); });
+        document.getElementById("sb-disconnect-btn").addEventListener("click", function () {
+            stopRealtimeSync();
+            appData.cloud.pairCode = "";
+            saveData({ skipCloud: true });
+            renderSettingsForm();
+        });
 
         document.getElementById("export-json-btn").addEventListener("click", function () {
             const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
-            const url = URL.createObjectURL(blob); const a = document.createElement("a");
-            a.href = url; a.download = "studyflow-backup-" + new Date().toISOString().slice(0, 10) + ".json"; a.click(); URL.revokeObjectURL(url);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "studyflow-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+            a.click();
+            URL.revokeObjectURL(url);
         });
+
         const importInp = document.getElementById("import-json-file");
         document.getElementById("import-json-btn").addEventListener("click", function () { importInp.click(); });
         importInp.addEventListener("change", function (e) {
-            const file = e.target.files && e.target.files[0]; if (!file) return;
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
             const reader = new FileReader();
             reader.onload = function () {
                 try {
-                    const parsed = JSON.parse(reader.result), def = createDefaultData();
+                    const parsed = JSON.parse(reader.result);
+                    const def = createDefaultData();
                     appData = { ...def, ...parsed, profile: { ...def.profile, ...(parsed.profile || {}), onboarded: true } };
-                    saveData(); applyColors(); renderHeader(); renderWorkspace("cours"); renderWorkspace("notes"); renderSettingsForm(); alert("Sauvegarde importée.");
-                } catch (err) { alert("Fichier JSON invalide."); }
+                    saveData();
+                    applyColors();
+                    renderHeader();
+                    renderWorkspace("cours");
+                    renderWorkspace("notes");
+                    renderSettingsForm();
+                    alert("Sauvegarde importée.");
+                } catch (err) {
+                    alert("Fichier JSON invalide.");
+                }
             };
-            reader.readAsText(file); importInp.value = "";
+            reader.readAsText(file);
+            importInp.value = "";
         });
 
         document.getElementById("reset-all-btn").addEventListener("click", function () {
             if (!confirm("Effacer toutes les données locales ?")) return;
-            stopRealtimeSync(); localStorage.removeItem(STORAGE_KEY); appData = createDefaultData(); location.reload();
+            stopRealtimeSync();
+            localStorage.removeItem(STORAGE_KEY);
+            appData = createDefaultData();
+            location.reload();
         });
     }
 
     function showMainApp() {
         document.getElementById("onboarding-screen").style.display = "none";
         document.getElementById("app-screen").style.display = "flex";
-        applyColors(); renderHeader(); switchTab("cours");
-        if (appData.cloud && appData.cloud.url && appData.cloud.anonKey && appData.cloud.pairCode) connectSupabase(true);
+        applyColors();
+        renderHeader();
+        switchTab("cours");
+        if (appData.cloud && appData.cloud.url && appData.cloud.anonKey && appData.cloud.pairCode) {
+            connectSupabase(true);
+        }
     }
 
     bindEvents();
-    if (appData.profile && appData.profile.onboarded && appData.profile.name) showMainApp();
-    else { applyColors(); document.getElementById("onboarding-screen").style.display = "flex"; document.getElementById("app-screen").style.display = "none"; }
+    if (appData.profile && appData.profile.onboarded && appData.profile.name) {
+        showMainApp();
+    } else {
+        applyColors();
+        document.getElementById("onboarding-screen").style.display = "flex";
+        document.getElementById("app-screen").style.display = "none";
+    }
 })();
 </script>
 </body>
