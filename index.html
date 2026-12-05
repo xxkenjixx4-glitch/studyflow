@@ -270,12 +270,7 @@
         .tree-toggle-btn:hover { background: rgba(255, 255, 255, 0.08); color: var(--text-main); }
         .tree-toggle-spacer { width: 18px; flex-shrink: 0; }
 
-        .node-icon-svg {
-            width: 18px;
-            height: 18px;
-            flex-shrink: 0;
-            display: block;
-        }
+        .node-icon-svg { width: 18px; height: 18px; flex-shrink: 0; display: block; }
 
         .node-color-picker {
             width: 18px;
@@ -348,7 +343,6 @@
             color: var(--text-muted);
         }
 
-        /* FlowPlan styles */
         .flowplan-desk {
             flex: 1;
             padding: 18px 16px 32px;
@@ -439,6 +433,24 @@
             background: rgba(220, 38, 38, 0.45);
             pointer-events: none;
             z-index: 2;
+        }
+
+        .paper-sheet.book-turn-ltr {
+            transform-origin: left center;
+            animation: bookTurnLeftToRight 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes bookTurnLeftToRight {
+            0% {
+                opacity: 0.35;
+                transform: perspective(1200px) rotateY(-58deg) translateX(-18px);
+                box-shadow: -14px 12px 28px rgba(0, 0, 0, 0.45);
+            }
+            100% {
+                opacity: 1;
+                transform: perspective(1200px) rotateY(0deg) translateX(0);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+            }
         }
 
         .notebook-rings {
@@ -700,9 +712,20 @@
         .suggestion-box { display: flex; flex-direction: column; gap: 6px; }
         .suggestion-pill { background: var(--bg-card); border-left: 3px solid var(--accent-amber); border-top: 1px solid var(--border-color); border-right: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); padding: 8px 10px; border-radius: 6px; font-size: 0.82rem; }
         .suggestion-pill.ok { border-left-color: #246b4a; }
+        .suggestion-pill.bad { border-left-color: #ef4444; display: flex; flex-direction: column; gap: 6px; }
         .timer-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 9px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
         .timer-display { font-size: 2rem; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
         .timer-controls { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+        .timer-auto-note {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 7px 9px;
+            text-align: center;
+        }
+        .reviser-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
         .reviser-right { flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
         .flashcard-stage { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; max-width: 660px; width: 100%; min-height: 260px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
         .fc-meta-row { display: flex; justify-content: space-between; font-size: 0.78rem; opacity: 0.8; }
@@ -722,8 +745,21 @@
         .legend-swatch { width: 11px; height: 11px; border-radius: 2px; }
         .averages-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
         .avg-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 6px; padding: 7px 10px; font-size: 0.85rem; }
-        .grade-form-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 8px; align-items: center; }
+        .grade-form-row { display: grid; grid-template-columns: 2fr 0.9fr 0.9fr 0.9fr auto auto; gap: 8px; align-items: center; }
         .grade-form-row input { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 6px; padding: 7px 9px; color: var(--text-main); font-size: 0.85rem; width: 100%; }
+        .grade-scale-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 7px 8px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
         .grades-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
         .grades-table th, .grades-table td { padding: 7px 9px; border-bottom: 1px solid var(--border-color); text-align: left; }
         .suivi-grid-bottom { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -965,12 +1001,15 @@
                                 <button class="lo-btn amber" id="btn-timer-pause">⏸</button>
                                 <button class="lo-btn" id="btn-timer-reset">↺</button>
                             </div>
-                            <button class="lo-btn accent" id="btn-timer-save">Enregistrer dans Suivi</button>
+                            <div class="timer-auto-note" id="timer-auto-status">Envoi auto vers Suivi toutes les 10 s quand actif</div>
                         </div>
                     </div>
                 </aside>
                 <div class="reviser-right">
-                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <div class="reviser-toolbar">
+                        <select class="lo-select" id="reviser-folder-filter" title="Filtrer par dossier / matière">
+                            <option value="__ALL__">Toutes les matières</option>
+                        </select>
                         <button class="lo-btn accent" id="mode-btn-cards">FlowCards</button>
                         <button class="lo-btn" id="mode-btn-qcm">QCM</button>
                         <button class="lo-btn" id="mode-btn-add-qcm">+ QCM</button>
@@ -1035,6 +1074,9 @@
                         <input type="number" step="0.01" id="gr-val" placeholder="Note">
                         <input type="number" step="0.5" min="1" id="gr-out" value="20" placeholder="Sur">
                         <input type="number" step="0.5" min="0.5" id="gr-coeff" value="1" placeholder="Coeff">
+                        <label class="grade-scale-check" title="Si décoché, garde le barème réel et pondère le coeff par (Sur / 20)">
+                            <input type="checkbox" id="gr-scale20" checked> Ramener /20
+                        </label>
                         <button class="lo-btn accent" id="btn-add-grade">+ Ajouter</button>
                     </div>
                     <table class="grades-table">
@@ -1222,7 +1264,6 @@
     </div>
 
     <input type="file" id="inline-img-file-input" accept="image/*" style="display:none">
-
     <script>
         const DOC_STYLES = ['FlowDocs', 'FlowBooks', 'FlowPresents', 'FlowDesigns', 'FlowPlan', 'FlowCards'];
         const BOOK_FORMATS = {
@@ -1579,8 +1620,11 @@
         }
 
         function fmtHM(mins) {
-            const m = Math.max(0, Math.round(Number(mins) || 0));
-            return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}min`;
+            const totalSecs = Math.max(0, Math.round((Number(mins) || 0) * 60));
+            const h = Math.floor(totalSecs / 3600);
+            const m = Math.floor((totalSecs % 3600) / 60);
+            const s = totalSecs % 60;
+            return s > 0 ? `${h}h ${String(m).padStart(2, '0')}min ${s}s` : `${h}h ${String(m).padStart(2, '0')}min`;
         }
         function t2m(hhmm) {
             if (!hhmm || !/^\d{2}:\d{2}$/.test(hhmm)) return null;
@@ -1632,6 +1676,7 @@
         let activeRerenderForMedia = null;
         let drawModeEnabled = false;
         let drawEraserEnabled = false;
+        let bookTurnTriggerId = null;
 
         function makeCardStyle(custom = {}) {
             return {
@@ -1692,7 +1737,6 @@
             return doc;
         }
 
-        /* Modale FlowCard + notation scientifique en direct */
         let fcModalCallback = null;
 
         function refreshCardModalPreview() {
@@ -1992,7 +2036,7 @@
             r.readAsDataURL(f);
         };
 
-        /* FlowPlan — Éditeur de schémas scientifiques */
+        /* FlowPlan */
         let fpTool = 'select';
         let fpSelectedId = null;
 
@@ -2745,6 +2789,7 @@
                     <select class="lo-select" id="lo-style-sel">${styleOpts}</select>
                     <input type="text" class="lo-title-input" id="lo-title-in" value="${esc(doc.title)}">
                     ${isBook ? `<select class="lo-select" id="lo-book-fmt" title="Format du livre">${bookFmtOpts}</select>` : ''}
+                    ${isBook ? `<button class="lo-btn accent" id="lo-book-turn-btn" title="Tourner la page de gauche vers la droite">📖 Tourner (G → D)</button>` : ''}
                     ${isPresent ? `<button class="lo-btn green" id="lo-btn-present">▶ Présenter</button>` : ''}
                     <span class="lo-sep"></span>
                     <button class="lo-btn" id="lo-undo" title="Annuler">↶</button>
@@ -2849,9 +2894,12 @@
             activeSaveForMedia = commitPages;
             activeRerenderForMedia = rerenderSelf;
 
+            const shouldAnimateBookTurn = isBook && bookTurnTriggerId === doc.id;
+            if (shouldAnimateBookTurn) bookTurnTriggerId = null;
+
             doc.pages.forEach((pg, idx) => {
                 const sheet = document.createElement('div');
-                sheet.className = 'paper-sheet';
+                sheet.className = 'paper-sheet' + (shouldAnimateBookTurn ? ' book-turn-ltr' : '');
                 sheet.setAttribute('data-style', doc.style.toLowerCase());
                 sheet.style.setProperty('--paper-w', dims.w);
                 sheet.style.setProperty('--paper-h', dims.h);
@@ -2993,6 +3041,7 @@
                 doc.style = e.target.value;
                 drawModeEnabled = false;
                 drawEraserEnabled = false;
+                if (doc.style === 'FlowBooks') bookTurnTriggerId = doc.id;
                 commitPages();
                 rerenderSelf();
                 if (onSidebarUpdate) onSidebarUpdate();
@@ -3003,6 +3052,14 @@
                 bookFmtEl.onchange = (e) => {
                     doc.bookFormat = e.target.value;
                     commitPages();
+                    rerenderSelf();
+                };
+            }
+
+            const bookTurnBtn = host.querySelector('#lo-book-turn-btn');
+            if (bookTurnBtn) {
+                bookTurnBtn.onclick = () => {
+                    bookTurnTriggerId = doc.id;
                     rerenderSelf();
                 };
             }
@@ -3058,6 +3115,7 @@
 
             host.querySelector('#lo-add-page').onclick = () => {
                 doc.pages.push({ id: uid('p'), html: '<p><br></p>', drawing: '' });
+                if (isBook) bookTurnTriggerId = doc.id;
                 commitPages();
                 rerenderSelf();
             };
@@ -3383,6 +3441,7 @@
                     node.collapsed = false;
                     node.children = node.children || [];
                     const nd = makeEmptyDoc(t.trim(), st);
+                    if (st === 'FlowBooks') bookTurnTriggerId = nd.id;
                     node.children.push(nd);
                     selectedCoursId = nd.id;
                     saveCoursTree();
@@ -3424,6 +3483,7 @@
             const t = prompt('Titre :');
             if (!t || !t.trim()) return;
             const nd = makeEmptyDoc(t.trim(), st);
+            if (st === 'FlowBooks') bookTurnTriggerId = nd.id;
             const target = findNode(getCoursTree(), selectedCoursId);
             if (target && target.type === 'folder') {
                 target.collapsed = false;
@@ -3531,6 +3591,7 @@
             const t = prompt('Titre :');
             if (!t || !t.trim()) return;
             const nd = makeEmptyDoc(t.trim(), st);
+            if (st === 'FlowBooks') bookTurnTriggerId = nd.id;
             getFnDocs().push(nd);
             fnActiveId = nd.id;
             saveFnDocs();
@@ -3638,8 +3699,12 @@
         };
 
         /* 4. RÉVISER */
-        function collectCards(nodes, out = []) {
+        let selReviserFolder = '__ALL__';
+
+        function collectCards(nodes, pathFolders = [], out = []) {
             for (const n of (nodes || [])) {
+                const nextPath = n.type === 'folder' ? [...pathFolders, { id: n.id, title: n.title || 'Dossier' }] : pathFolders;
+                const rootFolder = nextPath[0] || null;
                 if (Array.isArray(n.flashcards)) {
                     n.flashcards.forEach((fc, i) => {
                         const c = ensureCard(fc);
@@ -3650,6 +3715,9 @@
                                 cardIdx: i,
                                 saveFn: saveCoursTree,
                                 title: n.title,
+                                folderId: rootFolder ? rootFolder.id : '__ROOT__',
+                                folderLabel: rootFolder ? rootFolder.title : 'Sans dossier',
+                                pathNames: [...nextPath.map(f => f.title), n.title || ''],
                                 q: c.q,
                                 a: c.a,
                                 style: c.style
@@ -3657,7 +3725,7 @@
                         }
                     });
                 }
-                if (n.children?.length) collectCards(n.children, out);
+                if (n.children?.length) collectCards(n.children, nextPath, out);
             }
             getFnDocs().forEach(d => {
                 (d.flashcards || []).forEach((fc, i) => {
@@ -3669,6 +3737,9 @@
                             cardIdx: i,
                             saveFn: saveFnDocs,
                             title: d.title,
+                            folderId: '__FLOWNOTES__',
+                            folderLabel: 'FlowNotes',
+                            pathNames: ['FlowNotes', d.title || ''],
                             q: c.q,
                             a: c.a,
                             style: c.style
@@ -3685,14 +3756,94 @@
 
         let cIdx = 0, showAns = false, qIdx = 0, qAns = null;
 
+        function computeSubjectStatsForSuivi() {
+            const s = getSuivi();
+            const map = {};
+            ['t1', 't2', 't3'].forEach(tk => {
+                (s[tk]?.grades || []).forEach(g => {
+                    const subj = (g.subject || '').trim();
+                    if (!subj) return;
+                    const out = Number(g.outOf) > 0 ? Number(g.outOf) : 20;
+                    const n20 = (Number(g.value) / out) * 20;
+                    const baseCoeff = Number(g.coeff) > 0 ? Number(g.coeff) : 1;
+                    const effCoeff = g.scaleTo20 === false ? baseCoeff * (out / 20) : baseCoeff;
+                    if (!map[subj]) map[subj] = { subject: subj, sum: 0, coeff: 0 };
+                    map[subj].sum += n20 * effCoeff;
+                    map[subj].coeff += effCoeff;
+                });
+            });
+            return Object.values(map)
+                .filter(x => x.coeff > 0)
+                .map(x => ({ subject: x.subject, avg: x.sum / x.coeff }))
+                .sort((a, b) => a.avg - b.avg);
+        }
+
         function renderReviser() {
-            const cards = collectCards(getCoursTree());
+            const allCards = collectCards(getCoursTree());
+            const filterSel = document.getElementById('reviser-folder-filter');
+
+            if (filterSel) {
+                const foldersMap = new Map();
+                (getCoursTree() || []).forEach(n => {
+                    if (n.type === 'folder') foldersMap.set(n.id, n.title || 'Dossier');
+                });
+                allCards.forEach(c => {
+                    if (c.folderId && c.folderId !== '__ALL__' && !foldersMap.has(c.folderId)) {
+                        foldersMap.set(c.folderId, c.folderLabel || c.folderId);
+                    }
+                });
+                if (selReviserFolder !== '__ALL__' && !foldersMap.has(selReviserFolder)) {
+                    selReviserFolder = '__ALL__';
+                }
+                filterSel.innerHTML = `<option value="__ALL__" ${selReviserFolder === '__ALL__' ? 'selected' : ''}>Toutes les matières (${allCards.length})</option>` +
+                    [...foldersMap.entries()].map(([id, name]) => {
+                        const cnt = allCards.filter(c => c.folderId === id).length;
+                        return `<option value="${esc(id)}" ${selReviserFolder === id ? 'selected' : ''}>${esc(name)} (${cnt})</option>`;
+                    }).join('');
+            }
+
+            const cards = selReviserFolder === '__ALL__'
+                ? allCards
+                : allCards.filter(c => c.folderId === selReviserFolder);
+
             const ratings = getRatings();
             const hard = cards.filter(c => ratings[c.id] === 'hard' || ratings[c.id] === 'medium');
+            const weakSubjects = computeSubjectStatsForSuivi().filter(x => x.avg < 12);
             const sugBox = document.getElementById('reviser-suggestions');
-            sugBox.innerHTML = hard.length > 0
-                ? `<div class="suggestion-pill">${hard.length} carte(s) à revoir</div>`
-                : `<div class="suggestion-pill ok">Aucune suggestion</div>`;
+            sugBox.innerHTML = '';
+
+            weakSubjects.slice(0, 3).forEach(ws => {
+                const pill = document.createElement('div');
+                pill.className = 'suggestion-pill bad';
+                const matchFolder = [...(getCoursTree() || [])].find(n =>
+                    n.type === 'folder' && (n.title || '').toLowerCase().includes(ws.subject.toLowerCase())
+                );
+                pill.innerHTML = `<div><strong>${esc(ws.subject)}</strong> : moyenne <strong>${ws.avg.toFixed(2)}/20</strong> à renforcer</div>`;
+                if (matchFolder) {
+                    const btn = document.createElement('button');
+                    btn.className = 'lo-btn accent';
+                    btn.textContent = `Réviser ${matchFolder.title}`;
+                    btn.onclick = () => {
+                        selReviserFolder = matchFolder.id;
+                        cIdx = 0;
+                        showAns = false;
+                        renderReviser();
+                    };
+                    pill.appendChild(btn);
+                }
+                sugBox.appendChild(pill);
+            });
+
+            if (hard.length > 0) {
+                const pHard = document.createElement('div');
+                pHard.className = 'suggestion-pill';
+                pHard.textContent = `${hard.length} carte(s) marquée(s) Difficile / Moyen`;
+                sugBox.appendChild(pHard);
+            }
+
+            if (sugBox.children.length === 0) {
+                sugBox.innerHTML = `<div class="suggestion-pill ok">Aucune matière en difficulté détectée</div>`;
+            }
 
             const cView = document.getElementById('reviser-cards-view');
             if (cards.length === 0) {
@@ -3702,7 +3853,7 @@
                 cView.style.fontFamily = '';
                 cView.style.fontSize = '';
                 cView.style.textAlign = '';
-                cView.innerHTML = `<p style="color:var(--text-muted);">Aucune FlowCard.</p>`;
+                cView.innerHTML = `<p style="color:var(--text-muted);">Aucune FlowCard dans cette sélection.</p>`;
             } else {
                 if (cIdx >= cards.length) cIdx = 0;
                 const c = cards[cIdx];
@@ -3715,7 +3866,7 @@
                 cView.style.textAlign = st.align;
 
                 cView.innerHTML = `
-                    <div class="fc-meta-row"><span>${esc(c.title)}</span><span>${cIdx + 1}/${cards.length}</span></div>
+                    <div class="fc-meta-row"><span>${esc(c.folderLabel)} • ${esc(c.title)}</span><span>${cIdx + 1}/${cards.length}</span></div>
                     <div class="fc-question-box" id="rv-q"></div>
                     ${showAns ? `<div class="fc-answer-box" id="rv-a"></div>` : ''}
                     <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:${st.align === 'center' ? 'center' : (st.align === 'right' ? 'flex-end' : 'flex-start')};">
@@ -3767,6 +3918,13 @@
             }
         }
 
+        document.getElementById('reviser-folder-filter').onchange = (e) => {
+            selReviserFolder = e.target.value;
+            cIdx = 0;
+            showAns = false;
+            renderReviser();
+        };
+
         document.getElementById('mode-btn-cards').onclick = () => { document.getElementById('reviser-cards-view').style.display = 'flex'; document.getElementById('reviser-qcm-view').style.display = 'none'; document.getElementById('reviser-create-qcm-view').style.display = 'none'; renderReviser(); };
         document.getElementById('mode-btn-qcm').onclick = () => { document.getElementById('reviser-cards-view').style.display = 'none'; document.getElementById('reviser-qcm-view').style.display = 'flex'; document.getElementById('reviser-create-qcm-view').style.display = 'none'; qAns = null; renderReviser(); };
         document.getElementById('mode-btn-add-qcm').onclick = () => { document.getElementById('reviser-cards-view').style.display = 'none'; document.getElementById('reviser-qcm-view').style.display = 'none'; document.getElementById('reviser-create-qcm-view').style.display = 'flex'; };
@@ -3784,20 +3942,89 @@
             document.getElementById('mode-btn-qcm').click();
         };
 
-        let secLeft = 30 * 60, tInt = null;
-        const updTimer = () => { document.getElementById('timer-display').textContent = `${String(Math.floor(secLeft / 60)).padStart(2, '0')}:${String(secLeft % 60).padStart(2, '0')}`; };
-        document.getElementById('timer-minutes').onchange = (e) => { secLeft = Math.max(1, parseInt(e.target.value, 10) || 30) * 60; updTimer(); };
-        document.getElementById('btn-timer-start').onclick = () => { if (!tInt) tInt = setInterval(() => { if (secLeft > 0) { secLeft--; updTimer(); } else { clearInterval(tInt); tInt = null; } }, 1000); };
-        document.getElementById('btn-timer-pause').onclick = () => { clearInterval(tInt); tInt = null; };
-        document.getElementById('btn-timer-reset').onclick = () => { clearInterval(tInt); tInt = null; secLeft = Math.max(1, parseInt(document.getElementById('timer-minutes').value, 10) || 30) * 60; updTimer(); };
+        /* Minuteur : envoi auto vers Suivi toutes les 10 s quand il tourne */
+        let secLeft = 30 * 60;
+        let tInt = null;
+        let unsentActiveSeconds = 0;
+
         const getTime = () => parseJ(getS(KEYS.TIME), { totalMinutes: 0 });
-        document.getElementById('btn-timer-save').onclick = () => {
-            const fixed = Math.max(1, parseInt(document.getElementById('timer-minutes').value, 10) || 30);
-            const elapsed = Math.max(1, Math.round((fixed * 60 - secLeft) / 60) || fixed);
+        const updTimer = () => {
+            document.getElementById('timer-display').textContent = `${String(Math.floor(secLeft / 60)).padStart(2, '0')}:${String(secLeft % 60).padStart(2, '0')}`;
+        };
+        const setTimerAutoNote = (msg) => {
+            const el = document.getElementById('timer-auto-status');
+            if (el) el.textContent = msg;
+        };
+
+        function flushActiveTimerSeconds(reasonText = '') {
+            if (unsentActiveSeconds <= 0) return;
+            const addMinutes = unsentActiveSeconds / 60;
+            unsentActiveSeconds = 0;
             const t = getTime();
-            t.totalMinutes = (t.totalMinutes || 0) + elapsed;
+            t.totalMinutes = Number(((t.totalMinutes || 0) + addMinutes).toFixed(4));
             setS(KEYS.TIME, t);
             renderSuivi();
+            setTimerAutoNote(reasonText || `Envoyé vers Suivi (${fmtHM(t.totalMinutes)} cumulés)`);
+        }
+
+        document.getElementById('timer-minutes').onchange = (e) => {
+            if (tInt) {
+                flushActiveTimerSeconds('Segment précédent envoyé vers Suivi');
+                clearInterval(tInt);
+                tInt = null;
+            }
+            secLeft = Math.max(1, parseInt(e.target.value, 10) || 30) * 60;
+            unsentActiveSeconds = 0;
+            updTimer();
+            setTimerAutoNote('Envoi auto vers Suivi toutes les 10 s quand actif');
+        };
+
+        document.getElementById('btn-timer-start').onclick = () => {
+            if (tInt) return;
+            setTimerAutoNote('Actif — envoi vers Suivi toutes les 10 s');
+            tInt = setInterval(() => {
+                if (secLeft > 0) {
+                    secLeft--;
+                    unsentActiveSeconds++;
+                    updTimer();
+                    if (unsentActiveSeconds >= 10) {
+                        flushActiveTimerSeconds('Envoi auto (+10 s) vers Suivi');
+                    }
+                    if (secLeft === 0) {
+                        flushActiveTimerSeconds('Session terminée — envoyé vers Suivi');
+                        clearInterval(tInt);
+                        tInt = null;
+                    }
+                } else {
+                    flushActiveTimerSeconds();
+                    clearInterval(tInt);
+                    tInt = null;
+                }
+            }, 1000);
+        };
+
+        document.getElementById('btn-timer-pause').onclick = () => {
+            if (tInt) {
+                clearInterval(tInt);
+                tInt = null;
+                flushActiveTimerSeconds('En pause — reliquat envoyé vers Suivi');
+            } else if (unsentActiveSeconds > 0) {
+                flushActiveTimerSeconds('Reliquat envoyé vers Suivi');
+            }
+        };
+
+        document.getElementById('btn-timer-reset').onclick = () => {
+            const wasRunning = Boolean(tInt);
+            clearInterval(tInt);
+            tInt = null;
+            if (wasRunning || unsentActiveSeconds > 0) {
+                flushActiveTimerSeconds('Réinitialisé — temps écoulé envoyé vers Suivi');
+            } else {
+                setTimerAutoNote('Envoi auto vers Suivi toutes les 10 s quand actif');
+            }
+            secLeft = Math.max(1, parseInt(document.getElementById('timer-minutes').value, 10) || 30) * 60;
+            unsentActiveSeconds = 0;
+            updTimer();
         };
 
         /* 5. SUIVI */
@@ -3821,28 +4048,36 @@
             (tr.grades || []).forEach(g => {
                 const out = Number(g.outOf) > 0 ? Number(g.outOf) : 20;
                 const n20 = (Number(g.value) / out) * 20;
-                const c = Number(g.coeff) > 0 ? Number(g.coeff) : 1;
+                const baseCoeff = Number(g.coeff) > 0 ? Number(g.coeff) : 1;
+                const scaleTo20 = g.scaleTo20 !== false;
+                const effCoeff = scaleTo20 ? baseCoeff : baseCoeff * (out / 20);
                 if (!bySub[g.subject]) bySub[g.subject] = { subject: g.subject, sum: 0, coeff: 0, pts: [] };
-                bySub[g.subject].sum += n20 * c;
-                bySub[g.subject].coeff += c;
+                bySub[g.subject].sum += n20 * effCoeff;
+                bySub[g.subject].coeff += effCoeff;
                 bySub[g.subject].pts.push(n20);
-                tw += n20 * c;
-                tc += c;
+                tw += n20 * effCoeff;
+                tc += effCoeff;
             });
             const subs = Object.values(bySub).map((x, i) => ({ ...x, avg: x.coeff > 0 ? x.sum / x.coeff : 0, color: SUBJECT_COLORS[i % SUBJECT_COLORS.length] }));
             document.getElementById('suivi-gen-avg').textContent = tc > 0 ? `${(tw / tc).toFixed(2)} / 20` : '-- / 20';
 
             const avgBox = document.getElementById('suivi-averages');
             avgBox.innerHTML = '';
-            subs.forEach(x => { avgBox.innerHTML += `<div class="avg-row"><span>${esc(x.subject)} (c.${x.coeff})</span><strong>${x.avg.toFixed(2)}/20</strong></div>`; });
+            subs.forEach(x => { avgBox.innerHTML += `<div class="avg-row"><span>${esc(x.subject)} (c.${Number(x.coeff).toFixed(2).replace(/\.?0+$/, '')})</span><strong>${x.avg.toFixed(2)}/20</strong></div>`; });
 
             const tbody = document.getElementById('suivi-grades-body');
             tbody.innerHTML = '';
             (tr.grades || []).forEach((g, i) => {
                 const out = Number(g.outOf) > 0 ? Number(g.outOf) : 20;
                 const n20 = (Number(g.value) / out) * 20;
+                const baseCoeff = Number(g.coeff) > 0 ? Number(g.coeff) : 1;
+                const scaleTo20 = g.scaleTo20 !== false;
+                const effCoeff = scaleTo20 ? baseCoeff : baseCoeff * (out / 20);
+                const coeffTxt = scaleTo20
+                    ? `${baseCoeff}`
+                    : `${effCoeff.toFixed(2).replace(/\.?0+$/, '')} (${baseCoeff}×${out}/20)`;
                 const row = document.createElement('tr');
-                row.innerHTML = `<td>${esc(g.subject)}</td><td>${g.value}/${out}</td><td>${n20.toFixed(2)}</td><td>${g.coeff}</td><td></td>`;
+                row.innerHTML = `<td>${esc(g.subject)}</td><td>${g.value}/${out}</td><td>${n20.toFixed(2)}</td><td>${esc(coeffTxt)}</td><td></td>`;
                 const del = document.createElement('button');
                 del.className = 'lo-btn red';
                 del.textContent = '×';
@@ -3891,8 +4126,9 @@
             const value = parseFloat(vRaw);
             const outOf = parseFloat(document.getElementById('gr-out').value) > 0 ? parseFloat(document.getElementById('gr-out').value) : 20;
             const coeff = parseFloat(document.getElementById('gr-coeff').value) > 0 ? parseFloat(document.getElementById('gr-coeff').value) : 1;
+            const scaleTo20 = Boolean(document.getElementById('gr-scale20')?.checked);
             if (Number.isNaN(value)) return;
-            getSuivi()[curTrim].grades.push({ id: uid('g'), subject, value, outOf, coeff });
+            getSuivi()[curTrim].grades.push({ id: uid('g'), subject, value, outOf, coeff, scaleTo20 });
             saveSuivi();
             document.getElementById('gr-val').value = '';
             renderSuivi();
