@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <style>
         :root {
             --bg-main: #0b0e14;
@@ -241,8 +242,8 @@
         .greek-btn:hover { background: var(--accent-blue); border-color: var(--accent-blue-hover); }
         .workspace-layout { display: flex; flex: 1; min-height: calc(100vh - 102px); }
         .left-explorer {
-            width: 270px;
-            min-width: 220px;
+            width: 290px;
+            min-width: 230px;
             background: var(--bg-menu-1);
             border-right: 1px solid var(--border-color);
             padding: 10px;
@@ -256,7 +257,7 @@
         .tree-row {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             padding: 5px 7px;
             border-radius: 5px;
             cursor: pointer;
@@ -264,8 +265,26 @@
         }
         .tree-row:hover { background: var(--bg-hover); }
         .tree-row.selected { background: var(--accent-blue); }
+        .tree-toggle {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            width: 16px;
+            font-size: 0.72rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
         .tree-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .tree-children { margin-left: 14px; padding-left: 7px; border-left: 1px dashed var(--border-color); display: flex; flex-direction: column; gap: 2px; }
+        .tree-children {
+            margin-left: 12px;
+            padding-left: 8px;
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
         .style-tag {
             font-size: 0.68rem;
             font-weight: 700;
@@ -501,6 +520,23 @@
             padding: 1px 5px;
             cursor: pointer;
         }
+        .pdf-preview-wrap {
+            width: 210mm;
+            max-width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .pdf-preview-canvas {
+            width: 100%;
+            height: auto;
+            background: #ffffff;
+            border-radius: 4px;
+        }
         .present-overlay {
             position: fixed;
             inset: 0;
@@ -639,7 +675,7 @@
                 <text x="140" y="65" font-family="Inter, sans-serif" font-style="italic" font-size="13" fill="#cbd5e1">by Eden Laurent</text>
             </svg>
             <h1>StudyFlow</h1>
-            <p class="subtitle">Espace vierge prêt à l'emploi.</p>
+            <p class="subtitle">Espace de travail et de révision.</p>
             <form id="onboarding-form">
                 <div class="form-group"><label for="input-name">Prénom / Nom</label><input type="text" id="input-name" placeholder="Ex : Eden" required></div>
                 <div class="form-group"><label for="input-class">Classe</label><input type="text" id="input-class" placeholder="Ex : Première Générale" required></div>
@@ -944,6 +980,9 @@
     <input type="file" id="inline-img-file-input" accept="image/*" style="display:none">
 
     <script>
+        if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
         const DOC_STYLES = ['FlowDocs', 'FlowBooks', 'FlowPresents', 'FlowDesigns', 'FlowCards'];
         const BOOK_FORMATS = {
             A4: { w: '210mm', h: '297mm' },
@@ -1005,6 +1044,7 @@
         }
 
         let coursTreeCache = null;
+        const collapsedFolders = new Set();
         function getCoursTree() {
             if (!Array.isArray(coursTreeCache)) {
                 const p = parseJ(getS(KEYS.TREE), null);
@@ -1533,7 +1573,7 @@
                     const copy = JSON.parse(JSON.stringify(doc));
                     copy.id = uid('doc');
                     if (copy.style === 'FlowCards') copy.style = 'FlowDocs';
-                    if (targetFolder) { targetFolder.children = targetFolder.children || []; targetFolder.children.push(copy); }
+                    if (targetFolder) { targetFolder.children = targetFolder.children || []; targetFolder.children.push(copy); collapsedFolders.delete(targetFolder.id); }
                     else tree.push(copy);
                     selectedCoursId = copy.id;
                     saveCoursTree();
@@ -1707,8 +1747,29 @@
             const build = (node) => {
                 const wrap = document.createElement('div'); wrap.className = 'tree-node';
                 const row = document.createElement('div'); row.className = 'tree-row' + (node.id === selectedCoursId ? ' selected' : '');
+                const isFolder = node.type === 'folder';
+                const isCollapsed = isFolder && collapsedFolders.has(node.id);
+
+                if (isFolder) {
+                    const tog = document.createElement('button');
+                    tog.type = 'button';
+                    tog.className = 'tree-toggle';
+                    tog.textContent = isCollapsed ? '▸' : '▾';
+                    tog.onclick = (e) => {
+                        e.stopPropagation();
+                        if (collapsedFolders.has(node.id)) collapsedFolders.delete(node.id);
+                        else collapsedFolders.add(node.id);
+                        renderCoursTree();
+                    };
+                    row.appendChild(tog);
+                } else {
+                    const sp = document.createElement('span');
+                    sp.style.width = '16px';
+                    row.appendChild(sp);
+                }
+
                 const tag = document.createElement('span'); tag.className = 'style-tag';
-                tag.textContent = node.type === 'folder' ? 'Dossier' : (node.type === 'pdf' ? 'PDF' : (node.style || 'FlowDocs'));
+                tag.textContent = isFolder ? 'Dossier' : (node.type === 'pdf' ? 'PDF' : (node.style || 'FlowDocs'));
                 const lbl = document.createElement('span'); lbl.className = 'tree-label'; lbl.textContent = node.title || 'Sans titre';
                 const del = document.createElement('button'); del.className = 'lo-btn red';
                 del.style.height = '20px'; del.style.minWidth = '20px'; del.style.padding = '0 5px'; del.textContent = '×';
@@ -1720,7 +1781,7 @@
                 row.append(tag, lbl, del);
                 row.onclick = () => { selectedCoursId = node.id; renderCoursTree(); renderCoursPane(); };
                 wrap.appendChild(row);
-                if (Array.isArray(node.children) && node.children.length > 0) {
+                if (isFolder && Array.isArray(node.children) && node.children.length > 0 && !isCollapsed) {
                     const chBox = document.createElement('div'); chBox.className = 'tree-children';
                     node.children.forEach(c => chBox.appendChild(build(c)));
                     wrap.appendChild(chBox);
@@ -1730,11 +1791,41 @@
             tree.forEach(n => box.appendChild(build(n)));
         }
 
+        async function renderPdfPagesIntoWrap(pdfDataUrl, container) {
+            if (!pdfDataUrl) return;
+            if (window.pdfjsLib) {
+                try {
+                    const b64 = pdfDataUrl.split(',')[1];
+                    const bytes = atob(b64);
+                    const arr = new Uint8Array(bytes.length);
+                    for (let i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
+                    const pdf = await pdfjsLib.getDocument({ data: arr }).promise;
+                    for (let p = 1; p <= pdf.numPages; p++) {
+                        const page = await pdf.getPage(p);
+                        const vp = page.getViewport({ scale: 1.25 });
+                        const cv = document.createElement('canvas');
+                        cv.className = 'pdf-preview-canvas';
+                        cv.width = vp.width;
+                        cv.height = vp.height;
+                        await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+                        container.appendChild(cv);
+                    }
+                    return;
+                } catch {}
+            }
+            const emb = document.createElement('embed');
+            emb.src = pdfDataUrl;
+            emb.type = 'application/pdf';
+            emb.style.width = '100%';
+            emb.style.height = '72vh';
+            container.appendChild(emb);
+        }
+
         function renderCoursPane() {
             const pane = document.getElementById('cours-editor-pane');
             if (!pane) return;
             const node = findNode(getCoursTree(), selectedCoursId);
-            if (!node) { pane.innerHTML = `<div class="lo-desk"><div class="empty-desk-msg">Aucun élément sélectionné.</div></div>`; return; }
+            if (!node) { pane.innerHTML = `<div class="lo-desk"><div class="empty-desk-msg">Sélectionne un dossier, un document ou un PDF dans l'arborescence, ou crée-en un à gauche.</div></div>`; return; }
             if (node.type === 'folder') {
                 pane.innerHTML = `<div class="lo-top-toolbar"><span class="style-tag">Dossier</span><input type="text" class="lo-title-input" id="fld-title-in" value="${esc(node.title)}"><button class="lo-btn accent" id="fld-add-sub">+ Sous-dossier</button><button class="lo-btn green" id="fld-add-doc">+ Document</button></div><div class="lo-desk"><div class="empty-desk-msg">Dossier : <strong>${esc(node.title)}</strong></div></div>`;
                 pane.querySelector('#fld-title-in').oninput = (e) => { node.title = e.target.value; saveCoursTree(); renderCoursTree(); };
@@ -1742,20 +1833,21 @@
                     const t = prompt('Nom du sous-dossier :'); if (!t || !t.trim()) return;
                     node.children = node.children || [];
                     const nf = { id: uid('fld'), type: 'folder', title: t.trim(), children: [] };
-                    node.children.push(nf); selectedCoursId = nf.id; saveCoursTree(); renderCoursTree(); renderCoursPane();
+                    node.children.push(nf); collapsedFolders.delete(node.id); selectedCoursId = nf.id; saveCoursTree(); renderCoursTree(); renderCoursPane();
                 };
                 pane.querySelector('#fld-add-doc').onclick = () => {
                     const st = document.getElementById('cours-style-select')?.value || 'FlowDocs';
                     const t = prompt('Titre :'); if (!t || !t.trim()) return;
                     node.children = node.children || [];
                     const nd = makeEmptyDoc(t.trim(), st);
-                    node.children.push(nd); selectedCoursId = nd.id; saveCoursTree(); renderCoursTree(); renderCoursPane();
+                    node.children.push(nd); collapsedFolders.delete(node.id); selectedCoursId = nd.id; saveCoursTree(); renderCoursTree(); renderCoursPane();
                 };
                 return;
             }
             if (node.type === 'pdf') {
-                pane.innerHTML = `<div class="lo-top-toolbar"><span class="style-tag">PDF</span><input type="text" class="lo-title-input" id="pdf-title-in" value="${esc(node.title)}"></div><div class="lo-desk"><iframe src="${node.pdfDataUrl || ''}" style="width:210mm; max-width:100%; height:78vh; border:1px solid var(--border-color); background:#fff;"></iframe></div>`;
+                pane.innerHTML = `<div class="lo-top-toolbar"><span class="style-tag">PDF</span><input type="text" class="lo-title-input" id="pdf-title-in" value="${esc(node.title)}"><a class="lo-btn accent" href="${node.pdfDataUrl || ''}" download="${esc(node.title || 'document')}.pdf">Télécharger PDF</a></div><div class="lo-desk"><div class="pdf-preview-wrap" id="pdf-render-box"></div></div>`;
                 pane.querySelector('#pdf-title-in').oninput = (e) => { node.title = e.target.value; saveCoursTree(); renderCoursTree(); };
+                renderPdfPagesIntoWrap(node.pdfDataUrl, pane.querySelector('#pdf-render-box'));
                 return;
             }
             renderLibreOfficeSheetView(pane, node, saveCoursTree, renderCoursTree, { showSendToCours: false });
@@ -1764,25 +1856,30 @@
         document.getElementById('btn-cours-new-folder').onclick = () => {
             const t = prompt('Nom du dossier :'); if (!t || !t.trim()) return;
             const nf = { id: uid('fld'), type: 'folder', title: t.trim(), children: [] };
-            getCoursTree().push(nf); selectedCoursId = nf.id; saveCoursTree(); renderCoursTree(); renderCoursPane();
+            const target = findNode(getCoursTree(), selectedCoursId);
+            if (target && target.type === 'folder') { target.children = target.children || []; target.children.push(nf); collapsedFolders.delete(target.id); }
+            else getCoursTree().push(nf);
+            selectedCoursId = nf.id; saveCoursTree(); renderCoursTree(); renderCoursPane();
         };
         document.getElementById('btn-cours-new-doc').onclick = () => {
             const st = document.getElementById('cours-style-select')?.value || 'FlowDocs';
             const t = prompt('Titre :'); if (!t || !t.trim()) return;
             const nd = makeEmptyDoc(t.trim(), st);
             const target = findNode(getCoursTree(), selectedCoursId);
-            if (target && target.type === 'folder') { target.children = target.children || []; target.children.push(nd); }
+            if (target && target.type === 'folder') { target.children = target.children || []; target.children.push(nd); collapsedFolders.delete(target.id); }
             else getCoursTree().push(nd);
             selectedCoursId = nd.id; saveCoursTree(); renderCoursTree(); renderCoursPane();
         };
         document.getElementById('btn-cours-import-pdf').onclick = () => document.getElementById('cours-pdf-input').click();
         document.getElementById('cours-pdf-input').onchange = (e) => {
-            const f = e.target.files[0]; if (!f) return;
+            const f = e.target.files[0];
+            e.target.value = '';
+            if (!f) return;
             const r = new FileReader();
             r.onload = () => {
                 const pn = { id: uid('pdf'), type: 'pdf', title: f.name.replace(/\.pdf$/i, ''), pdfDataUrl: r.result };
                 const target = findNode(getCoursTree(), selectedCoursId);
-                if (target && target.type === 'folder') { target.children = target.children || []; target.children.push(pn); }
+                if (target && target.type === 'folder') { target.children = target.children || []; target.children.push(pn); collapsedFolders.delete(target.id); }
                 else getCoursTree().push(pn);
                 selectedCoursId = pn.id; saveCoursTree(); renderCoursTree(); renderCoursPane();
             };
