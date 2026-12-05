@@ -1028,6 +1028,7 @@
                             <div class="sync-row">
                                 <input type="text" id="sync-code-input" placeholder="Ex : sf-eden-2026">
                                 <button class="lo-btn green" id="btn-connect-sync">Activer</button>
+                                <button class="lo-btn red" id="btn-disconnect-sync">Couper</button>
                             </div>
                         </div>
                         <div class="status-box" id="sync-status-box">Synchro : <strong id="sync-status-text">Non activée</strong></div>
@@ -1215,14 +1216,19 @@
         const parseJ = (r, fb) => { try { return r ? JSON.parse(r) : fb; } catch { return fb; } };
         const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-        /* Synchronisation Supabase en temps réel */
+        /* Synchronisation Supabase en temps réel avec protection anti-rollback et déconnexion nette */
         const sbClient = (window.supabase && SUPABASE_URL.startsWith('https://'))
             ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
             : null;
 
         let isApplyingRemote = false;
+        let isPushingLocal = false;
+        let lastLocalWriteAt = 0;
+        let pendingRemoteDump = null;
+        let pendingRemoteUpdatedAt = 0;
         let pushTimer = null;
         let realtimeChannel = null;
+        let syncSessionToken = 0;
 
         function setSyncStatus(msg) {
             const el = document.getElementById('sync-status-text');
@@ -1233,8 +1239,19 @@
             return (getS(SYNC_CODE_KEY) || '').trim();
         }
 
+        function isUserActivelyEditing() {
+            const ae = document.activeElement;
+            if (!ae || ae === document.body) return false;
+            if (ae.isContentEditable) return true;
+            const tag = ae.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+                return ae.id !== 'sync-code-input';
+            }
+            return false;
+        }
+
         function buildFullDump() {
-            const dump = {};
+            const dump = { _ts: Date.now() };
             Object.entries(KEYS).forEach(([k, sk]) => {
                 const raw = getS(sk);
                 if (raw !== null) dump[k] = parseJ(raw, raw);
@@ -1242,8 +1259,23 @@
             return dump;
         }
 
-        function applyRemoteDump(dump) {
+        function applyRemoteDump(dump, remoteUpdatedAtMs = 0) {
             if (!dump || typeof dump !== 'object') return;
+            if (!getSyncCode()) return;
+
+            const effectiveRemoteTs = Math.max(Number(dump._ts) || 0, remoteUpdatedAtMs || 0);
+            if (effectiveRemoteTs > 0 && lastLocalWriteAt > 0 && effectiveRemoteTs < lastLocalWriteAt - 250) {
+                return;
+            }
+
+            if (isPushingLocal || isUserActivelyEditing()) {
+                pendingRemoteDump = dump;
+                pendingRemoteUpdatedAt = effectiveRemoteTs;
+                return;
+            }
+
+            pendingRemoteDump = null;
+            pendingRemoteUpdatedAt = 0;
             isApplyingRemote = true;
             try {
                 Object.entries(KEYS).forEach(([k, sk]) => {
@@ -1268,39 +1300,93 @@
             }
         }
 
+        document.addEventListener('focusout', () => {
+            setTimeout(() => {
+                if (pendingRemoteDump && !isUserActivelyEditing() && !isPushingLocal && getSyncCode()) {
+                    applyRemoteDump(pendingRemoteDump, pendingRemoteUpdatedAt);
+                }
+            }, 120);
+        });
+
+        async function stopRealtimeSync(statusMsg = 'Non activée', clearInput = true) {
+            syncSessionToken++;
+            clearTimeout(pushTimer);
+            pushTimer = null;
+            pendingRemoteDump = null;
+            pendingRemoteUpdatedAt = 0;
+            delS(SYNC_CODE_KEY);
+
+            if (clearInput) {
+                const inp = document.getElementById('sync-code-input');
+                if (inp) inp.value = '';
+            }
+
+            if (realtimeChannel && sbClient) {
+                const ch = realtimeChannel;
+                realtimeChannel = null;
+                try { await sbClient.removeChannel(ch); } catch {}
+            }
+            setSyncStatus(statusMsg);
+        }
+
         async function pushCloudNow() {
             const code = getSyncCode();
             if (!sbClient || !code || isApplyingRemote) return;
-            const { error } = await sbClient
-                .from('studyflow_sync')
-                .upsert({
-                    sync_code: code,
-                    payload: buildFullDump(),
-                    updated_at: new Date().toISOString()
-                }, { onConflict: 'sync_code' });
-            if (error) {
-                setSyncStatus(`Erreur : ${error.message}`);
-            } else {
-                setSyncStatus(`À jour (${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`);
+            isPushingLocal = true;
+            const nowIso = new Date().toISOString();
+            const dump = buildFullDump();
+            try {
+                const { error } = await sbClient
+                    .from('studyflow_sync')
+                    .upsert({
+                        sync_code: code,
+                        payload: dump,
+                        updated_at: nowIso
+                    }, { onConflict: 'sync_code' });
+
+                if (!getSyncCode()) return;
+                if (error) {
+                    setSyncStatus(`Erreur : ${error.message}`);
+                } else {
+                    setSyncStatus(`À jour (${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`);
+                }
+            } finally {
+                isPushingLocal = false;
+                if (pendingRemoteDump && !isUserActivelyEditing() && getSyncCode()) {
+                    applyRemoteDump(pendingRemoteDump, pendingRemoteUpdatedAt);
+                }
             }
         }
 
         function scheduleCloudPush() {
             if (!getSyncCode() || isApplyingRemote) return;
             clearTimeout(pushTimer);
-            pushTimer = setTimeout(pushCloudNow, 350);
+            pushTimer = setTimeout(pushCloudNow, 450);
         }
 
         function setS(k, v) {
             const s = typeof v === 'string' ? v : JSON.stringify(v);
             MEM[k] = s;
             try { localStorage.setItem(k, s); } catch {}
-            if (k !== SYNC_CODE_KEY) scheduleCloudPush();
+            if (k !== SYNC_CODE_KEY && !isApplyingRemote) {
+                lastLocalWriteAt = Date.now();
+                scheduleCloudPush();
+            }
         }
 
         async function startRealtimeSync(code) {
             const clean = (code || '').trim();
-            if (!clean) return;
+            if (!clean) {
+                await stopRealtimeSync('Non activée', false);
+                return;
+            }
+
+            const token = ++syncSessionToken;
+            clearTimeout(pushTimer);
+            pushTimer = null;
+            pendingRemoteDump = null;
+            pendingRemoteUpdatedAt = 0;
+
             MEM[SYNC_CODE_KEY] = clean;
             try { localStorage.setItem(SYNC_CODE_KEY, clean); } catch {}
             const inp = document.getElementById('sync-code-input');
@@ -1314,15 +1400,20 @@
             setSyncStatus(`Connexion (${clean})...`);
 
             if (realtimeChannel) {
-                await sbClient.removeChannel(realtimeChannel);
+                const oldCh = realtimeChannel;
                 realtimeChannel = null;
+                try { await sbClient.removeChannel(oldCh); } catch {}
             }
+
+            if (token !== syncSessionToken) return;
 
             const { data, error } = await sbClient
                 .from('studyflow_sync')
-                .select('payload')
+                .select('payload, updated_at')
                 .eq('sync_code', clean)
                 .maybeSingle();
+
+            if (token !== syncSessionToken) return;
 
             if (error) {
                 setSyncStatus(`Erreur : ${error.message}`);
@@ -1330,13 +1421,16 @@
             }
 
             if (data?.payload && Object.keys(data.payload).length > 0) {
-                applyRemoteDump(data.payload);
+                const remoteMs = data.updated_at ? Date.parse(data.updated_at) : 0;
+                applyRemoteDump(data.payload, Number.isFinite(remoteMs) ? remoteMs : 0);
             } else {
                 await pushCloudNow();
             }
 
+            if (token !== syncSessionToken) return;
+
             realtimeChannel = sbClient
-                .channel(`sf_sync_${clean}`)
+                .channel(`sf_sync_${clean}_${token}`)
                 .on(
                     'postgres_changes',
                     {
@@ -1346,12 +1440,14 @@
                         filter: `sync_code=eq.${clean}`
                     },
                     (event) => {
+                        if (token !== syncSessionToken || !getSyncCode()) return;
                         const nextPayload = event.new?.payload;
-                        if (nextPayload) applyRemoteDump(nextPayload);
+                        const remoteMs = event.new?.updated_at ? Date.parse(event.new.updated_at) : 0;
+                        if (nextPayload) applyRemoteDump(nextPayload, Number.isFinite(remoteMs) ? remoteMs : 0);
                     }
                 )
                 .subscribe((status) => {
-                    if (status === 'SUBSCRIBED') {
+                    if (token === syncSessionToken && status === 'SUBSCRIBED') {
                         setSyncStatus(`En direct (${clean})`);
                     }
                 });
@@ -3110,10 +3206,17 @@
         const getSess = () => parseJ(getS(KEYS.SESSION), { loggedIn: true, email: 'Local' });
         const updSess = () => { const st = getSess(); document.getElementById('sess-label').textContent = st.loggedIn ? 'Connecté' : 'Déconnecté'; document.getElementById('sess-email').textContent = st.email || 'Local'; };
         document.getElementById('btn-login').onclick = () => { const em = prompt('Compte :'); if (em && em.trim()) { setS(KEYS.SESSION, { loggedIn: true, email: em.trim() }); updSess(); } };
-        document.getElementById('btn-logout').onclick = () => { setS(KEYS.SESSION, { loggedIn: false, email: 'Déconnecté' }); updSess(); };
+        document.getElementById('btn-logout').onclick = async () => {
+            await stopRealtimeSync('Déconnectée (mode local)', true);
+            setS(KEYS.SESSION, { loggedIn: false, email: 'Déconnecté' });
+            updSess();
+        };
         document.getElementById('btn-connect-sync').onclick = () => {
             const code = (document.getElementById('sync-code-input').value || '').trim();
             if (code) startRealtimeSync(code);
+        };
+        document.getElementById('btn-disconnect-sync').onclick = async () => {
+            await stopRealtimeSync('Coupée (mode local)', true);
         };
         document.getElementById('btn-save-json').onclick = () => {
             const dump = {};
@@ -3132,7 +3235,8 @@
             };
             r.readAsText(f);
         };
-        document.getElementById('btn-wipe-all').onclick = () => {
+        document.getElementById('btn-wipe-all').onclick = async () => {
+            await stopRealtimeSync('Non activée', true);
             Object.values(KEYS).forEach(k => delS(k));
             coursTreeCache = []; fnDocsCache = []; edtCache = null; whCache = null; suiviCache = null;
             try { window.name = ''; } catch {}
