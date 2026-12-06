@@ -1304,48 +1304,63 @@
         function saveSelectionForEditor(ed) {
             if (!ed) return;
             const sel = window.getSelection();
-            if (sel && sel.rangeCount > 0 && ed.contains(sel.anchorNode)) {
+            if (sel && sel.rangeCount > 0 && ed.contains(sel.anchorNode) && ed.contains(sel.focusNode)) {
                 savedEditorRange = sel.getRangeAt(0).cloneRange();
             }
         }
+
+        // Sauvegarde continue de la sélection dès qu'on sélectionne du texte dans un éditeur
+        document.addEventListener('selectionchange', () => {
+            if (!currentFocusedEditor) return;
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount > 0 && currentFocusedEditor.contains(sel.anchorNode) && currentFocusedEditor.contains(sel.focusNode)) {
+                savedEditorRange = sel.getRangeAt(0).cloneRange();
+            }
+        });
 
         function applyColorStyleToEditor(ed, propName, colorHex, onCommit) {
             if (!ed) return;
             ed.focus();
             const sel = window.getSelection();
-            if (savedEditorRange && ed.contains(savedEditorRange.startContainer)) {
+            let rng = null;
+
+            if (sel && sel.rangeCount > 0 && !sel.getRangeAt(0).collapsed && ed.contains(sel.anchorNode) && ed.contains(sel.focusNode)) {
+                rng = sel.getRangeAt(0).cloneRange();
+            } else if (savedEditorRange && ed.contains(savedEditorRange.startContainer) && ed.contains(savedEditorRange.endContainer)) {
+                rng = savedEditorRange.cloneRange();
                 sel.removeAllRanges();
-                sel.addRange(savedEditorRange);
+                sel.addRange(rng);
             }
-            if (sel && sel.rangeCount > 0 && ed.contains(sel.anchorNode)) {
-                const rng = sel.getRangeAt(0);
-                if (!rng.collapsed) {
+
+            if (rng && !rng.collapsed) {
+                try {
                     const span = document.createElement('span');
                     span.style[propName] = colorHex;
-                    span.appendChild(rng.extractContents());
+                    const frag = rng.extractContents();
+                    // Nettoyer les styles identiques sur les descendants directs pour éviter l'empilement
+                    frag.querySelectorAll('span').forEach((sp) => {
+                        if (sp.style && sp.style[propName]) sp.style[propName] = '';
+                    });
+                    span.appendChild(frag);
                     rng.insertNode(span);
-                    rng.selectNodeContents(span);
+
+                    const afterRange = document.createRange();
+                    afterRange.selectNodeContents(span);
                     sel.removeAllRanges();
-                    sel.addRange(rng);
-                    savedEditorRange = rng.cloneRange();
+                    sel.addRange(afterRange);
+                    savedEditorRange = afterRange.cloneRange();
                     if (onCommit) onCommit();
                     return;
-                } else {
-                    const span = document.createElement('span');
-                    span.style[propName] = colorHex;
-                    span.innerHTML = '\u200B';
-                    rng.insertNode(span);
-                    rng.setStart(span.firstChild, 1);
-                    rng.collapse(true);
-                    sel.removeAllRanges();
-                    sel.addRange(rng);
-                    savedEditorRange = rng.cloneRange();
-                    if (onCommit) onCommit();
-                    return;
+                } catch {
+                    // Fallback execCommand si la sélection coupe une structure non extraite proprement
                 }
             }
+
             try { document.execCommand('styleWithCSS', false, true); } catch {}
             document.execCommand(propName === 'color' ? 'foreColor' : 'hiliteColor', false, colorHex);
+            if (sel && sel.rangeCount > 0 && ed.contains(sel.anchorNode)) {
+                savedEditorRange = sel.getRangeAt(0).cloneRange();
+            }
             if (onCommit) onCommit();
         }
 
@@ -1881,8 +1896,10 @@
             };
             activeSaveForMedia = commitCard;
 
-            host.querySelectorAll('#fc-doc-fmt-bar button').forEach(btn => {
-                btn.addEventListener('mousedown', (e) => e.preventDefault());
+            host.querySelectorAll('#fc-doc-fmt-bar button, #fc-doc-fmt-bar label').forEach(el => {
+                el.addEventListener('mousedown', (e) => {
+                    if (e.target.tagName !== 'INPUT') e.preventDefault();
+                });
             });
 
             qEd.addEventListener('focus', () => { targetFace = qEd; currentFocusedEditor = qEd; saveSelectionForEditor(qEd); });
@@ -2311,8 +2328,11 @@
             activeSaveForMedia = commitAllPages;
             activeRerenderForMedia = () => renderLibreOfficeSheetView(host, doc, onSave, onSidebarUpdate);
 
-            host.querySelectorAll('.lo-top-toolbar button, .lo-format-toolbar button, .lo-sci-drawer button').forEach(btn => {
-                btn.addEventListener('mousedown', (e) => e.preventDefault());
+            // Empêcher les boutons de barre d'outils de voler le focus / perdre la sélection
+            host.querySelectorAll('.lo-top-toolbar button, .lo-format-toolbar button, .lo-sci-drawer button, .lo-format-toolbar .lo-color-box').forEach(el => {
+                el.addEventListener('mousedown', (e) => {
+                    if (e.target.tagName !== 'INPUT') e.preventDefault();
+                });
             });
 
             const exec = (cmd, val = null) => { currentFocusedEditor.focus(); document.execCommand(cmd, false, val); commitAllPages(); };
@@ -2764,8 +2784,10 @@
         let selReviserFolder = '__ALL__', reviserStudyMode = 'flip', typedAnswerText = '', typedChecked = false;
         let activeQcmEditorBox = document.getElementById('qcm-q-doc');
 
-        document.querySelectorAll('#qcm-doc-toolbar button').forEach(btn => {
-            btn.addEventListener('mousedown', (e) => e.preventDefault());
+        document.querySelectorAll('#qcm-doc-toolbar button, #qcm-doc-toolbar .lo-color-box').forEach(el => {
+            el.addEventListener('mousedown', (e) => {
+                if (e.target.tagName !== 'INPUT') e.preventDefault();
+            });
         });
         document.querySelectorAll('.qcm-doc-box').forEach(box => {
             box.addEventListener('focus', () => { activeQcmEditorBox = box; currentFocusedEditor = box; activeSaveForMedia = () => {}; saveSelectionForEditor(box); });
