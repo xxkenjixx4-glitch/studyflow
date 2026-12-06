@@ -43,8 +43,8 @@
             line-height: 1.45;
         }
 
-        .sf-logo-svg { height: 42px; width: auto; display: block; flex-shrink: 0; }
-        .sf-logo-svg.large { height: 58px; }
+        .sf-logo-svg { height: 38px; width: auto; display: block; flex-shrink: 0; }
+        .sf-logo-svg.large { height: 52px; }
 
         #onboarding-screen {
             min-height: 100vh;
@@ -285,13 +285,26 @@
             min-width: 150px;
         }
 
+        .lo-page-strip {
+            width: 100%;
+            max-width: 960px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 7px 10px;
+        }
+
         .lo-desk {
             flex: 1;
-            padding: 20px 16px 40px;
+            padding: 18px 16px 40px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 16px;
+            gap: 14px;
         }
 
         .empty-desk-msg {
@@ -305,7 +318,7 @@
             color: var(--text-muted);
         }
 
-        /* LIVRE STYLE CAPTAIN TOAD (TRANCHES + RELIURE + FLÈCHES LATÉRALES) */
+        /* LIVRE STYLE CAPTAIN TOAD */
         .toad-book-stage {
             width: 100%;
             max-width: 1040px;
@@ -331,10 +344,8 @@
             justify-content: center;
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
             flex-shrink: 0;
-            transition: transform 0.14s ease, filter 0.14s ease;
         }
-        .toad-side-arrow:hover { transform: scale(1.06); filter: brightness(1.08); }
-        .toad-side-arrow:active { transform: scale(0.96); }
+        .toad-side-arrow:hover { filter: brightness(1.08); }
 
         .toad-book-frame {
             flex: 1;
@@ -353,12 +364,12 @@
             background: #fef3c7;
             border-radius: 7px;
             overflow: hidden;
-            min-height: 540px;
+            min-height: 520px;
             position: relative;
         }
 
         .toad-stack-edge {
-            width: 34px;
+            width: 32px;
             flex-shrink: 0;
             background: repeating-linear-gradient(
                 to bottom,
@@ -369,43 +380,32 @@
             );
             border-right: 2px solid #b45309;
             border-left: 2px solid #b45309;
-            position: relative;
-        }
-        .toad-stack-edge::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(90deg, rgba(120, 53, 15, 0.25), transparent 45%, rgba(120, 53, 15, 0.25));
-            pointer-events: none;
         }
 
         .toad-open-spread {
             flex: 1;
             display: grid;
-            grid-template-columns: 1fr 18px 1fr;
+            grid-template-columns: 1fr 16px 1fr;
             background: var(--page-bg, #fffdf5);
             color: var(--page-fg, #1e293b);
-            position: relative;
         }
 
         .toad-open-spread.flip-forward {
             transform-origin: left center;
-            animation: toadFlipForward 0.52s cubic-bezier(0.22, 0.85, 0.28, 1) both;
+            animation: toadFlipForward 0.48s cubic-bezier(0.22, 0.85, 0.28, 1) both;
         }
         .toad-open-spread.flip-backward {
             transform-origin: right center;
-            animation: toadFlipBackward 0.52s cubic-bezier(0.22, 0.85, 0.28, 1) both;
+            animation: toadFlipBackward 0.48s cubic-bezier(0.22, 0.85, 0.28, 1) both;
         }
 
         @keyframes toadFlipForward {
-            0% { opacity: 0.35; transform: rotateY(-38deg) scale(0.985); }
-            55% { opacity: 0.92; transform: rotateY(-9deg) scale(0.996); }
-            100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+            0% { opacity: 0.35; transform: rotateY(-36deg); }
+            100% { opacity: 1; transform: rotateY(0deg); }
         }
         @keyframes toadFlipBackward {
-            0% { opacity: 0.35; transform: rotateY(38deg) scale(0.985); }
-            55% { opacity: 0.92; transform: rotateY(9deg) scale(0.996); }
-            100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+            0% { opacity: 0.35; transform: rotateY(36deg); }
+            100% { opacity: 1; transform: rotateY(0deg); }
         }
 
         .toad-spine-crease {
@@ -416,17 +416,21 @@
                 rgba(255, 255, 255, 0.45) 52%,
                 rgba(120, 53, 15, 0.08) 100%
             );
-            border-left: 1px solid rgba(120, 53, 15, 0.2);
-            border-right: 1px solid rgba(120, 53, 15, 0.2);
         }
 
         .toad-leaf {
             --line-step: 28px;
-            padding: 18px 18px 14px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
-            min-height: 540px;
+            min-height: 520px;
             position: relative;
+        }
+
+        .toad-leaf.format-a5 {
+            max-width: 148mm;
+            margin: 0 auto;
+            width: 100%;
         }
 
         .toad-leaf.lined:not(.is-cover) {
@@ -474,7 +478,7 @@
 
         .paper-editable {
             flex: 1;
-            min-height: 240px;
+            min-height: 220px;
             outline: none;
             font-family: 'Liberation Serif', Georgia, serif;
             font-size: 13pt;
@@ -495,18 +499,6 @@
             padding: 0;
             line-height: var(--line-step, 28px);
             min-height: var(--line-step, 28px);
-        }
-        .toad-leaf.lined:not(.is-cover) .paper-editable h1 {
-            font-size: 16.5pt;
-            font-weight: 700;
-            margin: 0;
-            line-height: calc(var(--line-step, 28px) * 1.5);
-        }
-        .toad-leaf.lined:not(.is-cover) .paper-editable h2 {
-            font-size: 13.5pt;
-            font-weight: 700;
-            margin: 0;
-            line-height: var(--line-step, 28px);
         }
 
         .paper-editable p { margin-bottom: 5pt; }
@@ -573,7 +565,7 @@
             cursor: pointer;
         }
 
-        /* VRAIE INTERFACE FLOWCARDS (STYLE DOCUMENT) */
+        /* VRAIE INTERFACE FLOWCARDS */
         .flowcards-studio {
             width: 100%;
             max-width: 1060px;
@@ -680,7 +672,7 @@
         @keyframes trSlideIn { from { opacity: 0; transform: translateX(42px); } to { opacity: 1; transform: translateX(0); } }
         @keyframes trZoomIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
 
-        /* EDT GRILLE PRONOTE */
+        /* EDT GRILLE PRONOTE + DÉFILEMENT INTERNE DES CASES */
         .edt-wrapper, .suivi-wrapper { padding: 18px; display: flex; flex-direction: column; gap: 16px; max-width: 1320px; width: 100%; margin: 0 auto; }
         .edt-card, .suivi-card, .settings-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
         .edt-form-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; align-items: end; }
@@ -695,14 +687,30 @@
         .pronote-time-col { border-right: 1px solid #94a3b8; background: #e2e8f0; position: relative; }
         .pronote-hour-tick { height: 44px; border-bottom: 1px solid #cbd5e1; padding: 2px 5px; font-size: 0.72rem; font-weight: 600; color: #334155; text-align: right; }
         .pronote-day-col { position: relative; border-right: 1px solid #94a3b8; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 43px, #cbd5e1 43px, #cbd5e1 44px); }
-        .pronote-course-block { position: absolute; border-radius: 3px; padding: 4px 6px; font-size: 0.72rem; line-height: 1.22; color: #0f172a; border: 1px solid rgba(15, 23, 42, 0.35); border-left-width: 4px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14); }
+        .pronote-course-block {
+            position: absolute;
+            border-radius: 3px;
+            padding: 4px 18px 4px 6px;
+            font-size: 0.72rem;
+            line-height: 1.24;
+            color: #0f172a;
+            border: 1px solid rgba(15, 23, 42, 0.35);
+            border-left-width: 4px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 2px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+        }
         .pronote-course-block.biweekly-left { width: calc(50% - 3px); left: 2px; }
         .pronote-course-block.biweekly-right { width: calc(50% - 3px); left: calc(50% + 1px); }
         .pronote-course-block:not(.biweekly-left):not(.biweekly-right) { left: 2px; right: 2px; }
-        .pronote-course-block.prof-absent { opacity: 0.78; background-image: repeating-linear-gradient(-45deg, rgba(220, 38, 38, 0.14), rgba(220, 38, 38, 0.14) 7px, rgba(255, 255, 255, 0.45) 7px, rgba(255, 255, 255, 0.45) 14px); }
-        .prof-absent-tag { display: inline-block; background: #dc2626; color: #ffffff; font-size: 0.64rem; font-weight: 800; padding: 1px 4px; border-radius: 2px; margin-bottom: 2px; text-transform: uppercase; }
+        .pronote-course-block.prof-absent { opacity: 0.82; background-image: repeating-linear-gradient(-45deg, rgba(220, 38, 38, 0.14), rgba(220, 38, 38, 0.14) 7px, rgba(255, 255, 255, 0.45) 7px, rgba(255, 255, 255, 0.45) 14px); }
+        .prof-absent-tag { display: inline-block; background: #dc2626; color: #ffffff; font-size: 0.64rem; font-weight: 800; padding: 1px 4px; border-radius: 2px; margin-bottom: 2px; text-transform: uppercase; width: fit-content; }
         .biweekly-tag { display: inline-block; background: #1e293b; color: #f8fafc; font-size: 0.62rem; font-weight: 700; padding: 0 4px; border-radius: 2px; margin-left: 3px; }
-        .pronote-del-btn { position: absolute; top: 2px; right: 2px; background: rgba(15, 23, 42, 0.75); color: #fff; border: none; border-radius: 2px; width: 15px; height: 15px; font-size: 11px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .pronote-del-btn { position: sticky; top: 0; float: right; margin-right: -14px; background: rgba(15, 23, 42, 0.8); color: #fff; border: none; border-radius: 2px; width: 15px; height: 15px; font-size: 11px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
         .hours-adjust-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr auto; gap: 8px; align-items: center; }
         .hours-adjust-row input, .hours-adjust-row select { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 6px; padding: 7px 9px; color: var(--text-main); font-size: 0.84rem; width: 100%; }
@@ -795,18 +803,11 @@
 <body>
     <section id="onboarding-screen">
         <div class="onboarding-card">
-            <svg class="sf-logo-svg large" viewBox="0 0 280 92" aria-label="Logo StudyFlow">
-                <rect x="3" y="3" width="274" height="86" rx="10" fill="#131822" stroke="#e2e8f0" stroke-width="2.5"/>
-                <rect x="6" y="6" width="268" height="7" rx="3" fill="#06b6d4"/>
-                <rect x="6" y="79" width="268" height="7" rx="3" fill="#eab308"/>
-                <path d="M24 22 L126 22 L126 70 L24 70 Z" fill="#0b0e14" stroke="#e2e8f0" stroke-width="2"/>
-                <path d="M18 17 L44 17 L34 26 L18 26 Z" fill="#64748b" stroke="#e2e8f0" stroke-width="1.5"/>
-                <path d="M108 66 L134 66 L124 76 L108 76 Z" fill="#10b981" stroke="#e2e8f0" stroke-width="1.5"/>
-                <text x="34" y="56" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="34" fill="#991b1b" stroke="#f8fafc" stroke-width="1.2">S</text>
-                <text x="68" y="58" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="34" fill="#1d4ed8" stroke="#f8fafc" stroke-width="1.2">F</text>
-                <text x="140" y="40" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="22" fill="#f8fafc">StudyFlow</text>
-                <line x1="140" y1="47" x2="256" y2="47" stroke="#94a3b8" stroke-width="1.5"/>
-                <text x="140" y="65" font-family="Inter, sans-serif" font-style="italic" font-size="13" fill="#cbd5e1">by Eden Laurent</text>
+            <svg class="sf-logo-svg large" viewBox="0 0 210 56" aria-label="StudyFlow">
+                <rect x="2" y="2" width="206" height="52" rx="10" fill="#131822" stroke="#38bdf8" stroke-width="2"/>
+                <rect x="12" y="12" width="32" height="32" rx="7" fill="#38bdf8"/>
+                <circle cx="28" cy="28" r="8" fill="#0b0e14"/>
+                <text x="54" y="34" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="22" fill="#f8fafc">StudyFlow</text>
             </svg>
             <h1>StudyFlow</h1>
             <p class="subtitle">Espace vierge prêt à l'emploi.</p>
@@ -835,18 +836,11 @@
     <div id="app-screen">
         <header class="app-header">
             <div class="header-left">
-                <svg class="sf-logo-svg" viewBox="0 0 280 92" aria-label="Logo StudyFlow">
-                    <rect x="3" y="3" width="274" height="86" rx="10" fill="#131822" stroke="#e2e8f0" stroke-width="2.5"/>
-                    <rect x="6" y="6" width="268" height="7" rx="3" fill="#06b6d4"/>
-                    <rect x="6" y="79" width="268" height="7" rx="3" fill="#eab308"/>
-                    <path d="M24 22 L126 22 L126 70 L24 70 Z" fill="#0b0e14" stroke="#e2e8f0" stroke-width="2"/>
-                    <path d="M18 17 L44 17 L34 26 L18 26 Z" fill="#64748b" stroke="#e2e8f0" stroke-width="1.5"/>
-                    <path d="M108 66 L134 66 L124 76 L108 76 Z" fill="#10b981" stroke="#e2e8f0" stroke-width="1.5"/>
-                    <text x="34" y="56" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="34" fill="#991b1b" stroke="#f8fafc" stroke-width="1.2">S</text>
-                    <text x="68" y="58" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="34" fill="#1d4ed8" stroke="#f8fafc" stroke-width="1.2">F</text>
-                    <text x="140" y="40" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="22" fill="#f8fafc">StudyFlow</text>
-                    <line x1="140" y1="47" x2="256" y2="47" stroke="#94a3b8" stroke-width="1.5"/>
-                    <text x="140" y="65" font-family="Inter, sans-serif" font-style="italic" font-size="13" fill="#cbd5e1">by Eden Laurent</text>
+                <svg class="sf-logo-svg" viewBox="0 0 210 56" aria-label="StudyFlow">
+                    <rect x="2" y="2" width="206" height="52" rx="10" fill="#131822" stroke="#38bdf8" stroke-width="2"/>
+                    <rect x="12" y="12" width="32" height="32" rx="7" fill="#38bdf8"/>
+                    <circle cx="28" cy="28" r="8" fill="#0b0e14"/>
+                    <text x="54" y="34" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="22" fill="#f8fafc">StudyFlow</text>
                 </svg>
                 <div>
                     <div class="header-greeting" id="header-greeting"></div>
@@ -1242,11 +1236,9 @@
 
     <script>
         const DOC_STYLES = ['FlowDocs', 'FlowBooks', 'FlowPresents', 'FlowDesigns', 'FlowPlan', 'FlowCards'];
-        const BOOK_FORMATS = {
+        const PAGE_FORMATS = {
             A4: { w: '210mm', h: '297mm' },
-            A5: { w: '148mm', h: '210mm' },
-            B5: { w: '176mm', h: '250mm' },
-            Letter: { w: '216mm', h: '279mm' }
+            A5: { w: '148mm', h: '210mm' }
         };
         const DAYS_ORDER = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
         const WEEK_DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
@@ -1513,7 +1505,6 @@
             const st = DOC_STYLES.includes(styleName) ? styleName : 'FlowDocs';
             const pages = st === 'FlowBooks'
                 ? [
-                    { id: uid('p'), isCover: true, html: `<h1 style="text-align:center; margin-top:20px;">${esc(title || 'Livre')}</h1><p style="text-align:center;">Couverture</p>`, drawing: '' },
                     { id: uid('p'), isCover: false, html: '<p><br></p>', drawing: '' },
                     { id: uid('p'), isCover: false, html: '<p><br></p>', drawing: '' }
                 ]
@@ -1540,16 +1531,16 @@
         function ensureDocStructure(doc) {
             if (!doc.iconColor) doc.iconColor = doc.style === 'FlowPlan' ? '#10b981' : (doc.style === 'FlowCards' ? '#a855f7' : '#38bdf8');
             if (!DOC_STYLES.includes(doc.style)) doc.style = 'FlowDocs';
-            if (!BOOK_FORMATS[doc.bookFormat]) doc.bookFormat = 'A4';
+            if (!PAGE_FORMATS[doc.bookFormat]) doc.bookFormat = 'A4';
             if (!doc.transition) doc.transition = 'fade';
             if (!doc.pageBg) doc.pageBg = '#ffffff';
             if (!doc.pageFg) doc.pageFg = '#0f172a';
             if (!doc.pageBorder) doc.pageBorder = '#cbd5e1';
             if (!doc.fontFamily) doc.fontFamily = "'Liberation Serif', Georgia, serif";
             if (!Array.isArray(doc.pages) || doc.pages.length === 0) doc.pages = [{ id: uid('p'), isCover: false, html: '<p><br></p>', drawing: '' }];
-            doc.pages.forEach((p, idx) => {
+            doc.pages.forEach((p) => {
                 if (typeof p.drawing !== 'string') p.drawing = '';
-                if (typeof p.isCover !== 'boolean') p.isCover = doc.style === 'FlowBooks' && idx === 0;
+                if (typeof p.isCover !== 'boolean') p.isCover = false;
             });
             if (!doc.planData || typeof doc.planData !== 'object') doc.planData = { grid: 'millimeter', items: [] };
             if (!Array.isArray(doc.planData.items)) doc.planData.items = [];
@@ -1562,7 +1553,7 @@
         function getPaperDimensions(doc) {
             const st = (doc.style || '').toLowerCase();
             if (st === 'flowpresents' || st === 'flowdesigns') return { w: '210mm', h: '148mm' };
-            return BOOK_FORMATS[doc.bookFormat] || BOOK_FORMATS.A4;
+            return PAGE_FORMATS[doc.bookFormat] || PAGE_FORMATS.A4;
         }
         function findNode(nodes, id) {
             for (const n of (nodes || [])) {
@@ -1906,7 +1897,7 @@
             renderSvgScene();
         }
 
-        /* VRAIE INTERFACE FLOWCARDS (ÉDITION TYPE DOCUMENT POUR CHAQUE CARTE) */
+        /* VRAIE INTERFACE FLOWCARDS */
         function renderFlowCardsStudio(host, doc, onSave, onSidebarUpdate) {
             ensureDocStructure(doc);
             if (!doc.flashcards.length) doc.flashcards.push(ensureCard({ q: '<p><br></p>', a: '<p><br></p>' }));
@@ -2077,7 +2068,7 @@
             else if (e.key === 'ArrowLeft') { e.preventDefault(); presentSlideIdx--; renderPresentSlide(); }
         });
 
-        /* Éditeur principal : Livre type Captain Toad + Couverture + Feuilles */
+        /* Éditeur principal : A4/A5, couverture optionnelle, conservation des pages */
         function renderLibreOfficeSheetView(host, doc, onSave, onSidebarUpdate) {
             ensureDocStructure(doc);
             if (doc.style === 'FlowPlan') { renderFlowPlanView(host, doc, onSave, onSidebarUpdate); return; }
@@ -2085,7 +2076,6 @@
 
             const dims = getPaperDimensions(doc);
             const isBook = doc.style === 'FlowBooks';
-            const isDesign = doc.style === 'FlowDesigns';
             const isPresent = doc.style === 'FlowPresents';
 
             let curPageIdx = activePageByDoc[doc.id] ?? 0;
@@ -2093,20 +2083,20 @@
             activePageByDoc[doc.id] = curPageIdx;
 
             const styleOpts = DOC_STYLES.map(s => `<option value="${s}" ${doc.style === s ? 'selected' : ''}>${s}</option>`).join('');
-            const bookFmtOpts = Object.keys(BOOK_FORMATS).map(k => `<option value="${k}" ${doc.bookFormat === k ? 'selected' : ''}>${k}</option>`).join('');
+            const fmtOpts = Object.keys(PAGE_FORMATS).map(k => `<option value="${k}" ${doc.bookFormat === k ? 'selected' : ''}>Format ${k}</option>`).join('');
 
             host.innerHTML = `
                 <div class="lo-top-toolbar">
                     <select class="lo-select" id="lo-style-sel">${styleOpts}</select>
                     <input type="text" class="lo-title-input" id="lo-title-in" value="${esc(doc.title)}">
-                    ${isBook ? `<select class="lo-select" id="lo-book-fmt">${bookFmtOpts}</select>` : ''}
-                    ${isBook ? `<button class="lo-btn amber" id="lo-toggle-cover">📕 Couverture</button>` : ''}
+                    <select class="lo-select" id="lo-book-fmt">${fmtOpts}</select>
+                    <button class="lo-btn ${doc.pages[curPageIdx]?.isCover ? 'amber is-on' : ''}" id="lo-toggle-cover">Couverture : ${doc.pages[curPageIdx]?.isCover ? 'Oui' : 'Non'}</button>
                     ${isPresent ? `<button class="lo-btn green" id="lo-btn-present">▶ Présenter</button>` : ''}
                     <span class="lo-sep"></span>
                     <button class="lo-btn" id="lo-undo">↶</button>
                     <button class="lo-btn" id="lo-redo">↷</button>
                     <span class="lo-sep"></span>
-                    <button class="lo-btn green" id="lo-add-page">+ Page</button>
+                    <button class="lo-btn green" id="lo-add-page">+ Nouvelle page</button>
                     <button class="lo-btn" id="lo-ins-img">🖼 Image</button>
                     <select class="lo-select" id="lo-shape-type">
                         <option value="rect">Rectangle</option><option value="circle">Cercle</option>
@@ -2165,10 +2155,19 @@
             const animClass = pageFlipAnim === 'forward' ? 'flip-forward' : (pageFlipAnim === 'backward' ? 'flip-backward' : '');
             pageFlipAnim = null;
 
+            const activeEditors = [];
+            const commitAllPages = () => {
+                activeEditors.forEach(({ ed, pageObj, canvas }) => {
+                    pageObj.html = ed.innerHTML;
+                    if (canvas) pageObj.drawing = canvas.toDataURL('image/png');
+                });
+                if (onSave) onSave();
+            };
+
             const buildLeafElement = (pageObj, pageIndex) => {
-                const isCover = Boolean(isBook && (pageObj.isCover || pageIndex === 0));
+                const isCover = Boolean(pageObj.isCover);
                 const leaf = document.createElement('div');
-                leaf.className = (isBook ? 'toad-leaf lined' : 'paper-sheet') + (isCover ? ' is-cover' : '');
+                leaf.className = (isBook ? 'toad-leaf lined' : 'paper-sheet') + (isCover ? ' is-cover' : '') + (doc.bookFormat === 'A5' ? ' format-a5' : '');
                 if (!isBook) {
                     leaf.setAttribute('data-style', doc.style.toLowerCase());
                     leaf.style.setProperty('--paper-w', dims.w);
@@ -2194,16 +2193,9 @@
                 ed.style.fontFamily = doc.fontFamily;
                 ed.innerHTML = pageObj.html || '<p><br></p>';
 
-                const commitLeaf = () => {
-                    pageObj.html = ed.innerHTML;
-                    const cv = stageWrap.querySelector('.design-draw-canvas');
-                    if (cv) pageObj.drawing = cv.toDataURL('image/png');
-                    if (onSave) onSave();
-                };
-
-                attachMediaHandlers(ed, commitLeaf);
-                ed.addEventListener('focus', () => { currentFocusedEditor = ed; activeSaveForMedia = commitLeaf; });
-                ed.addEventListener('input', commitLeaf);
+                attachMediaHandlers(ed, commitAllPages);
+                ed.addEventListener('focus', () => { currentFocusedEditor = ed; activeSaveForMedia = commitAllPages; });
+                ed.addEventListener('input', commitAllPages);
                 stageWrap.appendChild(ed);
 
                 const canvas = document.createElement('canvas');
@@ -2244,32 +2236,55 @@
 
                 const footer = document.createElement('div');
                 footer.className = 'paper-page-footer';
-                footer.textContent = isCover ? 'Couverture' : `Page ${pageIndex + 1} / ${doc.pages.length}`;
+                footer.textContent = isCover ? 'Couverture' : `Page ${pageIndex + 1} / ${doc.pages.length} (${doc.bookFormat})`;
 
                 leaf.append(stageWrap, footer);
-                return { leaf, ed, commitLeaf, canvas };
+                activeEditors.push({ ed, pageObj, canvas });
+                return { leaf, ed };
             };
 
-            const goPrev = () => {
-                if (curPageIdx > 0) {
-                    activePageByDoc[doc.id] = curPageIdx - 1;
-                    pageFlipAnim = 'backward';
-                    renderLibreOfficeSheetView(host, doc, onSave, onSidebarUpdate);
-                }
-            };
-            const goNext = () => {
-                if (curPageIdx + 1 < doc.pages.length) {
-                    activePageByDoc[doc.id] = curPageIdx + 1;
-                } else {
-                    doc.pages.push({ id: uid('p'), isCover: false, html: '<p><br></p>', drawing: '' });
-                    activePageByDoc[doc.id] = doc.pages.length - 1;
-                }
-                pageFlipAnim = 'forward';
+            const goToPage = (idx, dir = null) => {
+                commitAllPages();
+                const bounded = Math.max(0, Math.min(doc.pages.length - 1, idx));
+                activePageByDoc[doc.id] = bounded;
+                pageFlipAnim = dir;
                 renderLibreOfficeSheetView(host, doc, onSave, onSidebarUpdate);
             };
 
+            const addNewPage = () => {
+                commitAllPages();
+                doc.pages.push({ id: uid('p'), isCover: false, html: '<p><br></p>', drawing: '' });
+                activePageByDoc[doc.id] = doc.pages.length - 1;
+                pageFlipAnim = 'forward';
+                if (onSave) onSave();
+                renderLibreOfficeSheetView(host, doc, onSave, onSidebarUpdate);
+            };
+
+            const pageStrip = document.createElement('div');
+            pageStrip.className = 'lo-page-strip';
+            const stripLabel = document.createElement('span');
+            stripLabel.style.cssText = 'font-size:0.78rem; font-weight:700; color:var(--text-muted); margin-right:4px;';
+            stripLabel.textContent = `Pages (${doc.pages.length}) :`;
+            pageStrip.appendChild(stripLabel);
+
+            doc.pages.forEach((pItem, idx) => {
+                const pBtn = document.createElement('button');
+                pBtn.type = 'button';
+                pBtn.className = 'lo-btn ' + (idx === curPageIdx ? 'accent is-on' : '');
+                pBtn.textContent = pItem.isCover ? `P.${idx + 1} (Couv.)` : `Page ${idx + 1}`;
+                pBtn.onclick = () => goToPage(idx, idx >= curPageIdx ? 'forward' : 'backward');
+                pageStrip.appendChild(pBtn);
+            });
+
+            const addStripBtn = document.createElement('button');
+            addStripBtn.type = 'button';
+            addStripBtn.className = 'lo-btn green';
+            addStripBtn.textContent = '+ Nouvelle page';
+            addStripBtn.onclick = addNewPage;
+            pageStrip.appendChild(addStripBtn);
+            desk.appendChild(pageStrip);
+
             let primaryEd = null;
-            let primaryCommit = () => {};
 
             if (isBook) {
                 const stage = document.createElement('div');
@@ -2277,11 +2292,14 @@
 
                 const leftBtn = document.createElement('button');
                 leftBtn.type = 'button'; leftBtn.className = 'toad-side-arrow'; leftBtn.title = 'Page précédente'; leftBtn.textContent = '←';
-                leftBtn.onclick = goPrev;
+                leftBtn.onclick = () => goToPage(curPageIdx - 1, 'backward');
 
                 const rightBtn = document.createElement('button');
                 rightBtn.type = 'button'; rightBtn.className = 'toad-side-arrow'; rightBtn.title = 'Page suivante'; rightBtn.textContent = '→';
-                rightBtn.onclick = goNext;
+                rightBtn.onclick = () => {
+                    if (curPageIdx + 1 < doc.pages.length) goToPage(curPageIdx + 1, 'forward');
+                    else addNewPage();
+                };
 
                 const frame = document.createElement('div');
                 frame.className = 'toad-book-frame';
@@ -2297,10 +2315,8 @@
                 spread.style.setProperty('--page-bg', doc.pageBg);
                 spread.style.setProperty('--page-fg', doc.pageFg);
 
-                const leftPageObj = doc.pages[curPageIdx];
-                const leftBuilt = buildLeafElement(leftPageObj, curPageIdx);
+                const leftBuilt = buildLeafElement(doc.pages[curPageIdx], curPageIdx);
                 primaryEd = leftBuilt.ed;
-                primaryCommit = leftBuilt.commitLeaf;
 
                 const crease = document.createElement('div');
                 crease.className = 'toad-spine-crease';
@@ -2317,50 +2333,46 @@
             } else {
                 const built = buildLeafElement(doc.pages[curPageIdx], curPageIdx);
                 primaryEd = built.ed;
-                primaryCommit = built.commitLeaf;
                 desk.appendChild(built.leaf);
             }
 
             currentFocusedEditor = primaryEd;
-            activeSaveForMedia = primaryCommit;
+            activeSaveForMedia = commitAllPages;
             activeRerenderForMedia = () => renderLibreOfficeSheetView(host, doc, onSave, onSidebarUpdate);
 
-            const exec = (cmd, val = null) => { currentFocusedEditor.focus(); document.execCommand(cmd, false, val); activeSaveForMedia(); };
+            const exec = (cmd, val = null) => { currentFocusedEditor.focus(); document.execCommand(cmd, false, val); commitAllPages(); };
 
             host.querySelector('#lo-style-sel').onchange = (e) => {
-                activeSaveForMedia(); doc.style = e.target.value; drawModeEnabled = false; drawEraserEnabled = false;
-                if (doc.style === 'FlowBooks') {
-                    if (!doc.pages[0]) doc.pages.push({ id: uid('p'), isCover: true, html: '', drawing: '' });
-                    doc.pages[0].isCover = true;
-                }
+                commitAllPages(); doc.style = e.target.value; drawModeEnabled = false; drawEraserEnabled = false;
                 if (onSave) onSave(); activeRerenderForMedia(); if (onSidebarUpdate) onSidebarUpdate();
             };
 
-            const coverBtn = host.querySelector('#lo-toggle-cover');
-            if (coverBtn) {
-                coverBtn.onclick = () => {
-                    activeSaveForMedia();
-                    doc.pages[curPageIdx].isCover = !doc.pages[curPageIdx].isCover;
-                    if (onSave) onSave(); activeRerenderForMedia();
-                };
-            }
+            host.querySelector('#lo-toggle-cover').onclick = () => {
+                commitAllPages();
+                doc.pages[curPageIdx].isCover = !doc.pages[curPageIdx].isCover;
+                if (onSave) onSave(); activeRerenderForMedia();
+            };
 
-            const bookFmtEl = host.querySelector('#lo-book-fmt');
-            if (bookFmtEl) bookFmtEl.onchange = (e) => { doc.bookFormat = e.target.value; activeSaveForMedia(); activeRerenderForMedia(); };
+            host.querySelector('#lo-book-fmt').onchange = (e) => {
+                commitAllPages();
+                doc.bookFormat = e.target.value;
+                if (onSave) onSave(); activeRerenderForMedia();
+            };
 
             const presentBtn = host.querySelector('#lo-btn-present');
-            if (presentBtn) presentBtn.onclick = () => { activeSaveForMedia(); openPresentMode(doc); };
+            if (presentBtn) presentBtn.onclick = () => { commitAllPages(); openPresentMode(doc); };
 
             host.querySelector('#lo-draw-toggle').onclick = () => { drawModeEnabled = !drawModeEnabled; if (!drawModeEnabled) drawEraserEnabled = false; activeRerenderForMedia(); };
             host.querySelector('#lo-draw-eraser').onclick = () => { drawModeEnabled = true; drawEraserEnabled = !drawEraserEnabled; activeRerenderForMedia(); };
             host.querySelector('#lo-draw-clear').onclick = () => {
                 desk.querySelectorAll('.design-draw-canvas').forEach(cv => { cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); });
-                activeSaveForMedia();
+                commitAllPages();
             };
 
             host.querySelector('#lo-title-in').oninput = (e) => { doc.title = e.target.value; if (onSave) onSave(); if (onSidebarUpdate) onSidebarUpdate(); };
 
             const syncPageColors = () => {
+                commitAllPages();
                 doc.pageBg = host.querySelector('#lo-page-bg').value;
                 doc.pageFg = host.querySelector('#lo-page-fg').value;
                 doc.pageBorder = host.querySelector('#lo-page-border').value;
@@ -2370,13 +2382,7 @@
             host.querySelector('#lo-page-fg').oninput = syncPageColors;
             host.querySelector('#lo-page-border').oninput = syncPageColors;
 
-            host.querySelector('#lo-add-page').onclick = () => {
-                activeSaveForMedia();
-                doc.pages.push({ id: uid('p'), isCover: false, html: '<p><br></p>', drawing: '' });
-                activePageByDoc[doc.id] = doc.pages.length - 1;
-                pageFlipAnim = 'forward';
-                activeRerenderForMedia();
-            };
+            host.querySelector('#lo-add-page').onclick = addNewPage;
 
             host.querySelector('#lo-ins-img').onclick = () => { document.getElementById('inline-img-file-input').click(); };
             host.querySelector('#lo-ins-shape').onclick = () => {
@@ -2386,22 +2392,22 @@
                 const box = document.createElement('span'); box.className = 'lo-shape-box';
                 box.innerHTML = buildShapeSvg(shType, fill, stroke);
                 currentFocusedEditor.focus(); currentFocusedEditor.appendChild(box);
-                attachMediaHandlers(currentFocusedEditor, activeSaveForMedia); activeSaveForMedia();
+                attachMediaHandlers(currentFocusedEditor, commitAllPages); commitAllPages();
             };
 
             host.querySelector('#lo-undo').onclick = () => exec('undo');
             host.querySelector('#lo-redo').onclick = () => exec('redo');
             host.querySelector('#lo-block-style').onchange = (e) => exec('formatBlock', e.target.value);
-            host.querySelector('#lo-font').onchange = (e) => { doc.fontFamily = e.target.value; desk.querySelectorAll('.paper-editable').forEach(x => { x.style.fontFamily = e.target.value; }); activeSaveForMedia(); };
+            host.querySelector('#lo-font').onchange = (e) => { doc.fontFamily = e.target.value; desk.querySelectorAll('.paper-editable').forEach(x => { x.style.fontFamily = e.target.value; }); commitAllPages(); };
             host.querySelector('#lo-size').onchange = (e) => exec('fontSize', e.target.value);
             host.querySelector('#lo-b').onclick = () => exec('bold');
             host.querySelector('#lo-i').onclick = () => exec('italic');
             host.querySelector('#lo-u').onclick = () => exec('underline');
             host.querySelector('#lo-s').onclick = () => exec('strikeThrough');
-            host.querySelector('#lo-sup').onclick = () => applySubSup(currentFocusedEditor, 'sup', activeSaveForMedia);
-            host.querySelector('#lo-sub').onclick = () => applySubSup(currentFocusedEditor, 'sub', activeSaveForMedia);
+            host.querySelector('#lo-sup').onclick = () => applySubSup(currentFocusedEditor, 'sup', commitAllPages);
+            host.querySelector('#lo-sub').onclick = () => applySubSup(currentFocusedEditor, 'sub', commitAllPages);
             host.querySelector('#lo-fg').oninput = (e) => exec('foreColor', e.target.value);
-            host.querySelector('#lo-hl').oninput = (e) => { try { document.execCommand('hiliteColor', false, e.target.value); } catch { document.execCommand('backColor', false, e.target.value); } activeSaveForMedia(); };
+            host.querySelector('#lo-hl').oninput = (e) => { try { document.execCommand('hiliteColor', false, e.target.value); } catch { document.execCommand('backColor', false, e.target.value); } commitAllPages(); };
             host.querySelector('#lo-al-l').onclick = () => exec('justifyLeft');
             host.querySelector('#lo-al-c').onclick = () => exec('justifyCenter');
             host.querySelector('#lo-al-r').onclick = () => exec('justifyRight');
@@ -2421,12 +2427,12 @@
                 for (let i = 0; i < r; i++) { const tr = document.createElement('tr'); for (let j = 0; j < c; j++) { const td = document.createElement('td'); td.innerHTML = '<br>'; tr.appendChild(td); } tbody.appendChild(tr); }
                 tbl.appendChild(tbody);
                 const pAfter = document.createElement('p'); pAfter.innerHTML = '<br>';
-                currentFocusedEditor.focus(); currentFocusedEditor.append(tbl, pAfter); activeSaveForMedia();
+                currentFocusedEditor.focus(); currentFocusedEditor.append(tbl, pAfter); commitAllPages();
             };
-            host.querySelector('#lo-tbl-r+').onclick = () => { const tbl = getActiveTable(currentFocusedEditor); if (!tbl) return; const cols = tbl.querySelector('thead tr')?.children.length || 1; const tr = document.createElement('tr'); for (let j = 0; j < cols; j++) { const td = document.createElement('td'); td.innerHTML = '<br>'; tr.appendChild(td); } (tbl.querySelector('tbody') || tbl).appendChild(tr); activeSaveForMedia(); };
-            host.querySelector('#lo-tbl-c+').onclick = () => { const tbl = getActiveTable(currentFocusedEditor); if (!tbl) return; const htr = tbl.querySelector('thead tr'); if (htr) { const th = document.createElement('th'); th.innerHTML = '<br>'; htr.appendChild(th); } tbl.querySelectorAll('tbody tr').forEach(tr => { const td = document.createElement('td'); td.innerHTML = '<br>'; tr.appendChild(td); }); activeSaveForMedia(); };
-            host.querySelector('#lo-tbl-r-').onclick = () => { const last = getActiveTable(currentFocusedEditor)?.querySelector('tbody tr:last-child'); if (last) { last.remove(); activeSaveForMedia(); } };
-            host.querySelector('#lo-tbl-c-').onclick = () => { const tbl = getActiveTable(currentFocusedEditor); const htr = tbl?.querySelector('thead tr'); if (!htr || htr.children.length <= 1) return; htr.lastElementChild.remove(); tbl.querySelectorAll('tbody tr').forEach(tr => { if (tr.children.length > 1) tr.lastElementChild.remove(); }); activeSaveForMedia(); };
+            host.querySelector('#lo-tbl-r+').onclick = () => { const tbl = getActiveTable(currentFocusedEditor); if (!tbl) return; const cols = tbl.querySelector('thead tr')?.children.length || 1; const tr = document.createElement('tr'); for (let j = 0; j < cols; j++) { const td = document.createElement('td'); td.innerHTML = '<br>'; tr.appendChild(td); } (tbl.querySelector('tbody') || tbl).appendChild(tr); commitAllPages(); };
+            host.querySelector('#lo-tbl-c+').onclick = () => { const tbl = getActiveTable(currentFocusedEditor); if (!tbl) return; const htr = tbl.querySelector('thead tr'); if (htr) { const th = document.createElement('th'); th.innerHTML = '<br>'; htr.appendChild(th); } tbl.querySelectorAll('tbody tr').forEach(tr => { const td = document.createElement('td'); td.innerHTML = '<br>'; tr.appendChild(td); }); commitAllPages(); };
+            host.querySelector('#lo-tbl-r-').onclick = () => { const last = getActiveTable(currentFocusedEditor)?.querySelector('tbody tr:last-child'); if (last) { last.remove(); commitAllPages(); } };
+            host.querySelector('#lo-tbl-c-').onclick = () => { const tbl = getActiveTable(currentFocusedEditor); const htr = tbl?.querySelector('thead tr'); if (!htr || htr.children.length <= 1) return; htr.lastElementChild.remove(); tbl.querySelectorAll('tbody tr').forEach(tr => { if (tr.children.length > 1) tr.lastElementChild.remove(); }); commitAllPages(); };
         }
 
         /* 1. COURS */
@@ -2598,7 +2604,7 @@
                     if (sM === null || eM === null || eM <= sM) return;
                     weekMinsTotal += (eM - sM);
                     const topPx = ((Math.max(startHour * 60, sM) - startHour * 60) / 60) * pxPerHour;
-                    const hPx = Math.max(20, ((Math.min(endHour * 60, eM) - Math.max(startHour * 60, sM)) / 60) * pxPerHour);
+                    const hPx = Math.max(24, ((Math.min(endHour * 60, eM) - Math.max(startHour * 60, sM)) / 60) * pxPerHour);
                     const biClass = sl.biweekly ? (sl.halfSide === 'right' ? 'biweekly-right' : 'biweekly-left') : '';
                     const absClass = sl.absent ? 'prof-absent' : '';
                     const bgCol = sl.color || '#93c5fd';
@@ -2609,9 +2615,9 @@
                                 ${sl.absent ? `<span class="prof-absent-tag">Prof absent</span>` : ''}
                                 ${sl.biweekly ? `<span class="biweekly-tag">1 sem/2</span>` : ''}
                                 <div style="font-weight:700;">${esc(sl.subject)}</div>
-                                ${sl.room ? `<div style="opacity:0.85;">${esc(sl.room)}</div>` : ''}
+                                ${sl.room ? `<div>${esc(sl.room)}</div>` : ''}
+                                <div style="font-size:0.66rem; font-weight:600; opacity:0.85;">${esc(sl.start)}–${esc(sl.end)}</div>
                             </div>
-                            <div style="font-size:0.66rem; font-weight:600; opacity:0.8;">${esc(sl.start)}–${esc(sl.end)}</div>
                         </div>
                     `;
                 });
@@ -2663,7 +2669,7 @@
             getWh().push({ id: uid('wh'), label, minutes: mins }); saveWh(); document.getElementById('wh-label').value = ''; renderEdt();
         };
 
-        /* 4. RÉVISER : récursion dossiers/sous-dossiers + QCM éditeur document */
+        /* 4. RÉVISER */
         let selReviserFolder = '__ALL__', reviserStudyMode = 'flip', typedAnswerText = '', typedChecked = false;
         let activeQcmEditorBox = document.getElementById('qcm-q-doc');
 
