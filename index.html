@@ -273,6 +273,80 @@
             gap: 4px;
         }
 
+        /* TIROIR DÉPLIABLE SYMBOLES & NOTATION SCIENTIFIQUE */
+        .lo-sci-drawer {
+            background: #0f1520;
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 12px;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .lo-sci-drawer.open { display: flex; }
+        .sci-drawer-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+        }
+        .sci-drawer-label {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            min-width: 96px;
+        }
+        .sci-sym-btn {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            min-width: 30px;
+            height: 28px;
+            padding: 0 7px;
+            border-radius: 4px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sci-sym-btn:hover { background: var(--accent-blue); border-color: var(--accent-blue-hover); }
+        .sci-conv-input {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            height: 28px;
+            border-radius: 4px;
+            padding: 0 8px;
+            font-size: 0.82rem;
+            width: 170px;
+            outline: none;
+        }
+
+        /* PANNEAU INLINE TAILLE TABLEAU */
+        .lo-table-popover {
+            background: #0f1520;
+            border-bottom: 1px solid var(--border-color);
+            padding: 8px 12px;
+            display: none;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+        }
+        .lo-table-popover.open { display: flex; }
+        .lo-table-popover input[type="number"] {
+            width: 56px;
+            height: 28px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 4px;
+            padding: 0 6px;
+            font-size: 0.82rem;
+        }
+
         .lo-title-input {
             background: var(--bg-input);
             border: 1px solid var(--border-color);
@@ -509,9 +583,10 @@
         .paper-editable s, .paper-editable strike { text-decoration: line-through; }
         .paper-editable sup { font-size: 0.72em; line-height: 0; position: relative; top: -0.45em; }
         .paper-editable sub { font-size: 0.72em; line-height: 0; position: relative; bottom: -0.2em; }
-        .paper-editable table.lo-table { width: 100%; border-collapse: collapse; margin: 6pt 0; line-height: 1.35; }
+        .paper-editable table.lo-table { width: 100%; border-collapse: collapse; margin: 8pt 0; line-height: 1.35; table-layout: fixed; }
         .paper-editable table.lo-table th,
-        .paper-editable table.lo-table td { border: 1px solid currentColor; padding: 4px 7px; min-width: 48px; }
+        .paper-editable table.lo-table td { border: 1px solid currentColor; padding: 5px 8px; min-width: 48px; vertical-align: top; word-break: break-word; }
+        .paper-editable table.lo-table th { background: rgba(148, 163, 184, 0.18); font-weight: 700; }
 
         .design-draw-canvas {
             position: absolute;
@@ -1240,6 +1315,20 @@
             A4: { w: '210mm', h: '297mm' },
             A5: { w: '148mm', h: '210mm' }
         };
+        const SCI_SYMBOL_GROUPS = [
+            {
+                label: 'Maths / Algèbre',
+                items: ['±', '×', '÷', '≠', '≈', '≤', '≥', '∞', '√', '∑', '∏', '∫', '∂', '∇', '∈', '∉', '⊂', '∪', '∩', '∅', '∀', '∃', '⇒', '⇔', '°', '′', '″']
+            },
+            {
+                label: 'Physique / Chimie',
+                items: ['→', '⇌', '↑', '↓', '∆', 'Ω', 'µ', 'Å', '℃', 'K', 'mol⁻¹', 'm·s⁻¹', 'm·s⁻²', 'N·m', 'J·kg⁻¹·K⁻¹', 'H₂O', 'CO₂', 'H₃O⁺', 'HO⁻', 'e⁻']
+            },
+            {
+                label: 'Grec',
+                items: ['α', 'β', 'γ', 'δ', 'ε', 'θ', 'λ', 'μ', 'ν', 'π', 'ρ', 'σ', 'τ', 'φ', 'ω', 'Γ', 'Δ', 'Θ', 'Λ', 'Σ', 'Φ', 'Ω']
+            }
+        ];
         const DAYS_ORDER = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
         const WEEK_DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
         const SUBJECT_COLORS = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#a855f7', '#06b6d4', '#ec4899'];
@@ -1479,8 +1568,50 @@
 
         let selectedCoursId = null, currentFocusedEditor = null, activeSaveForMedia = null, activeRerenderForMedia = null;
         let drawModeEnabled = false, drawEraserEnabled = false, pageFlipAnim = null;
+        let sciDrawerOpen = false, tablePopoverOpen = false;
+        let lastActiveTable = null, savedEditorRange = null;
         const activePageByDoc = {};
         const selectedCardByDoc = {};
+
+        function saveSelectionForEditor(ed) {
+            if (!ed) return;
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount > 0 && ed.contains(sel.anchorNode)) {
+                savedEditorRange = sel.getRangeAt(0).cloneRange();
+            }
+        }
+
+        function insertHtmlAtEditorCaret(ed, htmlStr, onCommit) {
+            if (!ed) return;
+            ed.focus();
+            const sel = window.getSelection();
+            if (savedEditorRange && ed.contains(savedEditorRange.startContainer)) {
+                sel.removeAllRanges();
+                sel.addRange(savedEditorRange);
+            }
+            if (sel && sel.rangeCount > 0 && ed.contains(sel.anchorNode)) {
+                const rng = sel.getRangeAt(0);
+                rng.deleteContents();
+                const tmp = document.createElement('div');
+                tmp.innerHTML = htmlStr;
+                const frag = document.createDocumentFragment();
+                let lastNode = null;
+                while (tmp.firstChild) {
+                    lastNode = frag.appendChild(tmp.firstChild);
+                }
+                rng.insertNode(frag);
+                if (lastNode) {
+                    rng.setStartAfter(lastNode);
+                    rng.collapse(true);
+                    sel.removeAllRanges();
+                    sel.addRange(rng);
+                    savedEditorRange = rng.cloneRange();
+                }
+            } else {
+                ed.insertAdjacentHTML('beforeend', htmlStr);
+            }
+            if (onCommit) onCommit();
+        }
 
         function makeCardStyle(custom = {}) {
             return {
@@ -1589,16 +1720,22 @@
                     return;
                 }
             }
-            document.execCommand('insertText', false, tagName === 'sup' ? '²' : '₂');
-            if (onCommit) onCommit();
+            insertHtmlAtEditorCaret(ed, tagName === 'sup' ? '<sup>n</sup>&nbsp;' : '<sub>n</sub>&nbsp;', onCommit);
         }
+
         function getActiveTable(ed) {
             if (!ed) return null;
             const sel = window.getSelection();
             let n = (sel && sel.rangeCount > 0 && ed.contains(sel.anchorNode)) ? sel.anchorNode : null;
-            while (n && n !== ed) { if (n.nodeName === 'TABLE') return n; n = n.parentNode; }
-            return ed.querySelector('table.lo-table');
+            while (n && n !== ed) {
+                if (n.nodeName === 'TABLE') { lastActiveTable = n; return n; }
+                n = n.parentNode;
+            }
+            if (lastActiveTable && ed.contains(lastActiveTable)) return lastActiveTable;
+            const tables = ed.querySelectorAll('table.lo-table');
+            return tables.length ? tables[tables.length - 1] : null;
         }
+
         function attachMediaHandlers(ed, commitFn) {
             ed.querySelectorAll('.lo-media-item, .lo-shape-box').forEach(box => {
                 box.contentEditable = 'false';
@@ -1639,11 +1776,10 @@
             const r = new FileReader();
             r.onload = () => {
                 const ed = currentFocusedEditor; if (!ed) return;
-                const wrap = document.createElement('span'); wrap.className = 'lo-media-item';
-                wrap.innerHTML = `<img src="${r.result}" alt="">`;
-                ed.focus(); ed.appendChild(wrap);
-                attachMediaHandlers(ed, activeSaveForMedia || (() => {}));
-                if (activeSaveForMedia) activeSaveForMedia();
+                insertHtmlAtEditorCaret(ed, `<span class="lo-media-item"><img src="${r.result}" alt=""></span>`, () => {
+                    attachMediaHandlers(ed, activeSaveForMedia || (() => {}));
+                    if (activeSaveForMedia) activeSaveForMedia();
+                });
             };
             r.readAsDataURL(f);
         };
@@ -1977,6 +2113,10 @@
 
             qEd.addEventListener('focus', () => { targetFace = qEd; currentFocusedEditor = qEd; });
             aEd.addEventListener('focus', () => { targetFace = aEd; currentFocusedEditor = aEd; });
+            qEd.addEventListener('keyup', () => saveSelectionForEditor(qEd));
+            qEd.addEventListener('mouseup', () => saveSelectionForEditor(qEd));
+            aEd.addEventListener('keyup', () => saveSelectionForEditor(aEd));
+            aEd.addEventListener('mouseup', () => saveSelectionForEditor(aEd));
             qEd.addEventListener('input', commitCard);
             aEd.addEventListener('input', commitCard);
             attachMediaHandlers(qEd, commitCard);
@@ -2068,7 +2208,7 @@
             else if (e.key === 'ArrowLeft') { e.preventDefault(); presentSlideIdx--; renderPresentSlide(); }
         });
 
-        /* Éditeur principal : A4/A5, couverture optionnelle, conservation des pages */
+        /* Éditeur principal : A4/A5, couverture optionnelle, tableaux fonctionnels, tiroir symboles & notation scientifique */
         function renderLibreOfficeSheetView(host, doc, onSave, onSidebarUpdate) {
             ensureDocStructure(doc);
             if (doc.style === 'FlowPlan') { renderFlowPlanView(host, doc, onSave, onSidebarUpdate); return; }
@@ -2085,41 +2225,71 @@
             const styleOpts = DOC_STYLES.map(s => `<option value="${s}" ${doc.style === s ? 'selected' : ''}>${s}</option>`).join('');
             const fmtOpts = Object.keys(PAGE_FORMATS).map(k => `<option value="${k}" ${doc.bookFormat === k ? 'selected' : ''}>Format ${k}</option>`).join('');
 
+            const sciGroupsHtml = SCI_SYMBOL_GROUPS.map(grp => `
+                <div class="sci-drawer-row">
+                    <span class="sci-drawer-label">${esc(grp.label)}</span>
+                    ${grp.items.map(sym => `<button type="button" class="sci-sym-btn" data-scisym="${esc(sym)}">${esc(sym)}</button>`).join('')}
+                </div>
+            `).join('');
+
             host.innerHTML = `
                 <div class="lo-top-toolbar">
                     <select class="lo-select" id="lo-style-sel">${styleOpts}</select>
                     <input type="text" class="lo-title-input" id="lo-title-in" value="${esc(doc.title)}">
                     <select class="lo-select" id="lo-book-fmt">${fmtOpts}</select>
-                    <button class="lo-btn ${doc.pages[curPageIdx]?.isCover ? 'amber is-on' : ''}" id="lo-toggle-cover">Couverture : ${doc.pages[curPageIdx]?.isCover ? 'Oui' : 'Non'}</button>
-                    ${isPresent ? `<button class="lo-btn green" id="lo-btn-present">▶ Présenter</button>` : ''}
+                    <button type="button" class="lo-btn ${doc.pages[curPageIdx]?.isCover ? 'amber is-on' : ''}" id="lo-toggle-cover">Couverture : ${doc.pages[curPageIdx]?.isCover ? 'Oui' : 'Non'}</button>
+                    ${isPresent ? `<button type="button" class="lo-btn green" id="lo-btn-present">▶ Présenter</button>` : ''}
                     <span class="lo-sep"></span>
-                    <button class="lo-btn" id="lo-undo">↶</button>
-                    <button class="lo-btn" id="lo-redo">↷</button>
+                    <button type="button" class="lo-btn" id="lo-undo">↶</button>
+                    <button type="button" class="lo-btn" id="lo-redo">↷</button>
                     <span class="lo-sep"></span>
-                    <button class="lo-btn green" id="lo-add-page">+ Nouvelle page</button>
-                    <button class="lo-btn" id="lo-ins-img">🖼 Image</button>
+                    <button type="button" class="lo-btn green" id="lo-add-page">+ Nouvelle page</button>
+                    <button type="button" class="lo-btn" id="lo-ins-img">🖼 Image</button>
                     <select class="lo-select" id="lo-shape-type">
                         <option value="rect">Rectangle</option><option value="circle">Cercle</option>
                         <option value="triangle">Triangle</option><option value="diamond">Losange</option><option value="arrow">Flèche</option>
                     </select>
-                    <button class="lo-btn" id="lo-ins-shape">+ Forme</button>
-                    <button class="lo-btn" id="lo-ins-table">▦ Tableau</button>
-                    <button class="lo-btn" id="lo-tbl-r+">+ Ligne</button><button class="lo-btn" id="lo-tbl-c+">+ Col</button>
-                    <button class="lo-btn" id="lo-tbl-r-">- Ligne</button><button class="lo-btn" id="lo-tbl-c-">- Col</button>
+                    <button type="button" class="lo-btn" id="lo-ins-shape">+ Forme</button>
+                    <button type="button" class="lo-btn ${tablePopoverOpen ? 'accent is-on' : ''}" id="lo-ins-table">▦ Tableau</button>
+                    <button type="button" class="lo-btn" id="lo-tbl-r+">+ Ligne</button><button type="button" class="lo-btn" id="lo-tbl-c+">+ Col</button>
+                    <button type="button" class="lo-btn" id="lo-tbl-r-">- Ligne</button><button type="button" class="lo-btn" id="lo-tbl-c-">- Col</button>
+                    <button type="button" class="lo-btn ${sciDrawerOpen ? 'accent is-on' : ''}" id="lo-toggle-sci">∑ Symboles / Sci ▾</button>
                     <span class="lo-sep"></span>
                     <label class="lo-color-box"><span>Feuille</span><input type="color" id="lo-page-bg" value="${esc(doc.pageBg)}"></label>
                     <label class="lo-color-box"><span>Encre</span><input type="color" id="lo-page-fg" value="${esc(doc.pageFg)}"></label>
                     <label class="lo-color-box"><span>Bord</span><input type="color" id="lo-page-border" value="${esc(doc.pageBorder)}"></label>
                 </div>
 
+                <div class="lo-table-popover ${tablePopoverOpen ? 'open' : ''}" id="lo-table-popover">
+                    <strong>Insérer un tableau :</strong>
+                    <label>Lignes <input type="number" id="lo-tbl-rows-in" min="1" max="30" value="3"></label>
+                    <label>Colonnes <input type="number" id="lo-tbl-cols-in" min="1" max="15" value="3"></label>
+                    <button type="button" class="lo-btn green" id="lo-tbl-confirm-insert">Insérer maintenant</button>
+                    <button type="button" class="lo-btn" id="lo-tbl-cancel-insert">Fermer</button>
+                </div>
+
+                <div class="lo-sci-drawer ${sciDrawerOpen ? 'open' : ''}" id="lo-sci-drawer">
+                    <div class="sci-drawer-row">
+                        <span class="sci-drawer-label">Notation sci.</span>
+                        <button type="button" class="sci-sym-btn" id="sci-ins-pow10">× 10<sup>n</sup></button>
+                        <button type="button" class="sci-sym-btn" id="sci-ins-sup">x<sup>n</sup></button>
+                        <button type="button" class="sci-sym-btn" id="sci-ins-sub">x<sub>n</sub></button>
+                        <button type="button" class="sci-sym-btn" id="sci-ins-vec">u⃗</button>
+                        <button type="button" class="sci-sym-btn" id="sci-ins-frac">a / b</button>
+                        <input type="text" class="sci-conv-input" id="sci-conv-input" placeholder="Ex : 3.2e-4 ou H_2O">
+                        <button type="button" class="lo-btn accent" id="sci-conv-btn">Convertir & insérer</button>
+                    </div>
+                    ${sciGroupsHtml}
+                </div>
+
                 <div class="lo-top-toolbar" id="lo-design-bar">
-                    <button class="lo-btn ${drawModeEnabled ? 'accent is-on' : ''}" id="lo-draw-toggle">✏ Dessiner</button>
-                    <button class="lo-btn ${drawEraserEnabled ? 'amber is-on' : ''}" id="lo-draw-eraser">🧽 Gomme</button>
+                    <button type="button" class="lo-btn ${drawModeEnabled ? 'accent is-on' : ''}" id="lo-draw-toggle">✏ Dessiner</button>
+                    <button type="button" class="lo-btn ${drawEraserEnabled ? 'amber is-on' : ''}" id="lo-draw-eraser">🧽 Gomme</button>
                     <label class="lo-color-box"><span>Trait</span><input type="color" id="lo-draw-color" value="#2563eb"></label>
                     <select class="lo-select" id="lo-draw-size">
                         <option value="2">2 px</option><option value="4" selected>4 px</option><option value="8">8 px</option><option value="14">14 px</option>
                     </select>
-                    <button class="lo-btn red" id="lo-draw-clear">Effacer dessin</button>
+                    <button type="button" class="lo-btn red" id="lo-draw-clear">Effacer dessin</button>
                 </div>
 
                 <div class="lo-format-toolbar">
@@ -2136,16 +2306,16 @@
                         <option value="2">10 pt</option><option value="3" selected>12 pt</option><option value="4">14 pt</option><option value="5">18 pt</option><option value="6">24 pt</option>
                     </select>
                     <span class="lo-sep"></span>
-                    <button class="lo-btn" id="lo-b"><strong>B</strong></button><button class="lo-btn" id="lo-i"><em>I</em></button>
-                    <button class="lo-btn" id="lo-u"><u>U</u></button><button class="lo-btn" id="lo-s"><s>abc</s></button>
-                    <button class="lo-btn" id="lo-sup">x<sup>2</sup></button><button class="lo-btn" id="lo-sub">x<sub>2</sub></button>
+                    <button type="button" class="lo-btn" id="lo-b"><strong>B</strong></button><button type="button" class="lo-btn" id="lo-i"><em>I</em></button>
+                    <button type="button" class="lo-btn" id="lo-u"><u>U</u></button><button type="button" class="lo-btn" id="lo-s"><s>abc</s></button>
+                    <button type="button" class="lo-btn" id="lo-sup">x<sup>2</sup></button><button type="button" class="lo-btn" id="lo-sub">x<sub>2</sub></button>
                     <span class="lo-sep"></span>
                     <label class="lo-color-box"><span>A</span><input type="color" id="lo-fg" value="#0f172a"></label>
                     <label class="lo-color-box"><span>🖍</span><input type="color" id="lo-hl" value="#fef08a"></label>
                     <span class="lo-sep"></span>
-                    <button class="lo-btn" id="lo-al-l">≡←</button><button class="lo-btn" id="lo-al-c">≡</button><button class="lo-btn" id="lo-al-r">≡→</button>
-                    <button class="lo-btn" id="lo-ul">• ≡</button><button class="lo-btn" id="lo-ol">1. ≡</button>
-                    <button class="lo-btn" id="lo-ind+">→|</button><button class="lo-btn" id="lo-ind-">|←</button>
+                    <button type="button" class="lo-btn" id="lo-al-l">≡←</button><button type="button" class="lo-btn" id="lo-al-c">≡</button><button type="button" class="lo-btn" id="lo-al-r">≡→</button>
+                    <button type="button" class="lo-btn" id="lo-ul">• ≡</button><button type="button" class="lo-btn" id="lo-ol">1. ≡</button>
+                    <button type="button" class="lo-btn" id="lo-ind+">→|</button><button type="button" class="lo-btn" id="lo-ind-">|←</button>
                 </div>
 
                 <div class="lo-desk" id="lo-desk"></div>
@@ -2194,7 +2364,21 @@
                 ed.innerHTML = pageObj.html || '<p><br></p>';
 
                 attachMediaHandlers(ed, commitAllPages);
-                ed.addEventListener('focus', () => { currentFocusedEditor = ed; activeSaveForMedia = commitAllPages; });
+                ed.addEventListener('focus', () => {
+                    currentFocusedEditor = ed;
+                    activeSaveForMedia = commitAllPages;
+                    saveSelectionForEditor(ed);
+                });
+                ed.addEventListener('keyup', () => {
+                    saveSelectionForEditor(ed);
+                    const t = getActiveTable(ed);
+                    if (t) lastActiveTable = t;
+                });
+                ed.addEventListener('mouseup', () => {
+                    saveSelectionForEditor(ed);
+                    const t = getActiveTable(ed);
+                    if (t) lastActiveTable = t;
+                });
                 ed.addEventListener('input', commitAllPages);
                 stageWrap.appendChild(ed);
 
@@ -2340,7 +2524,141 @@
             activeSaveForMedia = commitAllPages;
             activeRerenderForMedia = () => renderLibreOfficeSheetView(host, doc, onSave, onSidebarUpdate);
 
+            // Empêche la perte du curseur/sélection dans la feuille lorsqu'on clique sur un bouton de la barre d'outils
+            host.querySelectorAll('.lo-top-toolbar button, .lo-format-toolbar button, .lo-sci-drawer button').forEach(btn => {
+                btn.addEventListener('mousedown', (e) => e.preventDefault());
+            });
+
             const exec = (cmd, val = null) => { currentFocusedEditor.focus(); document.execCommand(cmd, false, val); commitAllPages(); };
+
+            // Panneau dépliable Symboles & Notation scientifique
+            const sciBtn = host.querySelector('#lo-toggle-sci');
+            const sciDrawer = host.querySelector('#lo-sci-drawer');
+            sciBtn.onclick = () => {
+                sciDrawerOpen = !sciDrawerOpen;
+                sciDrawer.classList.toggle('open', sciDrawerOpen);
+                sciBtn.classList.toggle('accent', sciDrawerOpen);
+                sciBtn.classList.toggle('is-on', sciDrawerOpen);
+                sciBtn.textContent = sciDrawerOpen ? '∑ Symboles / Sci ▴' : '∑ Symboles / Sci ▾';
+            };
+
+            host.querySelectorAll('[data-scisym]').forEach(btn => {
+                btn.onclick = () => {
+                    const sym = btn.getAttribute('data-scisym') || '';
+                    insertHtmlAtEditorCaret(currentFocusedEditor, esc(sym), commitAllPages);
+                };
+            });
+
+            host.querySelector('#sci-ins-pow10').onclick = () => {
+                insertHtmlAtEditorCaret(currentFocusedEditor, ' × 10<sup>n</sup>&nbsp;', commitAllPages);
+            };
+            host.querySelector('#sci-ins-sup').onclick = () => applySubSup(currentFocusedEditor, 'sup', commitAllPages);
+            host.querySelector('#sci-ins-sub').onclick = () => applySubSup(currentFocusedEditor, 'sub', commitAllPages);
+            host.querySelector('#sci-ins-vec').onclick = () => {
+                insertHtmlAtEditorCaret(currentFocusedEditor, '<span style="display:inline-block; border-top:1.5px solid currentColor; padding-top:1px; line-height:1;">u</span>&nbsp;', commitAllPages);
+            };
+            host.querySelector('#sci-ins-frac').onclick = () => {
+                insertHtmlAtEditorCaret(currentFocusedEditor, '<span style="display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.05; font-size:0.88em; margin:0 3px;"><span style="border-bottom:1px solid currentColor; padding:0 4px;">a</span><span style="padding:0 4px;">b</span></span>&nbsp;', commitAllPages);
+            };
+
+            const runSciConvert = () => {
+                const inp = host.querySelector('#sci-conv-input');
+                const raw = (inp?.value || '').trim();
+                if (!raw) return;
+                insertHtmlAtEditorCaret(currentFocusedEditor, `${formatScientificHtml(raw)}&nbsp;`, commitAllPages);
+                inp.value = '';
+            };
+            host.querySelector('#sci-conv-btn').onclick = runSciConvert;
+            host.querySelector('#sci-conv-input').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); runSciConvert(); }
+            });
+
+            // Tableaux : panneau inline + insertion fiable à la position du curseur
+            const tblBtn = host.querySelector('#lo-ins-table');
+            const tblPop = host.querySelector('#lo-table-popover');
+            const insertTableIntoEditor = (rowsCount, colsCount) => {
+                const r = Math.max(1, Math.min(30, parseInt(rowsCount, 10) || 3));
+                const c = Math.max(1, Math.min(15, parseInt(colsCount, 10) || 3));
+                const tblId = uid('tbl');
+                let headCells = '';
+                for (let j = 0; j < c; j++) headCells += `<th>Colonne ${j + 1}</th>`;
+                let bodyRows = '';
+                for (let i = 0; i < r; i++) {
+                    let rowCells = '';
+                    for (let j = 0; j < c; j++) rowCells += '<td><br></td>';
+                    bodyRows += `<tr>${rowCells}</tr>`;
+                }
+                const tableHtml = `<table id="${tblId}" class="lo-table"><thead><tr>${headCells}</tr></thead><tbody>${bodyRows}</tbody></table><p><br></p>`;
+                insertHtmlAtEditorCaret(currentFocusedEditor, tableHtml, () => {
+                    const inserted = currentFocusedEditor.querySelector(`#${tblId}`);
+                    if (inserted) {
+                        lastActiveTable = inserted;
+                        const firstCell = inserted.querySelector('td') || inserted.querySelector('th');
+                        if (firstCell) {
+                            const sel = window.getSelection();
+                            const rng = document.createRange();
+                            rng.selectNodeContents(firstCell);
+                            rng.collapse(true);
+                            sel.removeAllRanges();
+                            sel.addRange(rng);
+                        }
+                    }
+                    commitAllPages();
+                });
+            };
+
+            tblBtn.onclick = () => {
+                tablePopoverOpen = !tablePopoverOpen;
+                tblPop.classList.toggle('open', tablePopoverOpen);
+                tblBtn.classList.toggle('accent', tablePopoverOpen);
+                tblBtn.classList.toggle('is-on', tablePopoverOpen);
+            };
+            host.querySelector('#lo-tbl-confirm-insert').onclick = () => {
+                const rVal = host.querySelector('#lo-tbl-rows-in')?.value || '3';
+                const cVal = host.querySelector('#lo-tbl-cols-in')?.value || '3';
+                tablePopoverOpen = false;
+                tblPop.classList.remove('open');
+                tblBtn.classList.remove('accent', 'is-on');
+                insertTableIntoEditor(rVal, cVal);
+            };
+            host.querySelector('#lo-tbl-cancel-insert').onclick = () => {
+                tablePopoverOpen = false;
+                tblPop.classList.remove('open');
+                tblBtn.classList.remove('accent', 'is-on');
+            };
+
+            host.querySelector('#lo-tbl-r+').onclick = () => {
+                const tbl = getActiveTable(currentFocusedEditor);
+                if (!tbl) { insertTableIntoEditor(2, 3); return; }
+                const cols = tbl.querySelector('thead tr')?.children.length || tbl.querySelector('tr')?.children.length || 1;
+                const tr = document.createElement('tr');
+                for (let j = 0; j < cols; j++) { const td = document.createElement('td'); td.innerHTML = '<br>'; tr.appendChild(td); }
+                (tbl.querySelector('tbody') || tbl).appendChild(tr);
+                lastActiveTable = tbl;
+                commitAllPages();
+            };
+            host.querySelector('#lo-tbl-c+').onclick = () => {
+                const tbl = getActiveTable(currentFocusedEditor);
+                if (!tbl) { insertTableIntoEditor(2, 3); return; }
+                const htr = tbl.querySelector('thead tr');
+                if (htr) { const th = document.createElement('th'); th.textContent = `Colonne ${htr.children.length + 1}`; htr.appendChild(th); }
+                tbl.querySelectorAll('tbody tr').forEach(tr => { const td = document.createElement('td'); td.innerHTML = '<br>'; tr.appendChild(td); });
+                lastActiveTable = tbl;
+                commitAllPages();
+            };
+            host.querySelector('#lo-tbl-r-').onclick = () => {
+                const tbl = getActiveTable(currentFocusedEditor);
+                const last = tbl?.querySelector('tbody tr:last-child');
+                if (last) { last.remove(); commitAllPages(); }
+            };
+            host.querySelector('#lo-tbl-c-').onclick = () => {
+                const tbl = getActiveTable(currentFocusedEditor);
+                const htr = tbl?.querySelector('thead tr');
+                if (!htr || htr.children.length <= 1) return;
+                htr.lastElementChild.remove();
+                tbl.querySelectorAll('tbody tr').forEach(tr => { if (tr.children.length > 1) tr.lastElementChild.remove(); });
+                commitAllPages();
+            };
 
             host.querySelector('#lo-style-sel').onchange = (e) => {
                 commitAllPages(); doc.style = e.target.value; drawModeEnabled = false; drawEraserEnabled = false;
@@ -2389,10 +2707,10 @@
                 const shType = host.querySelector('#lo-shape-type').value || 'rect';
                 const fill = host.querySelector('#lo-hl')?.value || '#93c5fd';
                 const stroke = host.querySelector('#lo-fg')?.value || '#0f172a';
-                const box = document.createElement('span'); box.className = 'lo-shape-box';
-                box.innerHTML = buildShapeSvg(shType, fill, stroke);
-                currentFocusedEditor.focus(); currentFocusedEditor.appendChild(box);
-                attachMediaHandlers(currentFocusedEditor, commitAllPages); commitAllPages();
+                insertHtmlAtEditorCaret(currentFocusedEditor, `<span class="lo-shape-box">${buildShapeSvg(shType, fill, stroke)}</span>`, () => {
+                    attachMediaHandlers(currentFocusedEditor, commitAllPages);
+                    commitAllPages();
+                });
             };
 
             host.querySelector('#lo-undo').onclick = () => exec('undo');
@@ -2415,24 +2733,6 @@
             host.querySelector('#lo-ol').onclick = () => exec('insertOrderedList');
             host.querySelector('#lo-ind+').onclick = () => exec('indent');
             host.querySelector('#lo-ind-').onclick = () => exec('outdent');
-
-            host.querySelector('#lo-ins-table').onclick = () => {
-                const r = Math.max(1, Math.min(20, parseInt(prompt('Lignes :', '2') || '2', 10) || 2));
-                const c = Math.max(1, Math.min(12, parseInt(prompt('Colonnes :', '3') || '3', 10) || 3));
-                const tbl = document.createElement('table'); tbl.className = 'lo-table';
-                const thead = document.createElement('thead'); const htr = document.createElement('tr');
-                for (let j = 0; j < c; j++) { const th = document.createElement('th'); th.innerHTML = '<br>'; htr.appendChild(th); }
-                thead.appendChild(htr); tbl.appendChild(thead);
-                const tbody = document.createElement('tbody');
-                for (let i = 0; i < r; i++) { const tr = document.createElement('tr'); for (let j = 0; j < c; j++) { const td = document.createElement('td'); td.innerHTML = '<br>'; tr.appendChild(td); } tbody.appendChild(tr); }
-                tbl.appendChild(tbody);
-                const pAfter = document.createElement('p'); pAfter.innerHTML = '<br>';
-                currentFocusedEditor.focus(); currentFocusedEditor.append(tbl, pAfter); commitAllPages();
-            };
-            host.querySelector('#lo-tbl-r+').onclick = () => { const tbl = getActiveTable(currentFocusedEditor); if (!tbl) return; const cols = tbl.querySelector('thead tr')?.children.length || 1; const tr = document.createElement('tr'); for (let j = 0; j < cols; j++) { const td = document.createElement('td'); td.innerHTML = '<br>'; tr.appendChild(td); } (tbl.querySelector('tbody') || tbl).appendChild(tr); commitAllPages(); };
-            host.querySelector('#lo-tbl-c+').onclick = () => { const tbl = getActiveTable(currentFocusedEditor); if (!tbl) return; const htr = tbl.querySelector('thead tr'); if (htr) { const th = document.createElement('th'); th.innerHTML = '<br>'; htr.appendChild(th); } tbl.querySelectorAll('tbody tr').forEach(tr => { const td = document.createElement('td'); td.innerHTML = '<br>'; tr.appendChild(td); }); commitAllPages(); };
-            host.querySelector('#lo-tbl-r-').onclick = () => { const last = getActiveTable(currentFocusedEditor)?.querySelector('tbody tr:last-child'); if (last) { last.remove(); commitAllPages(); } };
-            host.querySelector('#lo-tbl-c-').onclick = () => { const tbl = getActiveTable(currentFocusedEditor); const htr = tbl?.querySelector('thead tr'); if (!htr || htr.children.length <= 1) return; htr.lastElementChild.remove(); tbl.querySelectorAll('tbody tr').forEach(tr => { if (tr.children.length > 1) tr.lastElementChild.remove(); }); commitAllPages(); };
         }
 
         /* 1. COURS */
