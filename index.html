@@ -165,7 +165,8 @@
             gap: 4px;
             white-space: nowrap;
         }
-        .lo-btn:hover { background: var(--bg-hover); }
+        .lo-btn:hover:not(:disabled) { background: var(--bg-hover); }
+        .lo-btn:disabled { opacity: 0.42; cursor: not-allowed; }
         .lo-btn.accent { background: var(--accent-blue); border-color: var(--accent-blue-hover); }
         .lo-btn.green { background: var(--accent-green); border-color: #246b4a; }
         .lo-btn.red { background: var(--accent-red); border-color: #8f2932; }
@@ -305,7 +306,7 @@
             color: var(--text-muted);
         }
 
-        /* LIVRE STYLE CAPTAIN TOAD (TRANCHES + RELIURE + FLÈCHES LATÉRALES) */
+        /* LIVRE STYLE CAPTAIN TOAD */
         .toad-book-stage {
             width: 100%;
             max-width: 1040px;
@@ -1812,7 +1813,7 @@
             if (shapeType === 'circle') return `<svg viewBox="0 0 120 80"><ellipse cx="60" cy="40" rx="52" ry="32" fill="${fillHex}" stroke="${strokeHex}" stroke-width="3"/></svg>`;
             if (shapeType === 'triangle') return `<svg viewBox="0 0 120 80"><polygon points="60,8 112,72 8,72" fill="${fillHex}" stroke="${strokeHex}" stroke-width="3"/></svg>`;
             if (shapeType === 'diamond') return `<svg viewBox="0 0 120 80"><polygon points="60,6 114,40 60,74 6,40" fill="${fillHex}" stroke="${strokeHex}" stroke-width="3"/></svg>`;
-            if (shapeType === 'arrow') return `<svg viewBox="0 0 120 80"><line x1="10" y1="40" x2="96" y2="40" stroke="${strokeHex}" stroke-width="4"/><polygon points="94,24 114,40 94,56" fill="${fillHex}" stroke="${strokeHex}" stroke-width="2"/></svg>`;
+            if (shapeType === 'arrow') return `<svg viewBox="0 0 120 80"><line x1="10" y1="40" x2="96" y2="40" stroke="${strokeHex}" stroke-width="4"/><polygon points="94,24 114,40 94,56" fill="${strokeHex}" stroke="${strokeHex}" stroke-width="2"/></svg>`;
             return `<svg viewBox="0 0 120 80"><rect x="8" y="10" width="104" height="60" rx="4" fill="${fillHex}" stroke="${strokeHex}" stroke-width="3"/></svg>`;
         }
 
@@ -2282,6 +2283,7 @@
 
             const styleOpts = DOC_STYLES.map(s => `<option value="${s}" ${doc.style === s ? 'selected' : ''}>${s}</option>`).join('');
             const bookFmtOpts = Object.keys(BOOK_FORMATS).map(k => `<option value="${k}" ${doc.bookFormat === k ? 'selected' : ''}>${k}</option>`).join('');
+            const pageSelectOpts = doc.pages.map((_, idx) => `<option value="${idx}" ${idx === curPageIdx ? 'selected' : ''}>Page ${idx + 1} / ${doc.pages.length}</option>`).join('');
 
             host.innerHTML = `
                 <div class="lo-top-toolbar">
@@ -2291,10 +2293,15 @@
                     ${isBook ? `<button class="lo-btn amber" id="lo-toggle-cover">📕 Couverture</button>` : ''}
                     ${isPresent ? `<button class="lo-btn green" id="lo-btn-present">▶ Présenter</button>` : ''}
                     <span class="lo-sep"></span>
+                    <button type="button" class="lo-btn" id="lo-prev-page" ${curPageIdx <= 0 ? 'disabled' : ''}>← Page</button>
+                    <select class="lo-select" id="lo-page-jump">${pageSelectOpts}</select>
+                    <button type="button" class="lo-btn" id="lo-next-page" ${curPageIdx >= doc.pages.length - 1 ? 'disabled' : ''}>Page →</button>
+                    <button type="button" class="lo-btn green" id="lo-add-page">+ Page</button>
+                    <button type="button" class="lo-btn red" id="lo-del-page" ${doc.pages.length <= 1 ? 'disabled' : ''}>Suppr. page</button>
+                    <span class="lo-sep"></span>
                     <button class="lo-btn" id="lo-undo">↶</button>
                     <button class="lo-btn" id="lo-redo">↷</button>
                     <span class="lo-sep"></span>
-                    <button class="lo-btn green" id="lo-add-page">+ Page</button>
                     <button class="lo-btn" id="lo-ins-img">🖼 Image</button>
                     <select class="lo-select" id="lo-shape-type">
                         <option value="rect">Rectangle</option><option value="circle">Cercle</option>
@@ -2447,38 +2454,40 @@
                 return { leaf, ed, commitLeaf, canvas };
             };
 
-            const goPrev = () => {
-                if (curPageIdx > 0) {
-                    activePageByDoc[doc.id] = curPageIdx - 1;
-                    pageFlipAnim = 'backward';
-                    renderLibreOfficeSheetView(host, doc, onSave, onSidebarUpdate);
-                }
-            };
-            const goNext = () => {
-                if (curPageIdx + 1 < doc.pages.length) {
-                    activePageByDoc[doc.id] = curPageIdx + 1;
-                } else {
-                    doc.pages.push({ id: uid('p'), isCover: false, html: '<p><br></p>', drawing: '' });
-                    activePageByDoc[doc.id] = doc.pages.length - 1;
-                }
-                pageFlipAnim = 'forward';
-                renderLibreOfficeSheetView(host, doc, onSave, onSidebarUpdate);
-            };
-
             let primaryEd = null;
             let primaryCommit = () => {};
 
             if (isBook) {
+                const goPrevBook = () => {
+                    primaryCommit();
+                    if (curPageIdx > 0) {
+                        activePageByDoc[doc.id] = curPageIdx - 1;
+                        pageFlipAnim = 'backward';
+                        renderLibreOfficeSheetView(host, doc, onSave, onSidebarUpdate);
+                    }
+                };
+                const goNextBook = () => {
+                    primaryCommit();
+                    if (curPageIdx + 1 < doc.pages.length) {
+                        activePageByDoc[doc.id] = curPageIdx + 1;
+                    } else {
+                        doc.pages.push({ id: uid('p'), isCover: false, html: '<p><br></p>', drawing: '' });
+                        activePageByDoc[doc.id] = doc.pages.length - 1;
+                    }
+                    pageFlipAnim = 'forward';
+                    renderLibreOfficeSheetView(host, doc, onSave, onSidebarUpdate);
+                };
+
                 const stage = document.createElement('div');
                 stage.className = 'toad-book-stage';
 
                 const leftBtn = document.createElement('button');
                 leftBtn.type = 'button'; leftBtn.className = 'toad-side-arrow'; leftBtn.title = 'Page précédente'; leftBtn.textContent = '←';
-                leftBtn.onclick = goPrev;
+                leftBtn.onclick = goPrevBook;
 
                 const rightBtn = document.createElement('button');
                 rightBtn.type = 'button'; rightBtn.className = 'toad-side-arrow'; rightBtn.title = 'Page suivante'; rightBtn.textContent = '→';
-                rightBtn.onclick = goNext;
+                rightBtn.onclick = goNextBook;
 
                 const frame = document.createElement('div');
                 frame.className = 'toad-book-frame';
@@ -2521,6 +2530,26 @@
             currentFocusedEditor = primaryEd;
             activeSaveForMedia = primaryCommit;
             activeRerenderForMedia = () => renderLibreOfficeSheetView(host, doc, onSave, onSidebarUpdate);
+
+            const goToPage = (targetIdx) => {
+                primaryCommit();
+                const clamped = Math.max(0, Math.min(doc.pages.length - 1, targetIdx));
+                if (clamped > curPageIdx) pageFlipAnim = 'forward';
+                else if (clamped < curPageIdx) pageFlipAnim = 'backward';
+                activePageByDoc[doc.id] = clamped;
+                activeRerenderForMedia();
+            };
+
+            host.querySelector('#lo-prev-page').onclick = () => { if (curPageIdx > 0) goToPage(curPageIdx - 1); };
+            host.querySelector('#lo-next-page').onclick = () => { if (curPageIdx < doc.pages.length - 1) goToPage(curPageIdx + 1); };
+            host.querySelector('#lo-page-jump').onchange = (e) => { goToPage(parseInt(e.target.value, 10) || 0); };
+            host.querySelector('#lo-del-page').onclick = () => {
+                if (doc.pages.length <= 1) return;
+                doc.pages.splice(curPageIdx, 1);
+                activePageByDoc[doc.id] = Math.max(0, Math.min(doc.pages.length - 1, curPageIdx - 1));
+                if (onSave) onSave();
+                activeRerenderForMedia();
+            };
 
             const exec = (cmd, val = null) => { currentFocusedEditor.focus(); document.execCommand(cmd, false, val); saveSelectionForEditor(currentFocusedEditor); activeSaveForMedia(); };
 
@@ -2572,6 +2601,7 @@
                 doc.pages.push({ id: uid('p'), isCover: false, html: '<p><br></p>', drawing: '' });
                 activePageByDoc[doc.id] = doc.pages.length - 1;
                 pageFlipAnim = 'forward';
+                if (onSave) onSave();
                 activeRerenderForMedia();
             };
 
@@ -2865,7 +2895,7 @@
             getWh().push({ id: uid('wh'), label, minutes: mins }); saveWh(); document.getElementById('wh-label').value = ''; renderEdt();
         };
 
-        /* 4. RÉVISER : récursion dossiers/sous-dossiers + QCM éditeur document */
+        /* 4. RÉVISER */
         let selReviserFolder = '__ALL__', reviserStudyMode = 'flip', typedAnswerText = '', typedChecked = false;
         let activeQcmEditorBox = document.getElementById('qcm-q-doc');
 
