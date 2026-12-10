@@ -209,8 +209,8 @@
         .workspace-layout { display: flex; flex: 1; min-height: calc(100vh - 102px); }
 
         .left-explorer {
-            width: 295px;
-            min-width: 235px;
+            width: 305px;
+            min-width: 240px;
             background: var(--bg-menu-1);
             border-right: 1px solid var(--border-color);
             padding: 10px;
@@ -226,7 +226,7 @@
         .tree-row {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             padding: 5px 7px;
             border-radius: 5px;
             cursor: pointer;
@@ -1743,6 +1743,90 @@
             return doc;
         }
 
+        function cloneDocForCours(doc) {
+            ensureDocStructure(doc);
+            const rawClone = JSON.parse(JSON.stringify(doc));
+            rawClone.id = uid('doc');
+            rawClone.type = 'doc';
+            rawClone.title = (rawClone.title || 'Sans titre').trim() || 'Sans titre';
+            rawClone.pages = (rawClone.pages || []).map(p => ({ ...p, id: uid('p') }));
+            rawClone.flashcards = (rawClone.flashcards || []).map(fc => ({
+                ...ensureCard(fc),
+                id: uid('fc'),
+                style: makeCardStyle(fc.style)
+            }));
+            rawClone.planData = {
+                grid: rawClone.planData?.grid || 'millimeter',
+                items: (rawClone.planData?.items || []).map(it => ({ ...it, id: uid('fp') }))
+            };
+            return rawClone;
+        }
+
+        function collectCoursFolders(nodes, depth = 0, out = []) {
+            for (const n of (nodes || [])) {
+                if (n.type === 'folder') {
+                    out.push({ id: n.id, node: n, label: `${'— '.repeat(depth)}${n.title || 'Dossier'}` });
+                    if (n.children?.length) collectCoursFolders(n.children, depth + 1, out);
+                }
+            }
+            return out;
+        }
+
+        function sendDocToCoursTree(doc, { fromFlowNotesId = null, onAfterSend = null } = {}) {
+            if (!doc) return;
+            if (typeof activeSaveForMedia === 'function') {
+                try { activeSaveForMedia(); } catch {}
+            }
+            const tree = getCoursTree();
+            const folders = collectCoursFolders(tree);
+            const selectedNode = findNode(tree, selectedCoursId);
+            const defaultFolderId = selectedNode?.type === 'folder' ? selectedNode.id : '';
+
+            let chosenId = defaultFolderId;
+            if (folders.length > 0) {
+                const lines = [
+                    '0. Racine de Cours',
+                    ...folders.map((f, i) => `${i + 1}. ${f.label}${f.id === defaultFolderId ? ' (dossier actif)' : ''}`)
+                ];
+                const defaultChoice = defaultFolderId
+                    ? String(folders.findIndex(f => f.id === defaultFolderId) + 1)
+                    : '0';
+                const ans = prompt(`Envoyer "${doc.title || 'Sans titre'}" (${doc.style || 'FlowDocs'}) vers :\n${lines.join('\n')}`, defaultChoice);
+                if (ans === null) return;
+                const num = parseInt(ans.trim(), 10);
+                if (!Number.isNaN(num) && num >= 1 && num <= folders.length) {
+                    chosenId = folders[num - 1].id;
+                } else {
+                    chosenId = '';
+                }
+            }
+
+            const cloned = cloneDocForCours(doc);
+            const targetFolder = chosenId ? findNode(tree, chosenId) : null;
+            if (targetFolder && targetFolder.type === 'folder') {
+                targetFolder.collapsed = false;
+                targetFolder.children = targetFolder.children || [];
+                targetFolder.children.push(cloned);
+            } else {
+                tree.push(cloned);
+            }
+
+            if (fromFlowNotesId) {
+                const keepCopy = confirm(`Garder aussi une copie dans FlowNotes ?\nOK = Copier dans Cours (garder dans FlowNotes)\nAnnuler = Déplacer vers Cours (retirer de FlowNotes)`);
+                if (!keepCopy) {
+                    const docs = getFnDocs();
+                    fnDocsCache = docs.filter(d => d.id !== fromFlowNotesId);
+                    if (fnActiveId === fromFlowNotesId) fnActiveId = fnDocsCache[0]?.id || null;
+                    saveFnDocs();
+                }
+            }
+
+            selectedCoursId = cloned.id;
+            saveCoursTree();
+            if (typeof onAfterSend === 'function') onAfterSend();
+            switchTab('tab-cours');
+        }
+
         function getPaperDimensions(doc) {
             const st = (doc.style || '').toLowerCase();
             if (st === 'flowpresents' || st === 'flowdesigns') return { w: '210mm', h: '148mm' };
@@ -1885,8 +1969,9 @@
                     <select class="lo-select" id="fp-style-sel">${styleOpts}</select>
                     <input type="text" class="lo-title-input" id="fp-title-in" value="${esc(doc.title)}">
                     <span class="lo-sep"></span>
-                    <button class="lo-btn green" id="fp-insert-cours">↘ Insérer dans un cours</button>
-                    <button class="lo-btn" id="fp-export-png">⬇ PNG</button>
+                    <button type="button" class="lo-btn accent" id="fp-send-cours">📁 Vers Cours</button>
+                    <button type="button" class="lo-btn green" id="fp-insert-cours">↘ Insérer dans un cours</button>
+                    <button type="button" class="lo-btn" id="fp-export-png">⬇ PNG</button>
                     <span class="lo-sep"></span>
                     <select class="lo-select" id="fp-grid-sel">
                         <option value="millimeter" ${plan.grid === 'millimeter' ? 'selected' : ''}>Papier millimétré</option>
@@ -2072,6 +2157,10 @@
             host.querySelector('#fp-del-sel').onclick = () => { if (!fpSelectedId) return; plan.items = plan.items.filter(x => x.id !== fpSelectedId); fpSelectedId = null; if (onSave) onSave(); renderSvgScene(); };
             host.querySelector('#fp-clear-all').onclick = () => { plan.items = []; fpSelectedId = null; if (onSave) onSave(); renderSvgScene(); };
             host.querySelector('#fp-export-png').onclick = () => exportFlowPlanPng(svg, (url) => { const a = document.createElement('a'); a.href = url; a.download = 'schema.png'; a.click(); });
+            host.querySelector('#fp-send-cours').onclick = () => {
+                const isInFn = getFnDocs().some(d => d.id === doc.id);
+                sendDocToCoursTree(doc, { fromFlowNotesId: isInFn ? doc.id : null, onAfterSend: onSidebarUpdate });
+            };
             host.querySelector('#fp-insert-cours').onclick = () => {
                 exportFlowPlanPng(svg, (url) => {
                     const targets = collectTargetDocs();
@@ -2105,10 +2194,11 @@
                 <div class="lo-top-toolbar">
                     <select class="lo-select" id="fc-style-sel">${styleOpts}</select>
                     <input type="text" class="lo-title-input" id="fc-doc-title" value="${esc(doc.title)}">
+                    <button type="button" class="lo-btn accent" id="fc-send-cours">↘ Vers Cours</button>
                     <span class="lo-sep"></span>
-                    <button class="lo-btn green" id="fc-new-card">+ Nouvelle carte</button>
-                    <button class="lo-btn" id="fc-dup-card">⧉ Dupliquer</button>
-                    <button class="lo-btn red" id="fc-del-card">Supprimer carte</button>
+                    <button type="button" class="lo-btn green" id="fc-new-card">+ Nouvelle carte</button>
+                    <button type="button" class="lo-btn" id="fc-dup-card">⧉ Dupliquer</button>
+                    <button type="button" class="lo-btn red" id="fc-del-card">Supprimer carte</button>
                 </div>
                 <div class="lo-format-toolbar" id="fc-doc-fmt-bar">
                     <button type="button" class="lo-btn" data-fccmd="bold"><strong>B</strong></button>
@@ -2188,6 +2278,11 @@
 
             const rerenderStudio = () => renderFlowCardsStudio(host, doc, onSave, onSidebarUpdate);
 
+            host.querySelector('#fc-send-cours').onclick = () => {
+                commitCard();
+                const isInFn = getFnDocs().some(d => d.id === doc.id);
+                sendDocToCoursTree(doc, { fromFlowNotesId: isInFn ? doc.id : null, onAfterSend: onSidebarUpdate });
+            };
             host.querySelector('#fc-style-sel').onchange = (e) => { doc.style = e.target.value; commitCard(); rerenderStudio(); if (onSidebarUpdate) onSidebarUpdate(); };
             host.querySelector('#fc-doc-title').oninput = (e) => { doc.title = e.target.value; if (onSave) onSave(); if (onSidebarUpdate) onSidebarUpdate(); };
             host.querySelector('#fc-new-card').onclick = () => {
@@ -2299,9 +2394,10 @@
                 <div class="lo-top-toolbar">
                     <select class="lo-select" id="lo-style-sel">${styleOpts}</select>
                     <input type="text" class="lo-title-input" id="lo-title-in" value="${esc(doc.title)}">
+                    <button type="button" class="lo-btn accent" id="lo-send-cours">↘ Vers Cours</button>
                     ${isBook ? `<select class="lo-select" id="lo-book-fmt">${bookFmtOpts}</select>` : ''}
-                    ${isBook ? `<button class="lo-btn amber" id="lo-toggle-cover">📕 Couverture</button>` : ''}
-                    ${isPresent ? `<button class="lo-btn green" id="lo-btn-present">▶ Présenter</button>` : ''}
+                    ${isBook ? `<button type="button" class="lo-btn amber" id="lo-toggle-cover">📕 Couverture</button>` : ''}
+                    ${isPresent ? `<button type="button" class="lo-btn green" id="lo-btn-present">▶ Présenter</button>` : ''}
                     <span class="lo-sep"></span>
                     <button type="button" class="lo-btn" id="lo-prev-page" ${curPageIdx <= 0 ? 'disabled' : ''}>← Page</button>
                     <select class="lo-select" id="lo-page-jump">${pageSelectOpts}</select>
@@ -2309,18 +2405,18 @@
                     <button type="button" class="lo-btn green" id="lo-add-page">+ Page</button>
                     <button type="button" class="lo-btn red" id="lo-del-page" ${doc.pages.length <= 1 ? 'disabled' : ''}>Suppr. page</button>
                     <span class="lo-sep"></span>
-                    <button class="lo-btn" id="lo-undo">↶</button>
-                    <button class="lo-btn" id="lo-redo">↷</button>
+                    <button type="button" class="lo-btn" id="lo-undo">↶</button>
+                    <button type="button" class="lo-btn" id="lo-redo">↷</button>
                     <span class="lo-sep"></span>
-                    <button class="lo-btn" id="lo-ins-img">🖼 Image</button>
+                    <button type="button" class="lo-btn" id="lo-ins-img">🖼 Image</button>
                     <select class="lo-select" id="lo-shape-type">
                         <option value="rect">Rectangle</option><option value="circle">Cercle</option>
                         <option value="triangle">Triangle</option><option value="diamond">Losange</option><option value="arrow">Flèche</option>
                     </select>
-                    <button class="lo-btn" id="lo-ins-shape">+ Forme</button>
-                    <button class="lo-btn" id="lo-ins-table">▦ Tableau</button>
-                    <button class="lo-btn" id="lo-tbl-r+">+ Ligne</button><button class="lo-btn" id="lo-tbl-c+">+ Col</button>
-                    <button class="lo-btn" id="lo-tbl-r-">- Ligne</button><button class="lo-btn" id="lo-tbl-c-">- Col</button>
+                    <button type="button" class="lo-btn" id="lo-ins-shape">+ Forme</button>
+                    <button type="button" class="lo-btn" id="lo-ins-table">▦ Tableau</button>
+                    <button type="button" class="lo-btn" id="lo-tbl-r+">+ Ligne</button><button type="button" class="lo-btn" id="lo-tbl-c+">+ Col</button>
+                    <button type="button" class="lo-btn" id="lo-tbl-r-">- Ligne</button><button type="button" class="lo-btn" id="lo-tbl-c-">- Col</button>
                     <span class="lo-sep"></span>
                     <label class="lo-color-box"><span>Feuille</span><input type="color" id="lo-page-bg" value="${esc(doc.pageBg)}"></label>
                     <label class="lo-color-box"><span>Encre</span><input type="color" id="lo-page-fg" value="${esc(doc.pageFg)}"></label>
@@ -2328,13 +2424,13 @@
                 </div>
 
                 <div class="lo-top-toolbar" id="lo-design-bar">
-                    <button class="lo-btn ${drawModeEnabled ? 'accent is-on' : ''}" id="lo-draw-toggle">✏ Dessiner</button>
-                    <button class="lo-btn ${drawEraserEnabled ? 'amber is-on' : ''}" id="lo-draw-eraser">🧽 Gomme</button>
+                    <button type="button" class="lo-btn ${drawModeEnabled ? 'accent is-on' : ''}" id="lo-draw-toggle">✏ Dessiner</button>
+                    <button type="button" class="lo-btn ${drawEraserEnabled ? 'amber is-on' : ''}" id="lo-draw-eraser">🧽 Gomme</button>
                     <label class="lo-color-box"><span>Trait</span><input type="color" id="lo-draw-color" value="#2563eb"></label>
                     <select class="lo-select" id="lo-draw-size">
                         <option value="2">2 px</option><option value="4" selected>4 px</option><option value="8">8 px</option><option value="14">14 px</option>
                     </select>
-                    <button class="lo-btn red" id="lo-draw-clear">Effacer dessin</button>
+                    <button type="button" class="lo-btn red" id="lo-draw-clear">Effacer dessin</button>
                 </div>
 
                 <div class="lo-format-toolbar" id="lo-main-fmt-bar">
@@ -2351,16 +2447,16 @@
                         <option value="2">10 pt</option><option value="3" selected>12 pt</option><option value="4">14 pt</option><option value="5">18 pt</option><option value="6">24 pt</option>
                     </select>
                     <span class="lo-sep"></span>
-                    <button class="lo-btn" id="lo-b"><strong>B</strong></button><button class="lo-btn" id="lo-i"><em>I</em></button>
-                    <button class="lo-btn" id="lo-u"><u>U</u></button><button class="lo-btn" id="lo-s"><s>abc</s></button>
-                    <button class="lo-btn" id="lo-sup">x<sup>2</sup></button><button class="lo-btn" id="lo-sub">x<sub>2</sub></button>
+                    <button type="button" class="lo-btn" id="lo-b"><strong>B</strong></button><button type="button" class="lo-btn" id="lo-i"><em>I</em></button>
+                    <button type="button" class="lo-btn" id="lo-u"><u>U</u></button><button type="button" class="lo-btn" id="lo-s"><s>abc</s></button>
+                    <button type="button" class="lo-btn" id="lo-sup">x<sup>2</sup></button><button type="button" class="lo-btn" id="lo-sub">x<sub>2</sub></button>
                     <span class="lo-sep"></span>
                     <label class="lo-color-box"><span>A</span><input type="color" id="lo-fg" value="#0f172a"></label>
                     <label class="lo-color-box"><span>🖍</span><input type="color" id="lo-hl" value="#fef08a"></label>
                     <span class="lo-sep"></span>
-                    <button class="lo-btn" id="lo-al-l">≡←</button><button class="lo-btn" id="lo-al-c">≡</button><button class="lo-btn" id="lo-al-r">≡→</button>
-                    <button class="lo-btn" id="lo-ul">• ≡</button><button class="lo-btn" id="lo-ol">1. ≡</button>
-                    <button class="lo-btn" id="lo-ind+">→|</button><button class="lo-btn" id="lo-ind-">|←</button>
+                    <button type="button" class="lo-btn" id="lo-al-l">≡←</button><button type="button" class="lo-btn" id="lo-al-c">≡</button><button type="button" class="lo-btn" id="lo-al-r">≡→</button>
+                    <button type="button" class="lo-btn" id="lo-ul">• ≡</button><button type="button" class="lo-btn" id="lo-ol">1. ≡</button>
+                    <button type="button" class="lo-btn" id="lo-ind+">→|</button><button type="button" class="lo-btn" id="lo-ind-">|←</button>
                 </div>
 
                 <div class="lo-desk" id="lo-desk"></div>
@@ -2540,6 +2636,12 @@
             currentFocusedEditor = primaryEd;
             activeSaveForMedia = primaryCommit;
             activeRerenderForMedia = () => renderLibreOfficeSheetView(host, doc, onSave, onSidebarUpdate);
+
+            host.querySelector('#lo-send-cours').onclick = () => {
+                activeSaveForMedia();
+                const isInFn = getFnDocs().some(d => d.id === doc.id);
+                sendDocToCoursTree(doc, { fromFlowNotesId: isInFn ? doc.id : null, onAfterSend: onSidebarUpdate });
+            };
 
             const goToPage = (targetIdx) => {
                 primaryCommit();
@@ -2790,6 +2892,9 @@
                 const lbl = document.createElement('span'); lbl.className = 'tree-label'; lbl.textContent = d.title || 'Sans titre';
                 row.appendChild(lbl);
                 row.appendChild(createColorPicker(d, () => { iconWrap.innerHTML = buildNodeIconSvg('doc', d.iconColor, d.style || ''); saveFnDocs(); }));
+                const sendBtn = document.createElement('button'); sendBtn.type = 'button'; sendBtn.className = 'lo-btn accent'; sendBtn.title = 'Envoyer vers Cours'; sendBtn.style.cssText = 'height:20px; min-width:22px; padding:0 5px;'; sendBtn.textContent = '↗';
+                sendBtn.onclick = (e) => { e.stopPropagation(); sendDocToCoursTree(d, { fromFlowNotesId: d.id, onAfterSend: renderFlowNotesList }); };
+                row.appendChild(sendBtn);
                 const del = document.createElement('button'); del.className = 'lo-btn red'; del.style.cssText = 'height:20px; min-width:20px; padding:0 5px;'; del.textContent = '×';
                 del.onclick = (e) => { e.stopPropagation(); fnDocsCache = docs.filter(x => x.id !== d.id); if (fnActiveId === d.id) fnActiveId = fnDocsCache[0]?.id || null; saveFnDocs(); renderFlowNotesPane(); };
                 row.appendChild(del);
