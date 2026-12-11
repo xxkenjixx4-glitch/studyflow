@@ -1497,29 +1497,14 @@
                     const nr = document.createRange();
                     nr.selectNodeContents(node);
                     const overlaps =
-                        range.compareBoundaryPoints(Range.END_TO_START, nr) < 0 &&
-                        range.compareBoundaryPoints(Range.START_TO_END, nr) > 0;
+                        range.compareBoundaryPoints(Range.END_TO_START, nr) > 0 &&
+                        range.compareBoundaryPoints(Range.START_TO_END, nr) < 0;
                     return overlaps ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
                 }
             });
             let n;
             while ((n = walker.nextNode())) out.push(n);
             return out;
-        }
-
-        function clearExistingStyleProp(spanEl, propName) {
-            if (!spanEl || spanEl.tagName !== 'SPAN') return;
-            if (propName === 'color') {
-                spanEl.style.color = '';
-                spanEl.removeAttribute('color');
-            } else if (propName === 'backgroundColor') {
-                spanEl.style.backgroundColor = '';
-                spanEl.style.background = '';
-            }
-            const styleAttr = (spanEl.getAttribute('style') || '').trim();
-            if (!styleAttr || styleAttr === ';') {
-                spanEl.removeAttribute('style');
-            }
         }
 
         function applyColorStyleToEditor(ed, propName, colorHex, onCommit) {
@@ -1568,8 +1553,8 @@
             textNodes.forEach((tn) => {
                 let start = 0;
                 let end = tn.nodeValue.length;
-                if (tn === rng.startContainer) start = rng.startOffset;
-                if (tn === rng.endContainer) end = rng.endOffset;
+                if (tn === rng.startContainer) start = Math.max(0, Math.min(end, rng.startOffset));
+                if (tn === rng.endContainer) end = Math.max(start, Math.min(tn.nodeValue.length, rng.endOffset));
                 if (end <= start) return;
 
                 let target = tn;
@@ -1578,14 +1563,6 @@
                 }
                 if (start > 0) {
                     target = target.splitText(start);
-                }
-
-                let parent = target.parentElement;
-                while (parent && parent !== ed) {
-                    if (parent.tagName === 'SPAN') {
-                        clearExistingStyleProp(parent, propName);
-                    }
-                    parent = parent.parentElement;
                 }
 
                 const span = document.createElement('span');
