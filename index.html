@@ -1058,8 +1058,8 @@
                             <button type="button" class="lo-btn" data-qcmcmd="italic"><em>I</em></button>
                             <button type="button" class="lo-btn" data-qcmcmd="underline"><u>U</u></button>
                             <button type="button" class="lo-btn" data-qcmcmd="strikeThrough"><s>S</s></button>
-                            <button type="button" class="lo-btn" data-qcmcmd="sup">x<sup>2</sup></button>
-                            <button type="button" class="lo-btn" data-qcmcmd="sub">x<sub>2</sub></button>
+                            <button type="button" class="lo-btn" data-qcmcmd="sup">x<sup>n</sup></button>
+                            <button type="button" class="lo-btn" data-qcmcmd="sub">x<sub>n</sub></button>
                             <label class="lo-color-box"><span>A</span><input type="color" id="qcm-fg" value="#0f172a"></label>
                             <label class="lo-color-box"><span>🖍</span><input type="color" id="qcm-hl" value="#fef08a"></label>
                             <button type="button" class="lo-btn" id="qcm-ins-img">🖼 Image</button>
@@ -1847,28 +1847,60 @@
             return null;
         }
 
+        /* EXPOSANTS & INDICES LIBRES (N'IMPORTE QUEL CARACTÈRE / EXPRESSION) */
         function applySubSup(ed, tagName, onCommit) {
             if (!ed) return;
             ed.focus();
             const sel = window.getSelection();
-            if (sel && sel.rangeCount > 0 && ed.contains(sel.anchorNode)) {
-                const rng = sel.getRangeAt(0);
-                if (!rng.collapsed) {
-                    const frag = rng.extractContents();
-                    const el = document.createElement(tagName);
-                    el.appendChild(frag);
-                    rng.insertNode(el);
-                    rng.setStartAfter(el);
-                    rng.collapse(true);
-                    sel.removeAllRanges();
-                    sel.addRange(rng);
-                    if (onCommit) onCommit();
-                    return;
+            let rng = null;
+
+            if (sel && sel.rangeCount > 0) {
+                const cur = sel.getRangeAt(0);
+                if (ed.contains(cur.startContainer) && ed.contains(cur.endContainer)) {
+                    rng = cur.cloneRange();
                 }
             }
-            document.execCommand('insertText', false, tagName === 'sup' ? '²' : '₂');
+            if (!rng && savedEditorRange && ed.contains(savedEditorRange.startContainer) && ed.contains(savedEditorRange.endContainer)) {
+                rng = savedEditorRange.cloneRange();
+            }
+
+            if (rng && !rng.collapsed) {
+                const frag = rng.extractContents();
+                const el = document.createElement(tagName);
+                el.appendChild(frag);
+                rng.insertNode(el);
+                rng.setStartAfter(el);
+                rng.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(rng);
+                savedEditorRange = rng.cloneRange();
+                if (onCommit) onCommit();
+                return;
+            }
+
+            const kindLabel = tagName === 'sup' ? 'exposant' : 'indice';
+            const inputVal = prompt(
+                `Valeur de l'${kindLabel} (ex: n, -3, k+1, 2n, 0, eq) :`,
+                tagName === 'sup' ? 'n' : 'n'
+            );
+            if (inputVal === null || inputVal === '') return;
+
+            const el = document.createElement(tagName);
+            el.textContent = inputVal;
+
+            if (rng) {
+                rng.insertNode(el);
+                rng.setStartAfter(el);
+                rng.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(rng);
+                savedEditorRange = rng.cloneRange();
+            } else {
+                ed.appendChild(el);
+            }
             if (onCommit) onCommit();
         }
+
         function getActiveTable(ed) {
             if (!ed) return null;
             const sel = window.getSelection();
@@ -2205,8 +2237,8 @@
                     <button type="button" class="lo-btn" data-fccmd="italic"><em>I</em></button>
                     <button type="button" class="lo-btn" data-fccmd="underline"><u>U</u></button>
                     <button type="button" class="lo-btn" data-fccmd="strikeThrough"><s>S</s></button>
-                    <button type="button" class="lo-btn" id="fc-sup">x<sup>2</sup></button>
-                    <button type="button" class="lo-btn" id="fc-sub">x<sub>2</sub></button>
+                    <button type="button" class="lo-btn" id="fc-sup">x<sup>n</sup></button>
+                    <button type="button" class="lo-btn" id="fc-sub">x<sub>n</sub></button>
                     <span class="lo-sep"></span>
                     <label class="lo-color-box"><span>A</span><input type="color" id="fc-txt-col" value="#0f172a"></label>
                     <label class="lo-color-box"><span>🖍</span><input type="color" id="fc-hl-col" value="#fef08a"></label>
@@ -2449,7 +2481,7 @@
                     <span class="lo-sep"></span>
                     <button type="button" class="lo-btn" id="lo-b"><strong>B</strong></button><button type="button" class="lo-btn" id="lo-i"><em>I</em></button>
                     <button type="button" class="lo-btn" id="lo-u"><u>U</u></button><button type="button" class="lo-btn" id="lo-s"><s>abc</s></button>
-                    <button type="button" class="lo-btn" id="lo-sup">x<sup>2</sup></button><button type="button" class="lo-btn" id="lo-sub">x<sub>2</sub></button>
+                    <button type="button" class="lo-btn" id="lo-sup">x<sup>n</sup></button><button type="button" class="lo-btn" id="lo-sub">x<sub>n</sub></button>
                     <span class="lo-sep"></span>
                     <label class="lo-color-box"><span>A</span><input type="color" id="lo-fg" value="#0f172a"></label>
                     <label class="lo-color-box"><span>🖍</span><input type="color" id="lo-hl" value="#fef08a"></label>
@@ -3043,7 +3075,8 @@
         });
         document.getElementById('qcm-ins-img').onclick = () => { if (activeQcmEditorBox) { currentFocusedEditor = activeQcmEditorBox; document.getElementById('inline-img-file-input').click(); } };
 
-        function collectCards(nodes, ancestorFolderIds = [], folderPathNames = [], out = []) {
+        /* DÉDUPLICATION DES CARTES POUR ÉVITER LES DOUBLONS DANS LES SOUS-DOSSIERS */
+        function collectCards(nodes, ancestorFolderIds = [], folderPathNames = [], out = [], seenCardIds = new Set()) {
             for (const n of (nodes || [])) {
                 const isFolder = n.type === 'folder';
                 const nextIds = isFolder ? [...ancestorFolderIds, n.id] : ancestorFolderIds;
@@ -3051,7 +3084,10 @@
                 if (Array.isArray(n.flashcards)) {
                     n.flashcards.forEach((fc, i) => {
                         const c = ensureCard(fc);
+                        const uniqueKey = `cours:${n.id}:${c.id || i}`;
+                        if (seenCardIds.has(uniqueKey)) return;
                         if (htmlToPlain(c.q) && htmlToPlain(c.a)) {
+                            seenCardIds.add(uniqueKey);
                             out.push({
                                 id: c.id || `${n.id}_${i}`, docObj: n, cardIdx: i, saveFn: saveCoursTree,
                                 title: n.title, folderIds: nextIds, folderLabel: nextNames.join(' / ') || 'Sans dossier',
@@ -3060,22 +3096,28 @@
                         }
                     });
                 }
-                if (n.children?.length) collectCards(n.children, nextIds, nextNames, out);
+                if (n.children?.length) collectCards(n.children, nextIds, nextNames, out, seenCardIds);
             }
-            getFnDocs().forEach(d => {
-                (d.flashcards || []).forEach((fc, i) => {
-                    const c = ensureCard(fc);
-                    if (htmlToPlain(c.q) && htmlToPlain(c.a)) {
-                        out.push({
-                            id: c.id || `${d.id}_${i}`, docObj: d, cardIdx: i, saveFn: saveFnDocs,
-                            title: d.title, folderIds: ['__FLOWNOTES__'], folderLabel: 'FlowNotes',
-                            q: c.q, a: c.a, style: c.style
-                        });
-                    }
+            if (ancestorFolderIds.length === 0) {
+                getFnDocs().forEach(d => {
+                    (d.flashcards || []).forEach((fc, i) => {
+                        const c = ensureCard(fc);
+                        const uniqueKey = `fn:${d.id}:${c.id || i}`;
+                        if (seenCardIds.has(uniqueKey)) return;
+                        if (htmlToPlain(c.q) && htmlToPlain(c.a)) {
+                            seenCardIds.add(uniqueKey);
+                            out.push({
+                                id: c.id || `${d.id}_${i}`, docObj: d, cardIdx: i, saveFn: saveFnDocs,
+                                title: d.title, folderIds: ['__FLOWNOTES__'], folderLabel: 'FlowNotes',
+                                q: c.q, a: c.a, style: c.style
+                            });
+                        }
+                    });
                 });
-            });
+            }
             return out;
         }
+
         const getQcms = () => parseJ(getS(KEYS.QCM), []);
         const saveQcms = (l) => setS(KEYS.QCM, l);
         const getRatings = () => parseJ(getS(KEYS.RATINGS), {});
