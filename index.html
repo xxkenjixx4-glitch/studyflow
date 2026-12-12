@@ -698,7 +698,7 @@
         @keyframes trSlideIn { from { opacity: 0; transform: translateX(42px); } to { opacity: 1; transform: translateX(0); } }
         @keyframes trZoomIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
 
-        /* EDT GRILLE PRONOTE */
+        /* EDT GRILLE PRONOTE & AGENDA */
         .edt-wrapper, .suivi-wrapper { padding: 18px; display: flex; flex-direction: column; gap: 16px; max-width: 1320px; width: 100%; margin: 0 auto; }
         .edt-card, .suivi-card, .settings-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
         .edt-form-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; align-items: end; }
@@ -721,6 +721,118 @@
         .prof-absent-tag { display: inline-block; background: #dc2626; color: #ffffff; font-size: 0.64rem; font-weight: 800; padding: 1px 4px; border-radius: 2px; margin-bottom: 2px; text-transform: uppercase; }
         .biweekly-tag { display: inline-block; background: #1e293b; color: #f8fafc; font-size: 0.62rem; font-weight: 700; padding: 0 4px; border-radius: 2px; margin-left: 3px; }
         .pronote-del-btn { position: absolute; top: 2px; right: 2px; background: rgba(15, 23, 42, 0.75); color: #fff; border: none; border-radius: 2px; width: 15px; height: 15px; font-size: 11px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        /* AGENDA MENSUEL / ANNUEL / JOURNALIER */
+        .ag-legend-bar { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.8rem; color: var(--text-muted); align-items: center; }
+        .ag-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+        .ag-badge {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 19px; height: 19px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+        }
+        .ag-badge.done { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+        .ag-badge.warn { background: #fef9c3; color: #a16207; border: 1px solid #fde047; }
+        .ag-badge.urgent { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+
+        .ag-shell { background: #ffffff; color: #0f172a; padding: 18px; border-radius: 8px; border: 1px solid #cbd5e1; }
+        .ag-year-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+        @media (max-width: 900px) { .ag-year-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .ag-year-grid { grid-template-columns: 1fr; } .ag-shell { padding: 12px; } }
+
+        .ag-month-card { border: 1px solid #e2e8f0; background: #ffffff; }
+        .ag-month-title {
+            background: #1e2d3d; color: #ffffff; text-align: center; font-weight: 700;
+            font-size: 0.82rem; letter-spacing: 0.08em; padding: 6px 8px; text-transform: uppercase; cursor: pointer;
+        }
+        .ag-month-title:hover { background: #2c4157; }
+        .ag-weekdays {
+            display: grid; grid-template-columns: repeat(7, 1fr); background: #5b6b7c;
+            color: #ffffff; font-size: 0.7rem; font-weight: 700; text-align: center; padding: 4px 0;
+        }
+        .ag-days-grid { display: grid; grid-template-columns: repeat(7, 1fr); background: #ffffff; }
+        .ag-day-cell {
+            aspect-ratio: 1 / 0.9; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 2px; font-size: 0.8rem; color: #334155; cursor: pointer; border: 0.5px solid #f1f5f9; user-select: none;
+        }
+        .ag-day-cell.empty { cursor: default; background: #fcfcfd; }
+        .ag-day-cell:not(.empty):hover { background: rgba(15, 61, 46, 0.12); font-weight: 700; }
+        .ag-day-cell.today { outline: 2px solid #0f3d2e; outline-offset: -2px; font-weight: 700; }
+        .ag-mini-dot { width: 7px; height: 7px; border-radius: 50%; }
+        .ag-mini-dot.done { background: #16a34a; }
+        .ag-mini-dot.warn { background: #eab308; }
+        .ag-mini-dot.urgent { background: #dc2626; }
+
+        .ag-monthly-board { border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; }
+        .ag-monthly-hdr {
+            background: #1e2d3d; color: #fff; padding: 10px 14px;
+            display: flex; justify-content: space-between; align-items: center;
+            font-weight: 700; font-size: 0.88rem; text-transform: uppercase; letter-spacing: 0.06em;
+        }
+        .ag-monthly-grid { display: grid; grid-template-columns: repeat(7, 1fr); background: #f8fafc; }
+        .ag-m-day {
+            min-height: 104px; background: #ffffff; border: 0.5px solid #e2e8f0;
+            padding: 7px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 5px;
+        }
+        .ag-m-day.empty { background: #f8fafc; cursor: default; }
+        .ag-m-day:not(.empty):hover { background: #f1f5f9; }
+        .ag-m-day.today { box-shadow: inset 0 0 0 2px #0f3d2e; }
+        .ag-m-day.status-done { background: #f0fdf4; }
+        .ag-m-day.status-warn { background: #fefce8; }
+        .ag-m-day.status-urgent { background: #fef2f2; }
+        .ag-m-day-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+        .ag-m-day-num { font-weight: 700; font-size: 0.88rem; color: #1e293b; }
+        .ag-m-preview { display: flex; flex-direction: column; gap: 3px; font-size: 0.7rem; color: #334155; }
+        .ag-m-pill { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 2px 5px; border-radius: 4px; background: rgba(15, 23, 42, 0.06); }
+        .ag-m-pill.is-done { text-decoration: line-through; opacity: 0.65; }
+
+        .ag-modal-backdrop {
+            position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+            display: none; align-items: center; justify-content: center; padding: 18px; z-index: 2500;
+        }
+        .ag-modal-backdrop.open { display: flex; }
+        .ag-day-sheet {
+            width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto;
+            background: #f8fafc; color: #1e293b; border-radius: 8px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55); padding: 20px 24px 26px; position: relative;
+        }
+        .ag-sheet-close {
+            position: absolute; top: 12px; right: 12px; background: #e2e8f0; color: #0f172a;
+            border: none; border-radius: 6px; padding: 6px 10px; font-weight: 700; cursor: pointer;
+        }
+        .ag-sheet-header {
+            display: grid; grid-template-columns: 1.1fr auto 1.2fr; align-items: start; gap: 14px;
+            padding-bottom: 10px; border-bottom: 2px solid #93c5fd; margin-bottom: 10px;
+        }
+        .ag-multi-day { font-size: 0.68rem; line-height: 1.25; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; }
+        .ag-multi-day .ag-primary-day { font-size: 0.88rem; font-weight: 800; color: #1e293b; }
+        .ag-big-day-num { font-size: 3rem; font-weight: 300; line-height: 1; color: #475569; padding: 0 8px; }
+        .ag-right-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-right: 36px; }
+        .ag-month-week { font-size: 0.76rem; font-weight: 700; color: #475569; text-transform: uppercase; }
+        .ag-mini-month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px 4px; font-size: 0.64rem; color: #64748b; text-align: center; }
+        .ag-mini-month span.ag-active-mini { background: #334155; color: #ffffff; border-radius: 50%; font-weight: 700; }
+        .ag-day-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 0.82rem; }
+        .ag-day-nav-btn { background: #e2e8f0; color: #1e293b; border: none; border-radius: 5px; padding: 5px 10px; cursor: pointer; font-weight: 600; }
+
+        .ag-tasks-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }
+        .ag-task-form { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 10px; }
+        .ag-task-input { flex: 1 1 200px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.84rem; color: #0f172a; background: #fff; }
+        .ag-task-ctrl { font-size: 0.78rem; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; color: #1e293b; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+        .ag-add-btn { background: #0f3d2e; color: #fff; border: none; border-radius: 6px; padding: 7px 12px; font-weight: 600; font-size: 0.82rem; cursor: pointer; }
+        .ag-task-list { display: flex; flex-direction: column; gap: 6px; }
+        .ag-task-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 6px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 0.82rem; }
+        .ag-task-left { display: flex; align-items: center; gap: 8px; flex: 1; flex-wrap: wrap; }
+        .ag-task-title.done-text { text-decoration: line-through; color: #64748b; }
+        .ag-tag { font-size: 0.68rem; padding: 2px 6px; border-radius: 999px; font-weight: 700; }
+        .ag-tag.imp { background: #fee2e2; color: #b91c1c; }
+        .ag-tag.soon { background: #fef9c3; color: #a16207; }
+        .ag-del-btn { background: transparent; border: none; color: #94a3b8; font-weight: 700; cursor: pointer; padding: 2px 6px; }
+        .ag-del-btn:hover { color: #dc2626; }
+
+        .ag-hour-row { display: grid; grid-template-columns: 34px 1fr; align-items: stretch; min-height: 28px; border-bottom: 1px solid #bfdbfe; }
+        .ag-hour-label { font-size: 0.75rem; color: #64748b; font-weight: 600; padding-top: 3px; user-select: none; }
+        .ag-hour-slots { display: flex; flex-direction: column; }
+        .ag-slot-input { width: 100%; border: none; background: transparent; font-size: 0.8rem; color: #0f172a; padding: 1px 6px; height: 14px; outline: none; }
+        .ag-slot-input:first-child { border-bottom: 1px dashed #dbeafe; }
+        .ag-slot-input:focus { background: rgba(147, 197, 253, 0.22); }
 
         .hours-adjust-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr auto; gap: 8px; align-items: center; }
         .hours-adjust-row input, .hours-adjust-row select { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 6px; padding: 7px 9px; color: var(--text-main); font-size: 0.84rem; width: 100%; }
@@ -896,9 +1008,10 @@
             <button class="tab-btn active" data-tab="tab-cours">1. Cours</button>
             <button class="tab-btn" data-tab="tab-flownotes">2. FlowNotes</button>
             <button class="tab-btn" data-tab="tab-edt">3. Emploi du temps</button>
-            <button class="tab-btn" data-tab="tab-reviser">4. Réviser</button>
-            <button class="tab-btn" data-tab="tab-suivi">5. Suivi</button>
-            <button class="tab-btn" data-tab="tab-parametres">6. Paramètres</button>
+            <button class="tab-btn" data-tab="tab-agenda">4. Agenda</button>
+            <button class="tab-btn" data-tab="tab-reviser">5. Réviser</button>
+            <button class="tab-btn" data-tab="tab-suivi">6. Suivi</button>
+            <button class="tab-btn" data-tab="tab-parametres">7. Paramètres</button>
         </nav>
 
         <!-- 1. COURS -->
@@ -1024,7 +1137,36 @@
             </div>
         </section>
 
-        <!-- 4. RÉVISER -->
+        <!-- 4. AGENDA -->
+        <section id="tab-agenda" class="tab-content">
+            <div class="edt-wrapper">
+                <div class="edt-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <h3>Agenda</h3>
+                        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                            <button type="button" class="lo-btn accent is-on" id="ag-btn-month">Vue mensuelle</button>
+                            <button type="button" class="lo-btn" id="ag-btn-year">Vue annuelle (12 mois)</button>
+                            <button type="button" class="lo-btn" id="ag-prev">&lt;</button>
+                            <span class="badge badge-class" id="ag-period-label"></span>
+                            <button type="button" class="lo-btn" id="ag-next">&gt;</button>
+                        </div>
+                    </div>
+
+                    <div class="ag-legend-bar">
+                        <span class="ag-legend-item"><span class="ag-badge done">✓</span> Tout est fait</span>
+                        <span class="ag-legend-item"><span class="ag-badge warn">!</span> Pas important ou important mais dans longtemps</span>
+                        <span class="ag-legend-item"><span class="ag-badge urgent">!</span> Non fait, important et dans pas longtemps</span>
+                    </div>
+
+                    <div class="ag-shell">
+                        <div id="ag-monthly-view"></div>
+                        <div class="ag-year-grid" id="ag-year-grid" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. RÉVISER -->
         <section id="tab-reviser" class="tab-content">
             <div class="reviser-layout">
                 <aside class="reviser-left">
@@ -1121,7 +1263,7 @@
             </div>
         </section>
 
-        <!-- 5. SUIVI -->
+        <!-- 6. SUIVI -->
         <section id="tab-suivi" class="tab-content">
             <div class="suivi-wrapper">
                 <div class="trimester-switcher">
@@ -1193,7 +1335,7 @@
             </div>
         </section>
 
-        <!-- 6. PARAMÈTRES -->
+        <!-- 7. PARAMÈTRES -->
         <section id="tab-parametres" class="tab-content">
             <div class="suivi-wrapper">
                 <div class="settings-grid">
@@ -1244,6 +1386,49 @@
                 </div>
             </div>
         </section>
+    </div>
+
+    <!-- Fenêtre journalière Agenda -->
+    <div class="ag-modal-backdrop" id="ag-day-modal" aria-hidden="true">
+        <div class="ag-day-sheet" role="dialog" aria-modal="true">
+            <button type="button" class="ag-sheet-close" id="ag-close-modal">✕</button>
+
+            <div class="ag-sheet-header">
+                <div class="ag-multi-day" id="ag-multi-day"></div>
+                <div class="ag-big-day-num" id="ag-big-day-num">16</div>
+                <div class="ag-right-meta">
+                    <div class="ag-month-week" id="ag-month-week"></div>
+                    <div class="ag-mini-month" id="ag-mini-month"></div>
+                </div>
+            </div>
+
+            <div class="ag-day-nav">
+                <button type="button" class="ag-day-nav-btn" id="ag-prev-day">← Jour précédent</button>
+                <span id="ag-full-date" style="font-weight:700;"></span>
+                <button type="button" class="ag-day-nav-btn" id="ag-next-day">Jour suivant →</button>
+            </div>
+
+            <div class="ag-tasks-box">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong style="font-size:0.9rem;">Tâches du jour</strong>
+                    <span id="ag-day-badge"></span>
+                </div>
+                <form class="ag-task-form" id="ag-task-form">
+                    <input type="text" class="ag-task-input" id="ag-task-title" placeholder="Ajouter une tâche..." required>
+                    <label class="ag-task-ctrl">
+                        <input type="checkbox" id="ag-task-imp"> Important
+                    </label>
+                    <select class="ag-task-ctrl" id="ag-task-timing">
+                        <option value="soon">Dans pas longtemps (≤ 3j)</option>
+                        <option value="later">Dans longtemps (&gt; 3j)</option>
+                    </select>
+                    <button type="submit" class="ag-add-btn">+ Ajouter</button>
+                </form>
+                <div class="ag-task-list" id="ag-task-list"></div>
+            </div>
+
+            <div id="ag-schedule-list"></div>
+        </div>
     </div>
 
     <!-- Lecteur plein écran Présenter -->
@@ -1307,6 +1492,7 @@
             TREE: 'sf_empty_tree_v1',
             FLOWNOTES: 'sf_empty_flownotes_v1',
             EDT: 'sf_empty_edt_v1',
+            AGENDA: 'sf_empty_agenda_v1',
             WH: 'sf_empty_wh_v1',
             QCM: 'sf_empty_qcm_v1',
             RATINGS: 'sf_empty_ratings_v1',
@@ -1362,7 +1548,7 @@
                         MEM[sk] = s; try { localStorage.setItem(sk, s); } catch {}
                     }
                 });
-                coursTreeCache = null; fnDocsCache = null; edtCache = null; whCache = null; suiviCache = null;
+                coursTreeCache = null; fnDocsCache = null; edtCache = null; agendaCache = null; whCache = null; suiviCache = null;
                 applyTheme(parseJ(getS(KEYS.THEME), DEFAULT_THEME));
                 updSess();
                 const p = readProf(); if (p?.name) showApp(p);
@@ -1692,6 +1878,7 @@
             if (tabId === 'tab-cours') { renderCoursTree(); renderCoursPane(); }
             else if (tabId === 'tab-flownotes') { renderFlowNotesPane(); }
             else if (tabId === 'tab-edt') { renderEdt(); }
+            else if (tabId === 'tab-agenda') { renderAgenda(); }
             else if (tabId === 'tab-reviser') { renderReviser(); }
             else if (tabId === 'tab-suivi') { renderSuivi(); }
         }
@@ -1892,7 +2079,6 @@
             return null;
         }
 
-        /* EXPOSANT & INDICE LIBRES PARTOUT */
         function applySubSup(ed, tagName, onCommit) {
             if (!ed) return;
             ed.focus();
@@ -3106,440 +3292,843 @@
             getWh().push({ id: uid('wh'), label, minutes: mins }); saveWh(); document.getElementById('wh-label').value = ''; renderEdt();
         };
 
-        /* 4. RÉVISER */
-        let selReviserFolder = '__ALL__', reviserStudyMode = 'flip', typedAnswerText = '', typedChecked = false;
-        let activeQcmEditorBox = document.getElementById('qcm-q-doc');
+        /* 4. AGENDA MENSUEL / ANNUEL / JOURNALIER */
+        const AG_MONTHS_FR = [
+            'JANVIER', 'FÉVRIER', 'MARS', 'AVRIL', 'MAI', 'JUIN',
+            'JUILLET', 'AOÛT', 'SEPTEMBRE', 'OCTOBRE', 'NOVEMBRE', 'DÉCEMBRE'
+        ];
+        const AG_WEEKDAYS = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+        const AG_DAY_TRANS = {
+            0: ['DIMANCHE', 'SUNDAY', 'SONNTAG', 'DOMENICA', 'DOMINGO'],
+            1: ['LUNDI', 'MONDAY', 'MONTAG', 'LUNEDÌ', 'LUNES'],
+            2: ['MARDI', 'TUESDAY', 'DIENSTAG', 'MARTEDÌ', 'MARTES'],
+            3: ['MERCREDI', 'WEDNESDAY', 'MITTWOCH', 'MERCOLEDÌ', 'MIÉRCOLES'],
+            4: ['JEUDI', 'THURSDAY', 'DONNERSTAG', 'GIOVEDÌ', 'JUEVES'],
+            5: ['VENDREDI', 'FRIDAY', 'FREITAG', 'VENERDÌ', 'VIERNES'],
+            6: ['SAMEDI', 'SATURDAY', 'SAMSTAG', 'SABATO', 'SÁBADO']
+        };
 
-        document.querySelectorAll('.qcm-doc-box').forEach(box => {
-            box.addEventListener('focus', () => {
-                activeQcmEditorBox = box;
-                currentFocusedEditor = box;
-                activeSaveForMedia = () => {};
-                saveSelectionForEditor(box);
+        let agendaCache = null;
+        let agViewMode = 'month'; // 'month' | 'year'
+        let agYear = new Date().getFullYear();
+        let agMonth = new Date().getMonth();
+        let agSelectedDate = null;
+
+        function getAgendaData() {
+            if (!agendaCache || typeof agendaCache !== 'object') {
+                const p = parseJ(getS(KEYS.AGENDA), null);
+                agendaCache = (p && typeof p === 'object') ? p : {};
+            }
+            return agendaCache;
+        }
+        function saveAgendaData() { setS(KEYS.AGENDA, agendaCache || {}); }
+
+        function agDateKey(d) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+        function agEnsureBucket(key) {
+            const data = getAgendaData();
+            if (!data[key]) data[key] = { tasks: [], slots: {} };
+            if (!Array.isArray(data[key].tasks)) data[key].tasks = [];
+            if (!data[key].slots || typeof data[key].slots !== 'object') data[key].slots = {};
+            return data[key];
+        }
+        function agWeekNumber(date) {
+            const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+            const dayNum = d.getUTCDay() || 7;
+            d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+            const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+            return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+        }
+
+        // Statut d'un jour : null | 'done' | 'urgent' | 'warn'
+        function agGetDayStatus(date) {
+            const bucket = getAgendaData()[agDateKey(date)];
+            if (!bucket || !Array.isArray(bucket.tasks) || bucket.tasks.length === 0) return null;
+            const tasks = bucket.tasks;
+            if (tasks.every(t => Boolean(t.done))) return 'done';
+
+            const nowD = new Date();
+            const todayMs = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate()).getTime();
+            const dayMs = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+            const diffDays = Math.round((dayMs - todayMs) / 86400000);
+
+            const hasUrgent = tasks.some(t => {
+                if (t.done) return false;
+                const isSoon = t.timing === 'soon' || (diffDays >= 0 && diffDays <= 3);
+                return Boolean(t.important) && isSoon;
             });
-            box.addEventListener('mousedown', () => saveSelectionForEditor(box));
-            box.addEventListener('keyup', () => saveSelectionForEditor(box));
-            box.addEventListener('mouseup', () => saveSelectionForEditor(box));
+            return hasUrgent ? 'urgent' : 'warn';
+        }
+
+        function agBadgeHtml(status) {
+            if (status === 'done') return `<span class="ag-badge done" title="Tout est fait">✓</span>`;
+            if (status === 'urgent') return `<span class="ag-badge urgent" title="Non fait, important et dans pas longtemps">!</span>`;
+            if (status === 'warn') return `<span class="ag-badge warn" title="Pas important ou important mais dans longtemps">!</span>`;
+            return '';
+        }
+
+        function renderAgenda() {
+            const mBtn = document.getElementById('ag-btn-month');
+            const yBtn = document.getElementById('ag-btn-year');
+            const mWrap = document.getElementById('ag-monthly-view');
+            const yWrap = document.getElementById('ag-year-grid');
+            const lbl = document.getElementById('ag-period-label');
+            if (!mWrap || !yWrap || !lbl) return;
+
+            if (agViewMode === 'month') {
+                mBtn.classList.add('accent', 'is-on');
+                yBtn.classList.remove('accent', 'is-on');
+                mWrap.style.display = 'block';
+                yWrap.style.display = 'none';
+                lbl.textContent = `${AG_MONTHS_FR[agMonth]} ${agYear}`;
+                renderAgendaMonth(mWrap, agYear, agMonth);
+            } else {
+                yBtn.classList.add('accent', 'is-on');
+                mBtn.classList.remove('accent', 'is-on');
+                mWrap.style.display = 'none';
+                yWrap.style.display = 'grid';
+                lbl.textContent = `${agYear}`;
+                renderAgendaYear(yWrap, agYear);
+            }
+        }
+
+        function renderAgendaMonth(container, year, month) {
+            const todayKey = agDateKey(new Date());
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const data = getAgendaData();
+
+            let cells = '';
+            for (let i = 0; i < firstDay; i++) cells += `<div class="ag-m-day empty"></div>`;
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const d = new Date(year, month, day);
+                const key = agDateKey(d);
+                const status = agGetDayStatus(d);
+                const tasks = (data[key] && data[key].tasks) || [];
+                const isToday = key === todayKey ? 'today' : '';
+                const stClass = status ? `status-${status}` : '';
+                const pills = tasks.slice(0, 3).map(t =>
+                    `<div class="ag-m-pill ${t.done ? 'is-done' : ''}">${esc(t.title)}</div>`
+                ).join('');
+                const extra = tasks.length > 3 ? `<div class="ag-m-pill">+${tasks.length - 3} autre(s)</div>` : '';
+
+                cells += `
+                    <div class="ag-m-day ${isToday} ${stClass}" data-agdate="${key}">
+                        <div class="ag-m-day-top">
+                            <span class="ag-m-day-num">${day}</span>
+                            ${agBadgeHtml(status)}
+                        </div>
+                        <div class="ag-m-preview">${pills}${extra}</div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = `
+                <div class="ag-monthly-board">
+                    <div class="ag-monthly-hdr">
+                        <span>${AG_MONTHS_FR[month]} ${year}</span>
+                        <span style="font-size:0.72rem; font-weight:400;">Appuyer sur un jour pour ouvrir la page journalière</span>
+                    </div>
+                    <div class="ag-weekdays">${AG_WEEKDAYS.map(w => `<span>${w}</span>`).join('')}</div>
+                    <div class="ag-monthly-grid">${cells}</div>
+                </div>
+            `;
+
+            container.querySelectorAll('.ag-m-day:not(.empty)').forEach(el => {
+                el.onclick = () => {
+                    const [y, m, d] = el.getAttribute('data-agdate').split('-').map(Number);
+                    openAgendaDayModal(new Date(y, m - 1, d));
+                };
+            });
+        }
+
+        function renderAgendaYear(container, year) {
+            container.innerHTML = '';
+            const todayKey = agDateKey(new Date());
+
+            for (let month = 0; month < 12; month++) {
+                const card = document.createElement('div');
+                card.className = 'ag-month-card';
+
+                const title = document.createElement('div');
+                title.className = 'ag-month-title';
+                title.textContent = AG_MONTHS_FR[month];
+                title.onclick = () => { agMonth = month; agViewMode = 'month'; renderAgenda(); };
+                card.appendChild(title);
+
+                const wk = document.createElement('div');
+                wk.className = 'ag-weekdays';
+                AG_WEEKDAYS.forEach(w => { const s = document.createElement('span'); s.textContent = w; wk.appendChild(s); });
+                card.appendChild(wk);
+
+                const grid = document.createElement('div');
+                grid.className = 'ag-days-grid';
+                const firstDay = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                for (let i = 0; i < firstDay; i++) {
+                    const emp = document.createElement('div'); emp.className = 'ag-day-cell empty'; grid.appendChild(emp);
+                }
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const d = new Date(year, month, day);
+                    const key = agDateKey(d);
+                    const status = agGetDayStatus(d);
+                    const cell = document.createElement('div');
+                    cell.className = 'ag-day-cell' + (key === todayKey ? ' today' : '');
+                    cell.innerHTML = `<span>${day}</span>${status ? `<span class="ag-mini-dot ${status}"></span>` : ''}`;
+                    cell.onclick = () => openAgendaDayModal(d);
+                    grid.appendChild(cell);
+                }
+                card.appendChild(grid);
+                container.appendChild(card);
+            }
+        }
+
+        function renderAgendaMiniMonth(date) {
+            const mini = document.getElementById('ag-mini-month');
+            if (!mini) return;
+            mini.innerHTML = '';
+            const y = date.getFullYear(), m = date.getMonth(), activeDay = date.getDate();
+            AG_WEEKDAYS.forEach(w => { const h = document.createElement('span'); h.textContent = w; h.style.fontWeight = '700'; mini.appendChild(h); });
+            const firstDay = new Date(y, m, 1).getDay();
+            const daysInMonth = new Date(y, m + 1, 0).getDate();
+            for (let i = 0; i < firstDay; i++) mini.appendChild(document.createElement('span'));
+            for (let d = 1; d <= daysInMonth; d++) {
+                const cell = document.createElement('span');
+                cell.textContent = d;
+                if (d === activeDay) cell.classList.add('ag-active-mini');
+                mini.appendChild(cell);
+            }
+        }
+
+        function renderAgendaDayTasks() {
+            if (!agSelectedDate) return;
+            const bucket = agEnsureBucket(agDateKey(agSelectedDate));
+            document.getElementById('ag-day-badge').innerHTML = agBadgeHtml(agGetDayStatus(agSelectedDate));
+            const listEl = document.getElementById('ag-task-list');
+
+            if (!bucket.tasks.length) {
+                listEl.innerHTML = `<div style="font-size:0.78rem; color:#64748b;">Aucune tâche pour ce jour.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = bucket.tasks.map(t => `
+                <div class="ag-task-item" data-agtid="${esc(t.id)}">
+                    <div class="ag-task-left">
+                        <input type="checkbox" class="ag-task-chk" ${t.done ? 'checked' : ''}>
+                        <span class="ag-task-title ${t.done ? 'done-text' : ''}">${esc(t.title)}</span>
+                        ${t.important ? `<span class="ag-tag imp">Important</span>` : ''}
+                        ${t.timing === 'soon' ? `<span class="ag-tag soon">≤ 3j</span>` : `<span class="ag-tag" style="background:#e2e8f0; color:#334155;">&gt; 3j</span>`}
+                    </div>
+                    <button type="button" class="ag-del-btn" title="Supprimer">✕</button>
+                </div>
+            `).join('');
+
+            listEl.querySelectorAll('.ag-task-item').forEach(row => {
+                const tid = row.getAttribute('data-agtid');
+                row.querySelector('.ag-task-chk').onchange = (ev) => {
+                    const item = bucket.tasks.find(x => x.id === tid);
+                    if (item) { item.done = ev.target.checked; saveAgendaData(); renderAgendaDayTasks(); renderAgenda(); }
+                };
+                row.querySelector('.ag-del-btn').onclick = () => {
+                    bucket.tasks = bucket.tasks.filter(x => x.id !== tid);
+                    saveAgendaData(); renderAgendaDayTasks(); renderAgenda();
+                };
+            });
+        }
+
+        function buildAgendaDaySchedule(date) {
+            const bucket = agEnsureBucket(agDateKey(date));
+            const wrap = document.getElementById('ag-schedule-list');
+            wrap.innerHTML = '';
+
+            for (let h = 7; h <= 20; h++) {
+                const row = document.createElement('div');
+                row.className = 'ag-hour-row';
+
+                const lbl = document.createElement('div');
+                lbl.className = 'ag-hour-label';
+                lbl.textContent = h;
+                row.appendChild(lbl);
+
+                const slots = document.createElement('div');
+                slots.className = 'ag-hour-slots';
+                ['00', '30'].forEach(min => {
+                    const sk = `${String(h).padStart(2, '0')}:${min}`;
+                    const inp = document.createElement('input');
+                    inp.type = 'text';
+                    inp.className = 'ag-slot-input';
+                    inp.value = bucket.slots[sk] || '';
+                    inp.oninput = () => { bucket.slots[sk] = inp.value; saveAgendaData(); };
+                    slots.appendChild(inp);
+                });
+                row.appendChild(slots);
+                wrap.appendChild(row);
+            }
+        }
+
+        function openAgendaDayModal(date) {
+            agSelectedDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+            const trans = AG_DAY_TRANS[agSelectedDate.getDay()] || [];
+            document.getElementById('ag-multi-day').innerHTML = trans
+                .map((n, idx) => `<div class="${idx === 0 ? 'ag-primary-day' : ''}">${n}</div>`)
+                .join('');
+            document.getElementById('ag-big-day-num').textContent = agSelectedDate.getDate();
+            document.getElementById('ag-month-week').textContent =
+                `${AG_MONTHS_FR[agSelectedDate.getMonth()]} • Semaine ${agWeekNumber(agSelectedDate)}`;
+            document.getElementById('ag-full-date').textContent =
+                agSelectedDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+            renderAgendaMiniMonth(agSelectedDate);
+            renderAgendaDayTasks();
+            buildAgendaDaySchedule(agSelectedDate);
+
+            const modal = document.getElementById('ag-day-modal');
+            modal.classList.add('open');
+            modal.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeAgendaDayModal() {
+            const modal = document.getElementById('ag-day-modal');
+            modal.classList.remove('open');
+            modal.setAttribute('aria-hidden', 'true');
+        }
+
+        document.getElementById('ag-btn-month').onclick = () => { agViewMode = 'month'; renderAgenda(); };
+        document.getElementById('ag-btn-year').onclick = () => { agViewMode = 'year'; renderAgenda(); };
+        document.getElementById('ag-prev').onclick = () => {
+            if (agViewMode === 'month') { agMonth--; if (agMonth < 0) { agMonth = 11; agYear--; } }
+            else agYear--;
+            renderAgenda();
+        };
+        document.getElementById('ag-next').onclick = () => {
+            if (agViewMode === 'month') { agMonth++; if (agMonth > 11) { agMonth = 0; agYear++; } }
+            else agYear++;
+            renderAgenda();
+        };
+        document.getElementById('ag-close-modal').onclick = closeAgendaDayModal;
+        document.getElementById('ag-day-modal').onclick = (e) => { if (e.target.id === 'ag-day-modal') closeAgendaDayModal(); };
+        document.getElementById('ag-prev-day').onclick = () => {
+            if (!agSelectedDate) return;
+            agSelectedDate.setDate(agSelectedDate.getDate() - 1);
+            openAgendaDayModal(agSelectedDate);
+        };
+        document.getElementById('ag-next-day').onclick = () => {
+            if (!agSelectedDate) return;
+            agSelectedDate.setDate(agSelectedDate.getDate() + 1);
+            openAgendaDayModal(agSelectedDate);
+        };
+        document.getElementById('ag-task-form').onsubmit = (e) => {
+            e.preventDefault();
+            if (!agSelectedDate) return;
+            const titleEl = document.getElementById('ag-task-title');
+            const impEl = document.getElementById('ag-task-imp');
+            const timingEl = document.getElementById('ag-task-timing');
+            const title = (titleEl.value || '').trim();
+            if (!title) return;
+            const bucket = agEnsureBucket(agDateKey(agSelectedDate));
+            bucket.tasks.push({
+                id: uid('agt'),
+                title,
+                important: Boolean(impEl.checked),
+                timing: timingEl.value || 'soon',
+                done: false
+            });
+            titleEl.value = '';
+            impEl.checked = false;
+            saveAgendaData();
+            renderAgendaDayTasks();
+            renderAgenda();
+        };
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && document.getElementById('ag-day-modal')?.classList.contains('open')) {
+                closeAgendaDayModal();
+            }
+        });
+
+        /* 5. RÉVISER */
+        let reviserSubMode = 'cards', currentCardIdx = 0, cardFlipped = false, currentQcmIdx = 0, qcmAnswered = false, qcmSelectedIdx = null;
+        let activeQcmEditor = null;
+
+        function getQcmList() { const p = parseJ(getS(KEYS.QCM), null); return Array.isArray(p) ? p : []; }
+        function saveQcmList(l) { setS(KEYS.QCM, l); }
+        function getRatings() { const p = parseJ(getS(KEYS.RATINGS), null); return (p && typeof p === 'object') ? p : {}; }
+        function saveRating(id, r) { const all = getRatings(); all[id] = r; setS(KEYS.RATINGS, all); }
+        function getTimeMap() { const p = parseJ(getS(KEYS.TIME), null); return (p && typeof p === 'object') ? p : {}; }
+        function addTimeMinutes(subj, deltaMins) {
+            const k = (subj || '').trim(); if (!k || !Number.isFinite(deltaMins) || deltaMins <= 0) return;
+            const m = getTimeMap(); m[k] = Number(((Number(m[k]) || 0) + deltaMins).toFixed(4)); setS(KEYS.TIME, m);
+        }
+
+        function collectFlashcardsFromCours() {
+            const cards = [], folders = [{ id: '__ROOT__', title: 'Racine' }];
+            const walk = (nodes, curFolder) => {
+                for (const n of (nodes || [])) {
+                    if (n.type === 'folder') {
+                        const fObj = { id: n.id, title: n.title || 'Dossier' }; folders.push(fObj);
+                        if (n.children?.length) walk(n.children, fObj);
+                    } else if (n.type === 'doc') {
+                        ensureDocStructure(n);
+                        if (n.style === 'FlowCards') {
+                            (n.flashcards || []).forEach((fc, idx) => {
+                                if (htmlToPlain(fc.q) || htmlToPlain(fc.a) || /<img/i.test(fc.q || '') || /<img/i.test(fc.a || '')) {
+                                    cards.push({ id: fc.id || `${n.id}_${idx}`, folderId: curFolder.id, folderTitle: curFolder.title, docTitle: n.title || 'Sans titre', q: fc.q || '', a: fc.a || '', style: makeCardStyle(fc.style) });
+                                }
+                            });
+                        }
+                    }
+                }
+            };
+            walk(getCoursTree(), folders[0]);
+            return { cards, folders };
+        }
+
+        function renderSuggestions() {
+            const box = document.getElementById('reviser-suggestions'); if (!box) return;
+            const tMap = getTimeMap(), rMap = getRatings(), { cards } = collectFlashcardsFromCours(), qcmList = getQcmList(), weak = [];
+            cards.forEach(c => { if (rMap[c.id] === 'bad') weak.push({ label: c.folderTitle, reason: `Carte "${htmlToPlain(c.q) || c.docTitle}" à revoir` }); });
+            qcmList.forEach(q => { if (rMap[q.id] === 'bad') weak.push({ label: q.subject || 'QCM', reason: `QCM "${htmlToPlain(q.q)}" à revoir` }); });
+            const entries = Object.entries(tMap).filter(([, v]) => Number(v) > 0);
+            if (!entries.length && !weak.length) { box.innerHTML = `<div class="suggestion-pill ok">Aucune suggestion pour l'instant.</div>`; return; }
+            entries.sort((a, b) => Number(a[1]) - Number(b[1]));
+            let html = '';
+            weak.slice(0, 2).forEach(w => {
+                html += `<div class="suggestion-pill bad"><div><strong>${esc(w.label)}</strong> — ${esc(w.reason)}</div><button type="button" class="lo-btn accent" data-sugg-subj="${esc(w.label)}">Réviser cette matière</button></div>`;
+            });
+            entries.slice(0, 3).forEach(([subj, mins]) => {
+                html += `<div class="suggestion-pill"><strong>${esc(subj)}</strong> — ${fmtHM(mins)}<div style="margin-top:5px;"><button type="button" class="lo-btn" data-sugg-subj="${esc(subj)}">Réviser</button></div></div>`;
+            });
+            box.innerHTML = html;
+            box.querySelectorAll('[data-sugg-subj]').forEach(btn => {
+                btn.onclick = () => {
+                    const s = btn.getAttribute('data-sugg-subj');
+                    document.getElementById('timer-subject').value = s;
+                    const sel = document.getElementById('reviser-folder-filter');
+                    const opt = Array.from(sel.options).find(o => o.textContent.toLowerCase() === s.toLowerCase());
+                    if (opt) sel.value = opt.value;
+                    renderReviser();
+                };
+            });
+        }
+
+        function setReviserSubMode(m) {
+            reviserSubMode = m;
+            document.getElementById('mode-btn-cards').classList.toggle('accent', m === 'cards');
+            document.getElementById('mode-btn-qcm').classList.toggle('accent', m === 'qcm');
+            document.getElementById('mode-btn-add-qcm').classList.toggle('accent', m === 'add_qcm');
+            document.getElementById('reviser-cards-view').style.display = m === 'cards' ? 'flex' : 'none';
+            document.getElementById('reviser-qcm-view').style.display = m === 'qcm' ? 'flex' : 'none';
+            document.getElementById('reviser-create-qcm-view').style.display = m === 'add_qcm' ? 'flex' : 'none';
+            renderReviser();
+        }
+        document.getElementById('mode-btn-cards').onclick = () => setReviserSubMode('cards');
+        document.getElementById('mode-btn-qcm').onclick = () => setReviserSubMode('qcm');
+        document.getElementById('mode-btn-add-qcm').onclick = () => setReviserSubMode('add_qcm');
+
+        function renderReviser() {
+            renderSuggestions();
+            const { cards, folders } = collectFlashcardsFromCours(), filterSel = document.getElementById('reviser-folder-filter'), prevFilter = filterSel.value;
+            filterSel.innerHTML = `<option value="__ALL__">Tous les dossiers</option>` + folders.map(f => `<option value="${esc(f.id)}">${esc(f.title)}</option>`).join('');
+            if (Array.from(filterSel.options).some(o => o.value === prevFilter)) filterSel.value = prevFilter;
+            const filtered = filterSel.value === '__ALL__' ? cards : cards.filter(c => c.folderId === filterSel.value);
+            const studyMode = document.getElementById('reviser-study-mode')?.value || 'flip';
+            const cardBox = document.getElementById('reviser-cards-view');
+            if (!filtered.length) {
+                cardBox.style.backgroundColor = ''; cardBox.style.color = ''; cardBox.style.borderColor = '';
+                cardBox.innerHTML = `<div style="color:var(--text-muted); text-align:center; padding:24px;">Aucune carte disponible. Crée un document <strong>FlowCards</strong> dans Cours ou FlowNotes.</div>`;
+            } else {
+                currentCardIdx = ((currentCardIdx % filtered.length) + filtered.length) % filtered.length;
+                const c = filtered[currentCardIdx], st = makeCardStyle(c.style);
+                cardBox.style.backgroundColor = st.bg; cardBox.style.color = st.fg; cardBox.style.borderColor = st.border; cardBox.style.fontFamily = st.font;
+                if (studyMode === 'typing') {
+                    cardBox.innerHTML = `
+                        <div><div class="fc-meta-row"><span>${esc(c.folderTitle)} • ${esc(c.docTitle)}</span><span>${currentCardIdx + 1} / ${filtered.length}</span></div>
+                        <div class="fc-question-box" id="rev-fc-q" style="font-size:${esc(st.size)}; text-align:${esc(st.align)}; margin-top:8px;"></div>
+                        <input type="text" id="rev-type-ans" placeholder="Écris ta réponse..." style="width:100%; margin-top:12px; padding:9px 11px; border-radius:7px; border:1px solid #94a3b8; background:#fff; color:#0f172a;">
+                        <div class="fc-answer-box" id="rev-fc-a" style="display:${cardFlipped ? 'block' : 'none'}; margin-top:10px;"></div></div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="lo-btn accent" id="btn-check-type">Vérifier</button><button type="button" class="lo-btn green" id="btn-fc-good">Acquis</button><button type="button" class="lo-btn red" id="btn-fc-bad">À revoir</button><button type="button" class="lo-btn" id="btn-fc-next">Suivante →</button></div>
+                    `;
+                    renderRichOrSciInto(cardBox.querySelector('#rev-fc-q'), c.q);
+                    renderRichOrSciInto(cardBox.querySelector('#rev-fc-a'), c.a);
+                    cardBox.querySelector('#btn-check-type').onclick = () => { cardFlipped = true; cardBox.querySelector('#rev-fc-a').style.display = 'block'; };
+                } else if (studyMode === 'qcm_auto') {
+                    const plainA = htmlToPlain(c.a) || 'Réponse';
+                    const distractors = cards.filter(x => x.id !== c.id).map(x => htmlToPlain(x.a)).filter(Boolean).slice(0, 3);
+                    while (distractors.length < 3) distractors.push(['Option A', 'Option B', 'Option C'][distractors.length]);
+                    const opts = [plainA, ...distractors].sort(() => Math.random() - 0.5);
+                    cardBox.innerHTML = `
+                        <div><div class="fc-meta-row"><span>${esc(c.folderTitle)} • QCM auto</span><span>${currentCardIdx + 1} / ${filtered.length}</span></div>
+                        <div class="fc-question-box" id="rev-fc-q" style="font-size:${esc(st.size)}; text-align:${esc(st.align)}; margin:8px 0 12px;"></div>
+                        <div style="display:flex; flex-direction:column; gap:7px;">${opts.map((o, idx) => `<button type="button" class="qcm-option-btn" data-qauto="${idx}">${esc(o)}</button>`).join('')}</div></div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;"><button type="button" class="lo-btn green" id="btn-fc-good">Acquis</button><button type="button" class="lo-btn red" id="btn-fc-bad">À revoir</button><button type="button" class="lo-btn" id="btn-fc-next">Suivante →</button></div>
+                    `;
+                    renderRichOrSciInto(cardBox.querySelector('#rev-fc-q'), c.q);
+                    cardBox.querySelectorAll('[data-qauto]').forEach(b => {
+                        b.onclick = () => {
+                            const ok = b.textContent.trim() === plainA.trim();
+                            b.classList.add(ok ? 'correct' : 'wrong');
+                            saveRating(c.id, ok ? 'good' : 'bad'); renderSuggestions();
+                        };
+                    });
+                } else {
+                    cardBox.innerHTML = `
+                        <div><div class="fc-meta-row"><span>${esc(c.folderTitle)} • ${esc(c.docTitle)}</span><span>${currentCardIdx + 1} / ${filtered.length}</span></div>
+                        <div class="fc-question-box" id="rev-fc-q" style="font-size:${esc(st.size)}; text-align:${esc(st.align)}; margin-top:8px;"></div>
+                        <div class="fc-answer-box" id="rev-fc-a" style="display:${cardFlipped ? 'block' : 'none'}; margin-top:12px;"></div></div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="lo-btn accent" id="btn-fc-flip">Retourner</button><button type="button" class="lo-btn green" id="btn-fc-good">Acquis</button><button type="button" class="lo-btn red" id="btn-fc-bad">À revoir</button><button type="button" class="lo-btn" id="btn-fc-next">Suivante →</button></div>
+                    `;
+                    renderRichOrSciInto(cardBox.querySelector('#rev-fc-q'), c.q);
+                    renderRichOrSciInto(cardBox.querySelector('#rev-fc-a'), c.a);
+                    cardBox.querySelector('#btn-fc-flip').onclick = () => { cardFlipped = !cardFlipped; cardBox.querySelector('#rev-fc-a').style.display = cardFlipped ? 'block' : 'none'; };
+                }
+                const gBtn = cardBox.querySelector('#btn-fc-good'), bBtn = cardBox.querySelector('#btn-fc-bad'), nBtn = cardBox.querySelector('#btn-fc-next');
+                if (gBtn) gBtn.onclick = () => { saveRating(c.id, 'good'); currentCardIdx++; cardFlipped = false; renderReviser(); };
+                if (bBtn) bBtn.onclick = () => { saveRating(c.id, 'bad'); currentCardIdx++; cardFlipped = false; renderReviser(); };
+                if (nBtn) nBtn.onclick = () => { currentCardIdx++; cardFlipped = false; renderReviser(); };
+            }
+            const qcmBox = document.getElementById('reviser-qcm-view'), qcmList = getQcmList();
+            qcmBox.style.backgroundColor = ''; qcmBox.style.color = ''; qcmBox.style.borderColor = '';
+            if (!qcmList.length) { qcmBox.innerHTML = `<div style="color:var(--text-muted); text-align:center; padding:24px;">Aucun QCM créé. Clique sur "+ QCM (éditeur doc)".</div>`; }
+            else {
+                currentQcmIdx = ((currentQcmIdx % qcmList.length) + qcmList.length) % qcmList.length;
+                const q = qcmList[currentQcmIdx];
+                qcmBox.innerHTML = `
+                    <div><div class="fc-meta-row"><span>${esc(q.subject || 'QCM')}</span><span>${currentQcmIdx + 1} / ${qcmList.length}</span></div>
+                    <div class="fc-question-box" id="rev-qcm-q" style="font-size:1.15rem; margin:8px 0 12px;"></div>
+                    <div style="display:flex; flex-direction:column; gap:8px;">${(q.options || []).map((opt, idx) => {
+                        let cls = 'qcm-option-btn';
+                        if (qcmAnswered) { if (idx === q.correctIndex) cls += ' correct'; else if (idx === qcmSelectedIdx) cls += ' wrong'; }
+                        return `<button type="button" class="${cls}" data-qidx="${idx}" id="rev-qcm-opt-${idx}"></button>`;
+                    }).join('')}</div></div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;"><button type="button" class="lo-btn" id="btn-qcm-next">Suivant →</button><button type="button" class="lo-btn red" id="btn-qcm-del">Supprimer</button></div>
+                `;
+                renderRichOrSciInto(qcmBox.querySelector('#rev-qcm-q'), q.q);
+                (q.options || []).forEach((opt, idx) => renderRichOrSciInto(qcmBox.querySelector(`#rev-qcm-opt-${idx}`), opt));
+                qcmBox.querySelectorAll('.qcm-option-btn').forEach(btn => {
+                    btn.onclick = () => { if (qcmAnswered) return; qcmAnswered = true; qcmSelectedIdx = parseInt(btn.getAttribute('data-qidx'), 10); saveRating(q.id, qcmSelectedIdx === q.correctIndex ? 'good' : 'bad'); renderReviser(); };
+                });
+                qcmBox.querySelector('#btn-qcm-next').onclick = () => { currentQcmIdx++; qcmAnswered = false; qcmSelectedIdx = null; renderReviser(); };
+                qcmBox.querySelector('#btn-qcm-del').onclick = () => { const next = qcmList.filter(x => x.id !== q.id); saveQcmList(next); currentQcmIdx = 0; qcmAnswered = false; qcmSelectedIdx = null; renderReviser(); };
+            }
+        }
+        document.getElementById('reviser-folder-filter').onchange = () => { currentCardIdx = 0; cardFlipped = false; renderReviser(); };
+        document.getElementById('reviser-study-mode').onchange = () => { cardFlipped = false; renderReviser(); };
+
+        const qcmEditors = ['qcm-q-doc', 'qcm-o0-doc', 'qcm-o1-doc', 'qcm-o2-doc', 'qcm-o3-doc'].map(id => document.getElementById(id));
+        activeQcmEditor = qcmEditors[0];
+        qcmEditors.forEach(ed => {
+            if (!ed) return;
+            ed.addEventListener('focus', () => { activeQcmEditor = ed; currentFocusedEditor = ed; saveSelectionForEditor(ed); });
+            ed.addEventListener('mousedown', () => saveSelectionForEditor(ed));
+            ed.addEventListener('keyup', () => saveSelectionForEditor(ed));
+            ed.addEventListener('mouseup', () => saveSelectionForEditor(ed));
         });
         document.querySelectorAll('[data-qcmcmd]').forEach(btn => {
             btn.onclick = () => {
-                if (!activeQcmEditorBox) return;
+                const ed = activeQcmEditor || qcmEditors[0];
                 const cmd = btn.getAttribute('data-qcmcmd');
-                activeQcmEditorBox.focus();
-                if (cmd === 'sup' || cmd === 'sub') applySubSup(activeQcmEditorBox, cmd, () => {});
-                else document.execCommand(cmd, false, null);
-                saveSelectionForEditor(activeQcmEditorBox);
+                if (cmd === 'sup' || cmd === 'sub') {
+                    applySubSup(ed, cmd, () => {});
+                } else {
+                    ed.focus();
+                    document.execCommand(cmd, false, null);
+                    saveSelectionForEditor(ed);
+                }
             };
         });
         bindColorControls({
             root: document.getElementById('qcm-doc-toolbar'),
-            getEditor: () => activeQcmEditorBox,
+            getEditor: () => activeQcmEditor || qcmEditors[0],
             onCommit: () => {},
             fgSelector: '#qcm-fg',
             hlSelector: '#qcm-hl'
         });
-        document.getElementById('qcm-ins-img').onclick = () => { if (activeQcmEditorBox) { currentFocusedEditor = activeQcmEditorBox; document.getElementById('inline-img-file-input').click(); } };
+        document.getElementById('qcm-ins-img').onclick = () => {
+            currentFocusedEditor = activeQcmEditor || qcmEditors[0];
+            activeSaveForMedia = () => attachMediaHandlers(currentFocusedEditor, () => {});
+            document.getElementById('inline-img-file-input').click();
+        };
 
-        function collectCards(nodes, ancestorFolderIds = [], folderPathNames = [], out = []) {
-            for (const n of (nodes || [])) {
-                const isFolder = n.type === 'folder';
-                const nextIds = isFolder ? [...ancestorFolderIds, n.id] : ancestorFolderIds;
-                const nextNames = isFolder ? [...folderPathNames, n.title || 'Dossier'] : folderPathNames;
-                if (Array.isArray(n.flashcards)) {
-                    n.flashcards.forEach((fc, i) => {
-                        const c = ensureCard(fc);
-                        if (htmlToPlain(c.q) && htmlToPlain(c.a)) {
-                            out.push({
-                                id: c.id || `${n.id}_${i}`, docObj: n, cardIdx: i, saveFn: saveCoursTree,
-                                title: n.title, folderIds: nextIds, folderLabel: nextNames.join(' / ') || 'Sans dossier',
-                                q: c.q, a: c.a, style: c.style
-                            });
-                        }
-                    });
-                }
-                if (n.children?.length) collectCards(n.children, nextIds, nextNames, out);
-            }
-            getFnDocs().forEach(d => {
-                (d.flashcards || []).forEach((fc, i) => {
-                    const c = ensureCard(fc);
-                    if (htmlToPlain(c.q) && htmlToPlain(c.a)) {
-                        out.push({
-                            id: c.id || `${d.id}_${i}`, docObj: d, cardIdx: i, saveFn: saveFnDocs,
-                            title: d.title, folderIds: ['__FLOWNOTES__'], folderLabel: 'FlowNotes',
-                            q: c.q, a: c.a, style: c.style
-                        });
-                    }
-                });
-            });
-            return out;
-        }
-        const getQcms = () => parseJ(getS(KEYS.QCM), []);
-        const saveQcms = (l) => setS(KEYS.QCM, l);
-        const getRatings = () => parseJ(getS(KEYS.RATINGS), {});
-        const saveRatings = (r) => setS(KEYS.RATINGS, r);
-        let cIdx = 0, showAns = false, qIdx = 0, qAns = null;
-
-        function computeSubjectStatsForSuivi() {
-            const s = getSuivi(), map = {};
-            ['t1', 't2', 't3'].forEach(tk => {
-                (s[tk]?.grades || []).forEach(g => {
-                    const subj = (g.subject || '').trim(); if (!subj) return;
-                    const out = Number(g.outOf) > 0 ? Number(g.outOf) : 20, n20 = (Number(g.value) / out) * 20;
-                    const baseCoeff = Number(g.coeff) > 0 ? Number(g.coeff) : 1;
-                    const effCoeff = g.scaleTo20 === false ? baseCoeff * (out / 20) : baseCoeff;
-                    if (!map[subj]) map[subj] = { subject: subj, sum: 0, coeff: 0 };
-                    map[subj].sum += n20 * effCoeff; map[subj].coeff += effCoeff;
-                });
-            });
-            return Object.values(map).filter(x => x.coeff > 0).map(x => ({ subject: x.subject, avg: x.sum / x.coeff })).sort((a, b) => a.avg - b.avg);
-        }
-        function buildFolderOptions(nodes, depth = 0, list = []) {
-            for (const n of (nodes || [])) {
-                if (n.type === 'folder') { list.push({ id: n.id, label: `${'— '.repeat(depth)}${n.title || 'Dossier'}` }); if (n.children?.length) buildFolderOptions(n.children, depth + 1, list); }
-            }
-            return list;
-        }
-
-        function renderReviser() {
-            const allCards = collectCards(getCoursTree());
-            const filterSel = document.getElementById('reviser-folder-filter');
-            const folderOpts = buildFolderOptions(getCoursTree());
-            if (filterSel) {
-                filterSel.innerHTML = `<option value="__ALL__" ${selReviserFolder === '__ALL__' ? 'selected' : ''}>Tous les dossiers (${allCards.length})</option>` +
-                    folderOpts.map(fo => {
-                        const cnt = allCards.filter(c => c.folderIds.includes(fo.id)).length;
-                        return `<option value="${esc(fo.id)}" ${selReviserFolder === fo.id ? 'selected' : ''}>${esc(fo.label)} (${cnt})</option>`;
-                    }).join('') +
-                    `<option value="__FLOWNOTES__" ${selReviserFolder === '__FLOWNOTES__' ? 'selected' : ''}>FlowNotes</option>`;
-            }
-            const cards = selReviserFolder === '__ALL__' ? allCards : allCards.filter(c => c.folderIds.includes(selReviserFolder));
-            const ratings = getRatings(), hard = cards.filter(c => ratings[c.id] === 'hard' || ratings[c.id] === 'medium');
-            const weakSubjects = computeSubjectStatsForSuivi().filter(x => x.avg < 12);
-            const sugBox = document.getElementById('reviser-suggestions'); sugBox.innerHTML = '';
-
-            weakSubjects.slice(0, 3).forEach(ws => {
-                const pill = document.createElement('div'); pill.className = 'suggestion-pill bad';
-                const matchFolder = folderOpts.find(f => f.label.toLowerCase().includes(ws.subject.toLowerCase()));
-                pill.innerHTML = `<div><strong>${esc(ws.subject)}</strong> : <strong>${ws.avg.toFixed(2)}/20</strong></div>`;
-                if (matchFolder) {
-                    const btn = document.createElement('button'); btn.className = 'lo-btn accent'; btn.textContent = `Réviser ${matchFolder.label.replace(/^[—\s]+/, '')}`;
-                    btn.onclick = () => { selReviserFolder = matchFolder.id; cIdx = 0; showAns = false; typedChecked = false; typedAnswerText = ''; renderReviser(); };
-                    pill.appendChild(btn);
-                }
-                sugBox.appendChild(pill);
-            });
-            if (hard.length > 0) { const pHard = document.createElement('div'); pHard.className = 'suggestion-pill'; pHard.textContent = `${hard.length} carte(s) à revoir`; sugBox.appendChild(pHard); }
-            if (!sugBox.children.length) sugBox.innerHTML = `<div class="suggestion-pill ok">Aucune matière en difficulté détectée</div>`;
-
-            const cView = document.getElementById('reviser-cards-view');
-            if (!cards.length) { cView.style.cssText = ''; cView.innerHTML = `<p style="color:var(--text-muted);">Aucune carte dans ce dossier / sous-dossier.</p>`; }
-            else {
-                if (cIdx >= cards.length) cIdx = 0;
-                const c = cards[cIdx], st = makeCardStyle(c.style);
-                cView.style.backgroundColor = st.bg; cView.style.color = st.fg; cView.style.borderColor = st.border;
-                cView.style.fontFamily = st.font; cView.style.fontSize = st.size; cView.style.textAlign = st.align;
-
-                let modeBodyHtml = '';
-                if (reviserStudyMode === 'typing') {
-                    modeBodyHtml = `
-                        <input type="text" id="rv-type-in" value="${esc(typedAnswerText)}" placeholder="Écris ta réponse..." style="background:var(--bg-input); border:1px solid var(--border-color); border-radius:8px; padding:9px 11px; color:var(--text-main); width:100%;">
-                        <div style="display:flex; gap:6px; flex-wrap:wrap;"><button class="lo-btn green" id="rv-check-type">Vérifier</button><button class="lo-btn" id="rv-toggle">${showAns ? 'Masquer' : 'Voir verso'}</button></div>
-                        ${typedChecked ? `<div class="fc-answer-box"><div><strong>Ta réponse :</strong> ${esc(typedAnswerText)}</div><div id="rv-a" style="margin-top:6px;"></div></div>` : (showAns ? `<div class="fc-answer-box" id="rv-a"></div>` : '')}
-                    `;
-                } else if (reviserStudyMode === 'qcm_auto') {
-                    const distractors = allCards.filter(x => x.id !== c.id).map(x => htmlToPlain(x.a));
-                    const ansPlain = htmlToPlain(c.a);
-                    const pool = [ansPlain];
-                    for (const d of distractors) { if (pool.length >= 4) break; if (d && !pool.includes(d)) pool.push(d); }
-                    while (pool.length < 4) pool.push(`Option ${pool.length + 1}`);
-                    const choices = [...pool].sort((a, b) => a.localeCompare(b));
-                    modeBodyHtml = `<div style="display:flex; flex-direction:column; gap:6px;" id="rv-auto-qcm">${choices.map((ch, idx) => `<button type="button" class="qcm-option-btn ${showAns && ch === ansPlain ? 'correct' : ''}" data-ch="${esc(ch)}">${idx + 1}. ${esc(ch)}</button>`).join('')}</div>`;
-                } else {
-                    modeBodyHtml = `${showAns ? `<div class="fc-answer-box" id="rv-a"></div>` : ''}<div style="display:flex; gap:6px; flex-wrap:wrap;"><button class="lo-btn accent" id="rv-toggle">${showAns ? 'Masquer verso' : 'Retourner la carte'}</button></div>`;
-                }
-
-                cView.innerHTML = `
-                    <div class="fc-meta-row"><span>${esc(c.folderLabel)} • ${esc(c.title)}</span><span>Carte ${cIdx + 1}/${cards.length}</span></div>
-                    <div class="fc-question-box" id="rv-q"></div>
-                    ${modeBodyHtml}
-                    <div style="display:flex; gap:6px; flex-wrap:wrap;"><button class="lo-btn" id="rv-prev">← Précédente</button><button class="lo-btn" id="rv-next">Suivante →</button></div>
-                    <div style="display:flex; gap:6px;"><button class="lo-btn red" data-r="hard">Difficile</button><button class="lo-btn amber" data-r="medium">Moyen</button><button class="lo-btn green" data-r="easy">Facile</button></div>
-                `;
-                renderRichOrSciInto(cView.querySelector('#rv-q'), c.q);
-                const ae = cView.querySelector('#rv-a'); if (ae) renderRichOrSciInto(ae, c.a);
-                const tBtn = cView.querySelector('#rv-toggle'); if (tBtn) tBtn.onclick = () => { showAns = !showAns; renderReviser(); };
-                const chkBtn = cView.querySelector('#rv-check-type');
-                if (chkBtn) chkBtn.onclick = () => { typedAnswerText = cView.querySelector('#rv-type-in')?.value || ''; typedChecked = true; showAns = true; renderReviser(); };
-                cView.querySelectorAll('#rv-auto-qcm button').forEach(b => {
-                    b.onclick = () => { showAns = true; b.classList.add(b.getAttribute('data-ch') === htmlToPlain(c.a) ? 'correct' : 'wrong'); };
-                });
-                const resetCardStep = (nextIndex) => { showAns = false; typedChecked = false; typedAnswerText = ''; cIdx = nextIndex; renderReviser(); };
-                cView.querySelector('#rv-prev').onclick = () => resetCardStep((cIdx - 1 + cards.length) % cards.length);
-                cView.querySelector('#rv-next').onclick = () => resetCardStep((cIdx + 1) % cards.length);
-                cView.querySelectorAll('[data-r]').forEach(b => { b.onclick = () => { const r = getRatings(); r[c.id] = b.getAttribute('data-r'); saveRatings(r); resetCardStep((cIdx + 1) % cards.length); }; });
-            }
-
-            const qcms = getQcms(), qView = document.getElementById('reviser-qcm-view');
-            if (!qcms.length) { qView.innerHTML = `<p style="color:var(--text-muted);">Aucun QCM.</p>`; }
-            else {
-                if (qIdx >= qcms.length) qIdx = 0;
-                const qcm = qcms[qIdx];
-                qView.innerHTML = `<div class="fc-meta-row"><span>${esc(qcm.subject)}</span><span>${qIdx + 1}/${qcms.length}</span></div><div class="fc-question-box" id="rv-qcm-q"></div><div id="qcm-opts" style="display:flex; flex-direction:column; gap:6px;"></div><div style="display:flex; gap:6px;"><button class="lo-btn" id="q-prev">←</button><button class="lo-btn accent" id="q-next">→</button></div>`;
-                renderRichOrSciInto(qView.querySelector('#rv-qcm-q'), qcm.question);
-                const ob = qView.querySelector('#qcm-opts');
-                qcm.options.forEach((opt, i) => {
-                    const btn = document.createElement('button'); btn.className = 'qcm-option-btn';
-                    renderRichOrSciInto(btn, opt);
-                    if (qAns !== null) { btn.disabled = true; if (i === qcm.correctIndex) btn.classList.add('correct'); else if (i === qAns) btn.classList.add('wrong'); }
-                    btn.onclick = () => { qAns = i; renderReviser(); };
-                    ob.appendChild(btn);
-                });
-                qView.querySelector('#q-prev').onclick = () => { qAns = null; qIdx = (qIdx - 1 + qcms.length) % qcms.length; renderReviser(); };
-                qView.querySelector('#q-next').onclick = () => { qAns = null; qIdx = (qIdx + 1) % qcms.length; renderReviser(); };
-            }
-        }
-
-        document.getElementById('reviser-folder-filter').onchange = (e) => { selReviserFolder = e.target.value; cIdx = 0; showAns = false; typedChecked = false; typedAnswerText = ''; renderReviser(); };
-        document.getElementById('reviser-study-mode').onchange = (e) => { reviserStudyMode = e.target.value; showAns = false; typedChecked = false; typedAnswerText = ''; renderReviser(); };
-        document.getElementById('mode-btn-cards').onclick = () => { document.getElementById('reviser-cards-view').style.display = 'flex'; document.getElementById('reviser-qcm-view').style.display = 'none'; document.getElementById('reviser-create-qcm-view').style.display = 'none'; renderReviser(); };
-        document.getElementById('mode-btn-qcm').onclick = () => { document.getElementById('reviser-cards-view').style.display = 'none'; document.getElementById('reviser-qcm-view').style.display = 'flex'; document.getElementById('reviser-create-qcm-view').style.display = 'none'; qAns = null; renderReviser(); };
-        document.getElementById('mode-btn-add-qcm').onclick = () => { document.getElementById('reviser-cards-view').style.display = 'none'; document.getElementById('reviser-qcm-view').style.display = 'none'; document.getElementById('reviser-create-qcm-view').style.display = 'flex'; };
         document.getElementById('btn-save-qcm').onclick = () => {
             const subject = (document.getElementById('qcm-subj').value || '').trim() || 'Général';
-            const qHtml = document.getElementById('qcm-q-doc').innerHTML;
-            if (!htmlToPlain(qHtml)) return;
-            const options = ['qcm-o0-doc', 'qcm-o1-doc', 'qcm-o2-doc', 'qcm-o3-doc']
-                .map(id => document.getElementById(id).innerHTML)
-                .filter(h => htmlToPlain(h));
-            if (options.length < 2) return;
-            const correctIndex = Math.min(parseInt(document.getElementById('qcm-ok').value, 10) || 0, options.length - 1);
-            const list = getQcms(); list.push({ id: uid('qcm'), subject, question: qHtml, options, correctIndex }); saveQcms(list);
-            ['qcm-q-doc', 'qcm-o0-doc', 'qcm-o1-doc', 'qcm-o2-doc', 'qcm-o3-doc'].forEach(id => { document.getElementById(id).innerHTML = '<p><br></p>'; });
-            document.getElementById('mode-btn-qcm').click();
+            const qHtml = document.getElementById('qcm-q-doc').innerHTML.trim();
+            const optsHtml = [
+                document.getElementById('qcm-o0-doc').innerHTML.trim(),
+                document.getElementById('qcm-o1-doc').innerHTML.trim(),
+                document.getElementById('qcm-o2-doc').innerHTML.trim(),
+                document.getElementById('qcm-o3-doc').innerHTML.trim()
+            ];
+            if (!htmlToPlain(qHtml) && !/<img/i.test(qHtml)) return;
+            if (optsHtml.some(o => !htmlToPlain(o) && !/<img/i.test(o))) return;
+            const correctIndex = parseInt(document.getElementById('qcm-ok').value, 10) || 0;
+            const list = getQcmList();
+            list.push({ id: uid('qcm'), subject, q: qHtml, options: optsHtml, correctIndex });
+            saveQcmList(list);
+            document.getElementById('qcm-q-doc').innerHTML = '<p><br></p>';
+            ['qcm-o0-doc', 'qcm-o1-doc', 'qcm-o2-doc', 'qcm-o3-doc'].forEach(id => { document.getElementById(id).innerHTML = '<p><br></p>'; });
+            setReviserSubMode('qcm');
         };
 
-        /* Minuteur */
-        let secLeft = 30 * 60, tInt = null, unsentActiveSeconds = 0;
-        const getTime = () => parseJ(getS(KEYS.TIME), { totalMinutes: 0 });
-        const updTimer = () => { document.getElementById('timer-display').textContent = `${String(Math.floor(secLeft / 60)).padStart(2, '0')}:${String(secLeft % 60).padStart(2, '0')}`; };
-        const setTimerAutoNote = (msg) => { const el = document.getElementById('timer-auto-status'); if (el) el.textContent = msg; };
-        function flushActiveTimerSeconds(reasonText = '') {
-            if (unsentActiveSeconds <= 0) return;
-            const addMinutes = unsentActiveSeconds / 60; unsentActiveSeconds = 0;
-            const t = getTime(); t.totalMinutes = Number(((t.totalMinutes || 0) + addMinutes).toFixed(4)); setS(KEYS.TIME, t); renderSuivi();
-            setTimerAutoNote(reasonText || `Envoyé vers Suivi (${fmtHM(t.totalMinutes)} cumulés)`);
+        let timerInterval = null, timerRemainingSec = 30 * 60, timerRunning = false, autoPushAccumulatorSec = 0;
+        function updateTimerDisplay() {
+            const m = Math.floor(timerRemainingSec / 60), s = timerRemainingSec % 60;
+            document.getElementById('timer-display').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
         }
-        document.getElementById('timer-minutes').onchange = (e) => {
-            if (tInt) { flushActiveTimerSeconds('Segment précédent envoyé vers Suivi'); clearInterval(tInt); tInt = null; }
-            secLeft = Math.max(1, parseInt(e.target.value, 10) || 30) * 60; unsentActiveSeconds = 0; updTimer();
-            setTimerAutoNote('Envoi auto vers Suivi toutes les 10 s quand actif');
-        };
+        function flushAutoTimerProgress() {
+            if (autoPushAccumulatorSec <= 0) return;
+            const subj = (document.getElementById('timer-subject').value || '').trim() || 'Révision';
+            addTimeMinutes(subj, autoPushAccumulatorSec / 60); autoPushAccumulatorSec = 0;
+            if (document.getElementById('tab-suivi').classList.contains('active')) renderSuivi();
+        }
         document.getElementById('btn-timer-start').onclick = () => {
-            if (tInt) return; setTimerAutoNote('Actif — envoi vers Suivi toutes les 10 s');
-            tInt = setInterval(() => {
-                if (secLeft > 0) {
-                    secLeft--; unsentActiveSeconds++; updTimer();
-                    if (unsentActiveSeconds >= 10) flushActiveTimerSeconds('Envoi auto (+10 s) vers Suivi');
-                    if (secLeft === 0) { flushActiveTimerSeconds('Session terminée — envoyé vers Suivi'); clearInterval(tInt); tInt = null; }
-                } else { flushActiveTimerSeconds(); clearInterval(tInt); tInt = null; }
+            if (timerRunning) return;
+            if (timerRemainingSec <= 0) { const mins = Math.max(5, Math.min(300, parseInt(document.getElementById('timer-minutes').value, 10) || 30)); timerRemainingSec = mins * 60; }
+            timerRunning = true;
+            timerInterval = setInterval(() => {
+                if (timerRemainingSec > 0) {
+                    timerRemainingSec--; autoPushAccumulatorSec++; updateTimerDisplay();
+                    if (autoPushAccumulatorSec >= 10) { flushAutoTimerProgress(); document.getElementById('timer-auto-status').textContent = `Envoyé à Suivi (${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`; }
+                } else { clearInterval(timerInterval); timerInterval = null; timerRunning = false; flushAutoTimerProgress(); updateTimerDisplay(); }
             }, 1000);
         };
-        document.getElementById('btn-timer-pause').onclick = () => {
-            if (tInt) { clearInterval(tInt); tInt = null; flushActiveTimerSeconds('En pause — reliquat envoyé vers Suivi'); }
-            else if (unsentActiveSeconds > 0) flushActiveTimerSeconds('Reliquat envoyé vers Suivi');
-        };
+        document.getElementById('btn-timer-pause').onclick = () => { clearInterval(timerInterval); timerInterval = null; timerRunning = false; flushAutoTimerProgress(); };
         document.getElementById('btn-timer-reset').onclick = () => {
-            const wasRunning = Boolean(tInt); clearInterval(tInt); tInt = null;
-            if (wasRunning || unsentActiveSeconds > 0) flushActiveTimerSeconds('Réinitialisé — temps écoulé envoyé vers Suivi');
-            else setTimerAutoNote('Envoi auto vers Suivi toutes les 10 s quand actif');
-            secLeft = Math.max(1, parseInt(document.getElementById('timer-minutes').value, 10) || 30) * 60; unsentActiveSeconds = 0; updTimer();
+            clearInterval(timerInterval); timerInterval = null; timerRunning = false; flushAutoTimerProgress();
+            const mins = Math.max(5, Math.min(300, parseInt(document.getElementById('timer-minutes').value, 10) || 30));
+            timerRemainingSec = mins * 60; updateTimerDisplay();
         };
+        document.getElementById('timer-minutes').onchange = (e) => {
+            const snapped = Math.max(5, Math.min(300, Math.round((parseInt(e.target.value, 10) || 30) / 5) * 5));
+            e.target.value = snapped;
+            if (!timerRunning) { timerRemainingSec = snapped * 60; updateTimerDisplay(); }
+        };
+        updateTimerDisplay();
 
-        /* 5. SUIVI */
-        let curTrim = 't1', motIdx = 0, suiviCache = null;
+        /* 6. SUIVI */
+        let currentTrim = 't1', suiviCache = null;
         function getSuivi() {
             if (!suiviCache) {
-                const empty = () => ({ grades: [], targetAvg: '', goalNotes: '', keywords: [], bulletins: [] });
-                const p = parseJ(getS(KEYS.SUIVI), {});
-                suiviCache = { t1: { ...empty(), ...(p.t1 || {}) }, t2: { ...empty(), ...(p.t2 || {}) }, t3: { ...empty(), ...(p.t3 || {}) } };
+                const p = parseJ(getS(KEYS.SUIVI), null);
+                suiviCache = {
+                    t1: { grades: [], goalAvg: '', goalNotes: '', bulletins: [], keywords: [] },
+                    t2: { grades: [], goalAvg: '', goalNotes: '', bulletins: [], keywords: [] },
+                    t3: { grades: [], goalAvg: '', goalNotes: '', bulletins: [], keywords: [] },
+                    motivationIdx: 0, ...(p || {})
+                };
             }
             return suiviCache;
         }
         function saveSuivi() { setS(KEYS.SUIVI, suiviCache); }
-        function renderSuivi() {
-            const s = getSuivi(), tr = s[curTrim];
-            document.getElementById('suivi-trim-title').textContent = `Trimestre ${curTrim.slice(1)}`;
-            const bySub = {}; let tw = 0, tc = 0;
-            (tr.grades || []).forEach(g => {
-                const out = Number(g.outOf) > 0 ? Number(g.outOf) : 20, n20 = (Number(g.value) / out) * 20;
-                const baseCoeff = Number(g.coeff) > 0 ? Number(g.coeff) : 1, scaleTo20 = g.scaleTo20 !== false;
-                const effCoeff = scaleTo20 ? baseCoeff : baseCoeff * (out / 20);
-                if (!bySub[g.subject]) bySub[g.subject] = { subject: g.subject, sum: 0, coeff: 0, pts: [] };
-                bySub[g.subject].sum += n20 * effCoeff; bySub[g.subject].coeff += effCoeff; bySub[g.subject].pts.push(n20);
-                tw += n20 * effCoeff; tc += effCoeff;
+        function computeSubjectAverages(grades) {
+            const map = {};
+            (grades || []).forEach(g => {
+                const sub = (g.subject || '').trim(); if (!sub) return;
+                const val = Number(g.value), outOf = Number(g.outOf) || 20, coeff = Number(g.coeff) || 1;
+                if (!Number.isFinite(val) || outOf <= 0) return;
+                if (!map[sub]) map[sub] = { num: 0, den: 0 };
+                map[sub].num += ((val / outOf) * 20) * coeff; map[sub].den += coeff;
             });
-            const subs = Object.values(bySub).map((x, i) => ({ ...x, avg: x.coeff > 0 ? x.sum / x.coeff : 0, color: SUBJECT_COLORS[i % SUBJECT_COLORS.length] }));
-            document.getElementById('suivi-gen-avg').textContent = tc > 0 ? `${(tw / tc).toFixed(2)} / 20` : '-- / 20';
-            const avgBox = document.getElementById('suivi-averages'); avgBox.innerHTML = '';
-            subs.forEach(x => { avgBox.innerHTML += `<div class="avg-row"><span>${esc(x.subject)} (c.${Number(x.coeff).toFixed(2).replace(/\.?0+$/, '')})</span><strong>${x.avg.toFixed(2)}/20</strong></div>`; });
-            const tbody = document.getElementById('suivi-grades-body'); tbody.innerHTML = '';
-            (tr.grades || []).forEach((g, i) => {
-                const out = Number(g.outOf) > 0 ? Number(g.outOf) : 20, n20 = (Number(g.value) / out) * 20;
-                const baseCoeff = Number(g.coeff) > 0 ? Number(g.coeff) : 1, scaleTo20 = g.scaleTo20 !== false;
-                const effCoeff = scaleTo20 ? baseCoeff : baseCoeff * (out / 20);
-                const coeffTxt = scaleTo20 ? `${baseCoeff}` : `${effCoeff.toFixed(2).replace(/\.?0+$/, '')} (${baseCoeff}×${out}/20)`;
-                const row = document.createElement('tr');
-                row.innerHTML = `<td>${esc(g.subject)}</td><td>${g.value}/${out}</td><td>${n20.toFixed(2)}</td><td>${esc(coeffTxt)}</td><td></td>`;
-                const del = document.createElement('button'); del.className = 'lo-btn red'; del.textContent = '×';
-                del.onclick = () => { tr.grades.splice(i, 1); saveSuivi(); renderSuivi(); };
-                row.lastChild.appendChild(del); tbody.appendChild(row);
-            });
-            const cv = document.getElementById('suivi-chart'), ctx = cv.getContext('2d'), leg = document.getElementById('suivi-legend');
-            ctx.clearRect(0, 0, cv.width, cv.height); leg.innerHTML = '';
-            const cs = getComputedStyle(document.documentElement);
-            const gCol = cs.getPropertyValue('--chart-grid').trim() || '#334155', mCol = cs.getPropertyValue('--text-muted').trim() || '#94a3b8';
-            const pL = 38, pR = 16, pT = 16, pB = 26, pW = cv.width - pL - pR, pH = cv.height - pT - pB;
-            ctx.strokeStyle = gCol; ctx.fillStyle = mCol; ctx.font = '11px sans-serif';
-            for (let m = 0; m <= 20; m += 5) { const y = pT + pH - (m / 20) * pH; ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(cv.width - pR, y); ctx.stroke(); ctx.fillText(`${m}`, 10, y + 4); }
-            subs.forEach(x => {
-                leg.innerHTML += `<span class="legend-item"><span class="legend-swatch" style="background:${x.color}"></span>${esc(x.subject)}</span>`;
-                ctx.strokeStyle = x.color; ctx.lineWidth = 2; ctx.beginPath();
-                x.pts.forEach((v, idx) => { const px = x.pts.length === 1 ? pL + pW / 2 : pL + (idx / (x.pts.length - 1)) * pW; const py = pT + pH - (Math.max(0, Math.min(20, v)) / 20) * pH; if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
-                ctx.stroke();
-            });
-            document.getElementById('suivi-cumul-time').textContent = fmtHM(getTime().totalMinutes || 0);
-            document.getElementById('goal-avg').value = tr.targetAvg || ''; document.getElementById('goal-txt').value = tr.goalNotes || '';
-            const kwBox = document.getElementById('suivi-kw'); kwBox.innerHTML = ''; (tr.keywords || []).forEach(k => { kwBox.innerHTML += `<span class="keyword-chip">${esc(k)}</span>`; });
-            const bBox = document.getElementById('suivi-bul-list'); bBox.innerHTML = ''; (tr.bulletins || []).forEach(b => { bBox.innerHTML += `<div class="bulletin-item"><span>${esc(b.name)}</span><small>${esc(b.date)}</small></div>`; });
-            document.getElementById('suivi-mot').textContent = MOTIVATIONS[motIdx % MOTIVATIONS.length];
+            const res = {};
+            Object.entries(map).forEach(([k, v]) => { if (v.den > 0) res[k] = Number((v.num / v.den).toFixed(2)); });
+            return res;
         }
-        document.querySelectorAll('.trim-btn').forEach(b => { b.onclick = () => { document.querySelectorAll('.trim-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); curTrim = b.getAttribute('data-trim'); renderSuivi(); }; });
+        function renderSuiviChart(avgs) {
+            const canvas = document.getElementById('suivi-chart'), legend = document.getElementById('suivi-legend');
+            if (!canvas || !legend) return;
+            const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+            const theme = parseJ(getS(KEYS.THEME), DEFAULT_THEME);
+            const gridCol = theme['--chart-grid'] || '#334155', txtCol = theme['--text-main'] || '#e2e8f0', fallbackBar = theme['--chart-color'] || '#38bdf8';
+            ctx.clearRect(0, 0, w, h); legend.innerHTML = '';
+            const entries = Object.entries(avgs);
+            const padL = 42, padR = 18, padT = 18, padB = 34, plotW = w - padL - padR, plotH = h - padT - padB;
+            ctx.strokeStyle = gridCol; ctx.lineWidth = 1; ctx.fillStyle = txtCol; ctx.font = '11px Inter, sans-serif';
+            for (let v = 0; v <= 20; v += 5) {
+                const y = padT + plotH - (v / 20) * plotH;
+                ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+                ctx.fillText(String(v), 10, y + 4);
+            }
+            if (!entries.length) return;
+            const step = plotW / entries.length, barW = Math.min(44, Math.max(16, step * 0.55));
+            entries.forEach(([subj, avg], idx) => {
+                const col = SUBJECT_COLORS[idx % SUBJECT_COLORS.length] || fallbackBar;
+                const x = padL + idx * step + (step - barW) / 2, bh = (Math.max(0, Math.min(20, avg)) / 20) * plotH, y = padT + plotH - bh;
+                ctx.fillStyle = col; ctx.fillRect(x, y, barW, bh);
+                ctx.fillStyle = txtCol; ctx.fillText(avg.toFixed(1), x + 2, y - 4);
+                ctx.fillText(subj.slice(0, 10), x, h - 12);
+                legend.innerHTML += `<span class="legend-item"><span class="legend-swatch" style="background:${col}"></span>${esc(subj)} (${avg.toFixed(2)})</span>`;
+            });
+        }
+        function renderSuivi() {
+            const s = getSuivi(), td = s[currentTrim];
+            document.querySelectorAll('.trim-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-trim') === currentTrim));
+            document.getElementById('suivi-trim-title').textContent = `Trimestre ${currentTrim.slice(1)}`;
+            const avgs = computeSubjectAverages(td.grades), avgBox = document.getElementById('suivi-averages');
+            avgBox.innerHTML = '';
+            const vals = Object.values(avgs);
+            if (!vals.length) { avgBox.innerHTML = `<div style="color:var(--text-muted); font-size:0.84rem;">Aucune note.</div>`; document.getElementById('suivi-gen-avg').textContent = '-- / 20'; }
+            else {
+                const gen = vals.reduce((a, b) => a + b, 0) / vals.length;
+                document.getElementById('suivi-gen-avg').textContent = `${gen.toFixed(2)} / 20`;
+                Object.entries(avgs).forEach(([subj, a]) => {
+                    const r = document.createElement('div'); r.className = 'avg-row';
+                    r.innerHTML = `<span>${esc(subj)}</span><strong>${a.toFixed(2)} / 20</strong>`; avgBox.appendChild(r);
+                });
+            }
+            renderSuiviChart(avgs);
+            const tbody = document.getElementById('suivi-grades-body'); tbody.innerHTML = '';
+            (td.grades || []).forEach((g, idx) => {
+                const outOf = Number(g.outOf) || 20, sur20 = ((Number(g.value) / outOf) * 20).toFixed(2);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${esc(g.subject)}</td><td>${g.value} / ${outOf}</td><td><strong>${sur20}</strong></td><td>${g.coeff}</td><td></td>`;
+                const del = document.createElement('button'); del.className = 'lo-btn red'; del.textContent = '×';
+                del.onclick = () => { td.grades.splice(idx, 1); saveSuivi(); renderSuivi(); };
+                tr.lastChild.appendChild(del); tbody.appendChild(tr);
+            });
+            document.getElementById('goal-avg').value = td.goalAvg || ''; document.getElementById('goal-txt').value = td.goalNotes || '';
+            const kwBox = document.getElementById('suivi-kw'); kwBox.innerHTML = '';
+            (td.keywords || []).forEach(k => { kwBox.innerHTML += `<span class="keyword-chip">${esc(k)}</span>`; });
+            const bulBox = document.getElementById('suivi-bul-list'); bulBox.innerHTML = '';
+            (td.bulletins || []).forEach((b, idx) => {
+                const d = document.createElement('div'); d.className = 'bulletin-item';
+                d.innerHTML = `<span>${esc(b.name || 'Bulletin')}</span>`;
+                const rm = document.createElement('button'); rm.className = 'lo-btn red'; rm.textContent = '×';
+                rm.onclick = () => { td.bulletins.splice(idx, 1); saveSuivi(); renderSuivi(); };
+                d.appendChild(rm); bulBox.appendChild(d);
+            });
+            const totM = Object.values(getTimeMap()).reduce((a, b) => a + (Number(b) || 0), 0);
+            document.getElementById('suivi-cumul-time').textContent = fmtHM(totM);
+            document.getElementById('suivi-mot').textContent = MOTIVATIONS[(s.motivationIdx || 0) % MOTIVATIONS.length];
+        }
+        document.querySelectorAll('.trim-btn').forEach(b => { b.onclick = () => { currentTrim = b.getAttribute('data-trim'); renderSuivi(); }; });
         document.getElementById('btn-add-grade').onclick = () => {
-            const subject = (document.getElementById('gr-subj').value || '').trim(), vRaw = document.getElementById('gr-val').value;
-            if (!subject || vRaw === '') return;
-            const value = parseFloat(vRaw), outOf = parseFloat(document.getElementById('gr-out').value) > 0 ? parseFloat(document.getElementById('gr-out').value) : 20;
-            const coeff = parseFloat(document.getElementById('gr-coeff').value) > 0 ? parseFloat(document.getElementById('gr-coeff').value) : 1;
+            const subject = (document.getElementById('gr-subj').value || '').trim(), rawValue = parseFloat(document.getElementById('gr-val').value);
+            const rawOut = parseFloat(document.getElementById('gr-out').value) || 20, coeff = parseFloat(document.getElementById('gr-coeff').value) || 1;
             const scaleTo20 = Boolean(document.getElementById('gr-scale20')?.checked);
-            if (Number.isNaN(value)) return;
-            getSuivi()[curTrim].grades.push({ id: uid('g'), subject, value, outOf, coeff, scaleTo20 }); saveSuivi(); document.getElementById('gr-val').value = ''; renderSuivi();
+            if (!subject || !Number.isFinite(rawValue) || rawOut <= 0) return;
+            const finalVal = scaleTo20 ? Number(((rawValue / rawOut) * 20).toFixed(2)) : rawValue;
+            const finalOut = scaleTo20 ? 20 : rawOut;
+            const s = getSuivi(); s[currentTrim].grades.push({ id: uid('gr'), subject, value: finalVal, outOf: finalOut, coeff });
+            saveSuivi(); document.getElementById('gr-subj').value = ''; document.getElementById('gr-val').value = ''; renderSuivi();
         };
-        document.getElementById('btn-save-goal').onclick = () => { const s = getSuivi(); s[curTrim].targetAvg = document.getElementById('goal-avg').value; s[curTrim].goalNotes = document.getElementById('goal-txt').value; saveSuivi(); };
+        document.getElementById('btn-save-goal').onclick = () => { const s = getSuivi(); s[currentTrim].goalAvg = document.getElementById('goal-avg').value; s[currentTrim].goalNotes = document.getElementById('goal-txt').value; saveSuivi(); };
         document.getElementById('btn-ana-bul').onclick = () => {
-            const txt = (document.getElementById('bul-comment').value || '').toLowerCase();
-            const words = [...new Set(txt.replace(/[^a-zàâäéèêëïîôùûüç\s-]/gi, ' ').split(/\s+/).filter(w => w.length >= 6))].slice(0, 8);
-            const s = getSuivi(); s[curTrim].keywords = [...new Set([...(s[curTrim].keywords || []), ...words])]; saveSuivi(); renderSuivi();
+            const txt = (document.getElementById('bul-comment').value || '').toLowerCase(), stop = new Set(['les', 'des', 'une', 'pour', 'dans', 'avec', 'plus', 'tres', 'très', 'mais', 'elle', 'ils', 'est', 'sont', 'sur', 'par', 'que', 'qui']);
+            const words = (txt.match(/[a-zàâäéèêëîïôöùûüç]{4,}/g) || []).filter(w => !stop.has(w));
+            const s = getSuivi(); s[currentTrim].keywords = Array.from(new Set(words)).slice(0, 10); saveSuivi(); renderSuivi();
         };
         document.getElementById('btn-imp-bul').onclick = () => document.getElementById('bul-file').click();
-        document.getElementById('bul-file').onchange = (e) => { const f = e.target.files[0]; if (!f) return; const s = getSuivi(); s[curTrim].bulletins.push({ name: f.name, date: new Date().toLocaleDateString('fr-FR') }); saveSuivi(); renderSuivi(); };
-        document.getElementById('btn-next-mot').onclick = () => { motIdx = (motIdx + 1) % MOTIVATIONS.length; renderSuivi(); };
+        document.getElementById('bul-file').onchange = (e) => {
+            const f = e.target.files[0]; if (!f) return;
+            const s = getSuivi(); s[currentTrim].bulletins.push({ id: uid('bul'), name: f.name }); saveSuivi(); renderSuivi();
+        };
+        document.getElementById('btn-next-mot').onclick = () => { const s = getSuivi(); s.motivationIdx = ((s.motivationIdx || 0) + 1) % MOTIVATIONS.length; saveSuivi(); renderSuivi(); };
 
-        /* 6. PARAMÈTRES */
-        function applyTheme(t) {
-            const m = { ...DEFAULT_THEME, ...(t || {}) };
-            Object.entries(m).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
-            document.querySelectorAll('#theme-grid input[type="color"]').forEach(inp => { const v = m[inp.getAttribute('data-var')]; if (v) inp.value = v; });
-            if (document.getElementById('tab-suivi')?.classList.contains('active')) renderSuivi();
+        /* 7. PARAMÈTRES */
+        function applyTheme(themeObj) {
+            const merged = { ...DEFAULT_THEME, ...(themeObj || {}) };
+            Object.entries(merged).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
+            document.querySelectorAll('#theme-grid input[type="color"]').forEach(inp => { const v = inp.getAttribute('data-var'); if (merged[v]) inp.value = merged[v]; });
         }
         document.querySelectorAll('#theme-grid input[type="color"]').forEach(inp => {
-            inp.oninput = () => { const cur = { ...DEFAULT_THEME, ...(parseJ(getS(KEYS.THEME), {}) || {}) }; cur[inp.getAttribute('data-var')] = inp.value; setS(KEYS.THEME, cur); applyTheme(cur); };
+            inp.oninput = () => {
+                const cur = { ...DEFAULT_THEME, ...(parseJ(getS(KEYS.THEME), {}) || {}) };
+                cur[inp.getAttribute('data-var')] = inp.value; setS(KEYS.THEME, cur); applyTheme(cur);
+                if (document.getElementById('tab-suivi').classList.contains('active')) renderSuivi();
+            };
         });
-        document.getElementById('btn-reset-theme').onclick = () => { setS(KEYS.THEME, DEFAULT_THEME); applyTheme(DEFAULT_THEME); };
-        const getSess = () => parseJ(getS(KEYS.SESSION), { loggedIn: true, email: 'Local' });
-        const updSess = () => { const st = getSess(); document.getElementById('sess-label').textContent = st.loggedIn ? 'Connecté' : 'Déconnecté'; document.getElementById('sess-email').textContent = st.email || 'Local'; };
-        document.getElementById('btn-login').onclick = () => { const em = prompt('Compte :'); if (em && em.trim()) { setS(KEYS.SESSION, { loggedIn: true, email: em.trim() }); updSess(); } };
-        document.getElementById('btn-logout').onclick = async () => { await stopRealtimeSync('Déconnectée (mode local)', true); setS(KEYS.SESSION, { loggedIn: false, email: 'Déconnecté' }); updSess(); };
-        document.getElementById('btn-connect-sync').onclick = () => { const code = (document.getElementById('sync-code-input').value || '').trim(); if (code) startRealtimeSync(code); };
-        document.getElementById('btn-disconnect-sync').onclick = async () => { await stopRealtimeSync('Coupée (mode local)', true); };
+        document.getElementById('btn-reset-theme').onclick = () => { setS(KEYS.THEME, DEFAULT_THEME); applyTheme(DEFAULT_THEME); if (document.getElementById('tab-suivi').classList.contains('active')) renderSuivi(); };
+
+        function getSess() { return parseJ(getS(KEYS.SESSION), null) || { loggedIn: true, email: 'Local' }; }
+        function updSess() { const s = getSess(); document.getElementById('sess-label').textContent = s.loggedIn ? 'Connecté' : 'Déconnecté'; document.getElementById('sess-email').textContent = s.email || 'Local'; }
+        document.getElementById('btn-login').onclick = () => { const em = prompt('Identifiant :', getSess().email || 'Local'); if (em === null) return; setS(KEYS.SESSION, { loggedIn: true, email: em.trim() || 'Local' }); updSess(); };
+        document.getElementById('btn-logout').onclick = () => { setS(KEYS.SESSION, { loggedIn: false, email: 'Déconnecté' }); updSess(); };
+        document.getElementById('btn-connect-sync').onclick = () => startRealtimeSync(document.getElementById('sync-code-input').value);
+        document.getElementById('btn-disconnect-sync').onclick = () => stopRealtimeSync('Non activée', true);
+        document.getElementById('sync-code-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); startRealtimeSync(e.target.value); } });
+
         document.getElementById('btn-save-json').onclick = () => {
-            const dump = {}; Object.entries(KEYS).forEach(([k, sk]) => { dump[k] = parseJ(getS(sk), getS(sk)); });
-            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' })); a.download = 'studyflow.json'; a.click();
+            const dump = buildFullDump();
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' }));
+            a.download = 'studyflow-sauvegarde.json'; a.click();
         };
         document.getElementById('btn-imp-json').onclick = () => document.getElementById('imp-json-file').click();
         document.getElementById('imp-json-file').onchange = (e) => {
-            const f = e.target.files[0]; if (!f) return; const r = new FileReader();
-            r.onload = () => { const p = parseJ(r.result, null); if (!p) return; Object.entries(KEYS).forEach(([k, sk]) => { if (p[k] !== undefined) setS(sk, p[k]); }); location.reload(); };
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = () => {
+                const d = parseJ(r.result, null); if (!d) return;
+                Object.entries(KEYS).forEach(([k, sk]) => { if (d[k] !== undefined) setS(sk, d[k]); });
+                coursTreeCache = null; fnDocsCache = null; edtCache = null; agendaCache = null; whCache = null; suiviCache = null;
+                applyTheme(parseJ(getS(KEYS.THEME), DEFAULT_THEME));
+                const p = readProf(); if (p?.name) showApp(p);
+            };
             r.readAsText(f);
         };
+        document.getElementById('btn-edit-prof').onclick = () => {
+            const p = readProf() || {};
+            document.getElementById('input-name').value = p.name || ''; document.getElementById('input-class').value = p.className || '';
+            document.getElementById('input-school').value = p.school || ''; document.getElementById('input-motivation').value = p.motivation || '';
+            document.getElementById('app-screen').style.display = 'none'; document.getElementById('onboarding-screen').style.display = 'flex';
+        };
         document.getElementById('btn-wipe-all').onclick = async () => {
-            await stopRealtimeSync('Non activée', true); Object.values(KEYS).forEach(k => delS(k));
-            coursTreeCache = []; fnDocsCache = []; edtCache = null; whCache = null; suiviCache = null; try { window.name = ''; } catch {} location.reload();
+            if (!confirm('Tout effacer ?')) return;
+            Object.values(KEYS).forEach(sk => delS(sk));
+            await stopRealtimeSync('Non activée', true);
+            coursTreeCache = []; fnDocsCache = []; fnActiveId = null; edtCache = null; agendaCache = null; whCache = []; suiviCache = null;
+            applyTheme(DEFAULT_THEME);
+            document.getElementById('app-screen').style.display = 'none'; document.getElementById('onboarding-screen').style.display = 'flex';
         };
 
-        function readProf() { const p = parseJ(getS(KEYS.PROFILE), null); if (p?.name) return p; try { if (window.name?.startsWith('SF_P:')) return JSON.parse(window.name.slice(5)); } catch {} return null; }
-        function writeProf(p) { const s = JSON.stringify(p); setS(KEYS.PROFILE, s); try { window.name = 'SF_P:' + s; } catch {} }
-        function showApp(p) {
-            document.getElementById('header-greeting').textContent = `Bonjour ${p.name}`;
-            const motEl = document.getElementById('header-motivation'); motEl.textContent = (p.motivation && p.motivation.trim()) ? p.motivation.trim() : MOTIVATIONS[0]; motEl.style.display = 'block';
-            document.getElementById('header-class').textContent = p.userClass || ''; document.getElementById('header-school').textContent = p.school || '';
-            document.getElementById('onboarding-screen').style.display = 'none'; document.getElementById('app-screen').style.display = 'flex';
-            renderCoursTree(); renderCoursPane(); renderFlowNotesPane(); renderEdt(); renderReviser(); renderSuivi();
-        }
+        document.querySelectorAll('.tab-btn').forEach(btn => { btn.onclick = () => switchTab(btn.getAttribute('data-tab')); });
 
-        function validateOnboardingFields() {
-            const fields = [
-                { el: document.getElementById('input-name'), err: document.getElementById('err-name') },
-                { el: document.getElementById('input-class'), err: document.getElementById('err-class') },
-                { el: document.getElementById('input-school'), err: document.getElementById('err-school') }
-            ];
-            let firstInvalid = null;
-            fields.forEach(({ el, err }) => {
-                const empty = !(el.value || '').trim();
-                el.classList.toggle('field-invalid', empty);
-                if (err) err.classList.toggle('visible', empty);
-                if (empty && !firstInvalid) firstInvalid = el;
-            });
-            return firstInvalid;
+        function readProf() {
+            const raw = getS(KEYS.PROFILE); if (!raw) return null;
+            const p = parseJ(raw, null);
+            if (p && typeof p === 'object' && typeof p.name === 'string') return p;
+            if (typeof raw === 'string' && raw.trim()) return { name: raw.trim(), className: '', school: '', motivation: '' };
+            return null;
         }
-
-        ['input-name', 'input-class', 'input-school'].forEach((id) => {
-            const el = document.getElementById(id);
-            el.addEventListener('input', () => {
-                if ((el.value || '').trim()) {
-                    el.classList.remove('field-invalid');
-                    const errId = id.replace('input-', 'err-');
-                    document.getElementById(errId)?.classList.remove('visible');
-                }
+        function showApp(prof) {
+            document.getElementById('onboarding-screen').style.display = 'none';
+            document.getElementById('app-screen').style.display = 'flex';
+            document.getElementById('header-greeting').textContent = `Bonjour ${prof.name}`;
+            const mot = (prof.motivation || '').trim();
+            const motEl = document.getElementById('header-motivation');
+            motEl.textContent = mot ? `« ${mot} »` : ''; motEl.style.display = mot ? 'block' : 'none';
+            document.getElementById('header-class').textContent = prof.className || 'Classe';
+            document.getElementById('header-school').textContent = prof.school || 'Établissement';
+            updSess(); renderCoursTree(); renderCoursPane();
+        }
+        function clearFieldErrors() {
+            ['input-name', 'input-class', 'input-school'].forEach(id => document.getElementById(id).classList.remove('field-invalid'));
+            ['err-name', 'err-class', 'err-school'].forEach(id => document.getElementById(id).classList.remove('visible'));
+        }
+        ['input-name', 'input-class', 'input-school'].forEach(id => {
+            document.getElementById(id).addEventListener('input', () => {
+                document.getElementById(id).classList.remove('field-invalid');
+                document.getElementById('err-' + id.replace('input-', '')).classList.remove('visible');
             });
         });
-
-        document.getElementById('btn-edit-prof').onclick = () => {
-            const c = readProf() || {};
-            document.getElementById('input-name').value = c.name || '';
-            document.getElementById('input-class').value = c.userClass || '';
-            document.getElementById('input-school').value = c.school || '';
-            document.getElementById('input-motivation').value = c.motivation || '';
-            ['input-name', 'input-class', 'input-school'].forEach((id) => {
-                document.getElementById(id).classList.remove('field-invalid');
-                document.getElementById(id.replace('input-', 'err-'))?.classList.remove('visible');
-            });
-            document.getElementById('app-screen').style.display = 'none';
-            document.getElementById('onboarding-screen').style.display = 'flex';
-        };
         document.getElementById('onboarding-form').onsubmit = (e) => {
-            e.preventDefault();
-            const firstInvalid = validateOnboardingFields();
-            if (firstInvalid) {
-                firstInvalid.focus();
-                return;
-            }
-            const name = document.getElementById('input-name').value.trim();
-            const userClass = document.getElementById('input-class').value.trim();
-            const school = document.getElementById('input-school').value.trim();
-            const motivation = document.getElementById('input-motivation').value.trim();
-            writeProf({ name, userClass, school, motivation });
-            showApp({ name, userClass, school, motivation });
+            e.preventDefault(); clearFieldErrors();
+            const name = document.getElementById('input-name').value.trim(), className = document.getElementById('input-class').value.trim(), school = document.getElementById('input-school').value.trim(), motivation = document.getElementById('input-motivation').value.trim();
+            let ok = true;
+            if (!name) { document.getElementById('input-name').classList.add('field-invalid'); document.getElementById('err-name').classList.add('visible'); ok = false; }
+            if (!className) { document.getElementById('input-class').classList.add('field-invalid'); document.getElementById('err-class').classList.add('visible'); ok = false; }
+            if (!school) { document.getElementById('input-school').classList.add('field-invalid'); document.getElementById('err-school').classList.add('visible'); ok = false; }
+            if (!ok) return;
+            const prof = { name, className, school, motivation };
+            setS(KEYS.PROFILE, prof); showApp(prof);
         };
-
-        document.querySelectorAll('.tab-btn').forEach(b => { b.onclick = () => switchTab(b.getAttribute('data-tab')); });
 
         (function init() {
             applyTheme(parseJ(getS(KEYS.THEME), DEFAULT_THEME));
-            updSess(); updTimer();
-            const savedSyncCode = getSyncCode();
-            if (savedSyncCode) startRealtimeSync(savedSyncCode);
-            else setSyncStatus('Non activée');
+            const savedSync = getSyncCode();
+            if (savedSync) { const inp = document.getElementById('sync-code-input'); if (inp) inp.value = savedSync; startRealtimeSync(savedSync); }
             const p = readProf();
-            if (p?.name) showApp(p);
+            if (p && p.name) { document.getElementById('input-name').value = p.name; document.getElementById('input-class').value = p.className || ''; document.getElementById('input-school').value = p.school || ''; document.getElementById('input-motivation').value = p.motivation || ''; showApp(p); }
         })();
     </script>
 </body>
