@@ -1873,24 +1873,58 @@
         function applySubSup(ed, tagName, onCommit) {
             if (!ed) return;
             ed.focus();
+
             const sel = window.getSelection();
-            if (sel && sel.rangeCount > 0 && ed.contains(sel.anchorNode)) {
-                const rng = sel.getRangeAt(0);
-                if (!rng.collapsed) {
-                    const frag = rng.extractContents();
-                    const el = document.createElement(tagName);
-                    el.appendChild(frag);
-                    rng.insertNode(el);
-                    rng.setStartAfter(el);
-                    rng.collapse(true);
-                    sel.removeAllRanges();
-                    sel.addRange(rng);
-                    if (onCommit) onCommit();
-                    return;
-                }
+            let rng = null;
+            if (sel && sel.rangeCount > 0 && isRangeInsideEditor(sel.getRangeAt(0), ed)) {
+                rng = sel.getRangeAt(0).cloneRange();
+            } else if (isRangeInsideEditor(ed._savedRange, ed)) {
+                rng = ed._savedRange.cloneRange();
+            } else if (isRangeInsideEditor(savedEditorRange, ed)) {
+                rng = savedEditorRange.cloneRange();
             }
-            document.execCommand('insertText', false, tagName === 'sup' ? '²' : '₂');
+
+            const el = document.createElement(tagName);
+            const isSup = tagName === 'sup';
+            el.style.verticalAlign = isSup ? 'super' : 'sub';
+            el.style.fontSize = '0.72em';
+            el.style.lineHeight = '0';
+
+            if (rng && !rng.collapsed) {
+                const frag = rng.extractContents();
+                el.appendChild(frag);
+                rng.insertNode(el);
+
+                const after = document.createRange();
+                after.setStartAfter(el);
+                after.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(after);
+            } else {
+                const txtNode = document.createTextNode('\u200B');
+                el.appendChild(txtNode);
+
+                const afterSpan = document.createElement('span');
+                afterSpan.textContent = '\u200B';
+
+                if (rng) {
+                    rng.deleteContents();
+                    rng.insertNode(afterSpan);
+                    rng.insertNode(el);
+                } else {
+                    ed.append(el, afterSpan);
+                }
+
+                const inside = document.createRange();
+                inside.setStart(txtNode, 1);
+                inside.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(inside);
+            }
+
+            saveSelectionForEditor(ed);
             if (onCommit) onCommit();
+        }
         }
         function getActiveTable(ed) {
             if (!ed) return null;
