@@ -767,17 +767,21 @@
             display: flex; justify-content: space-between; align-items: center;
             font-weight: 700; font-size: 0.88rem; text-transform: uppercase; letter-spacing: 0.06em;
         }
-        .ag-monthly-grid { display: grid; grid-template-columns: repeat(7, 1fr); background: #f8fafc; }
+        .ag-monthly-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: 124px; background: #f8fafc; }
         .ag-m-day {
-            min-height: 104px; background: #ffffff; border: 0.5px solid #e2e8f0;
-            padding: 7px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 5px;
+            height: 124px; min-height: 124px; max-height: 124px; overflow: hidden;
+            background: #ffffff; border: 0.5px solid #cbd5e1;
+            padding: 7px; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-start; gap: 4px;
         }
-        .ag-m-day.empty { background: #f8fafc; cursor: default; }
-        .ag-m-day:not(.empty):hover { background: #f1f5f9; }
+        .ag-m-day.empty { background: #ffffff; cursor: default; }
+        .ag-m-day:not(.empty):hover { filter: brightness(0.97); }
         .ag-m-day.today { box-shadow: inset 0 0 0 2px #0f3d2e; }
-        .ag-m-day.status-done { background: #f0fdf4; }
-        .ag-m-day.status-warn { background: #fefce8; }
-        .ag-m-day.status-urgent { background: #fef2f2; }
+        .ag-m-day.status-empty { background: #ffffff; }
+        .ag-m-day.status-later { background: #e2e8f0; }
+        .ag-m-day.status-done { background: #dcfce7; }
+        .ag-m-day.status-warn { background: #fef08a; }
+        .ag-m-day.status-urgent { background: #fecaca; }
+        .ag-mini-dot.later { background: #94a3b8; }
         .ag-m-day-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
         .ag-m-day-num { font-weight: 700; font-size: 0.88rem; color: #1e293b; }
         .ag-m-preview { display: flex; flex-direction: column; gap: 3px; font-size: 0.7rem; color: #334155; }
@@ -1001,6 +1005,7 @@
             <div class="header-meta">
                 <span class="badge badge-class" id="header-class"></span>
                 <span class="badge" id="header-school"></span>
+                <span class="badge" id="header-version" title="Version StudyFlow (SemVer)">v2.4.3</span>
             </div>
         </header>
 
@@ -1153,9 +1158,11 @@
                     </div>
 
                     <div class="ag-legend-bar">
-                        <span class="ag-legend-item"><span class="ag-badge done">✓</span> Tout est fait</span>
-                        <span class="ag-legend-item"><span class="ag-badge warn">!</span> Pas important ou important mais dans longtemps</span>
-                        <span class="ag-legend-item"><span class="ag-badge urgent">!</span> Non fait, important et dans pas longtemps</span>
+                        <span class="ag-legend-item"><span class="ag-badge urgent">!</span> Rouge : pour le lendemain</span>
+                        <span class="ag-legend-item"><span class="ag-badge done">✓</span> Vert : tout est fait</span>
+                        <span class="ag-legend-item"><span class="ag-badge warn">!</span> Jaune : dans moins d'une semaine (&lt; 7j)</span>
+                        <span class="ag-legend-item"><span class="ag-badge" style="background:#e2e8f0;color:#334155;border:1px solid #cbd5e1;">•</span> Gris : dans plus d'une semaine (≥ 7j)</span>
+                        <span class="ag-legend-item"><span class="ag-badge" style="background:#ffffff;color:#64748b;border:1px solid #cbd5e1;"> </span> Blanc : rien</span>
                     </div>
 
                     <div class="ag-shell">
@@ -3363,9 +3370,9 @@
                 };
                 pane.querySelector('#fld-add-doc').onclick = () => {
                     const st = document.getElementById('cours-style-select')?.value || 'FlowDocs';
-                    const t = prompt('Titre :'); if (!t || !t.trim()) return;
+                    const t = prompt('Titre :'); if (t === null || !t.trim()) return;
                     node.collapsed = false; node.children = node.children || [];
-                    const nd = makeEmptyDoc(t.trim(), st);
+                    const nd = createFreshCoursDocument(st, t.trim());
                     node.children.push(nd); selectedCoursId = nd.id; saveCoursTree(); renderCoursTree(); renderCoursPane();
                 };
                 return;
@@ -3387,14 +3394,38 @@
             const nf = { id: uid('fld'), type: 'folder', iconColor: '#eab308', title: t.trim(), collapsed: false, children: [] };
             getCoursTree().push(nf); selectedCoursId = nf.id; saveCoursTree(); renderCoursTree(); renderCoursPane();
         };
+        function createFreshCoursDocument(styleVal, rawTitle) {
+            const cleanTitle = String(rawTitle || '').trim() || 'Sans titre';
+            const doc = ensureDocStructure(makeEmptyDoc(cleanTitle, styleVal));
+            doc.id = uid('doc');
+            doc.type = 'doc';
+            activePageByDoc[doc.id] = 0;
+            selectedCardByDoc[doc.id] = 0;
+            drawModeEnabled = false;
+            drawEraserEnabled = false;
+            currentFocusedEditor = null;
+            activeSaveForMedia = null;
+            return doc;
+        }
+
         document.getElementById('btn-cours-new-doc').onclick = () => {
             const st = document.getElementById('cours-style-select')?.value || 'FlowDocs';
-            const t = prompt('Titre :'); if (!t || !t.trim()) return;
-            const nd = makeEmptyDoc(t.trim(), st);
-            const target = findNode(getCoursTree(), selectedCoursId);
-            if (target && target.type === 'folder') { target.collapsed = false; target.children = target.children || []; target.children.push(nd); }
-            else getCoursTree().push(nd);
-            selectedCoursId = nd.id; saveCoursTree(); renderCoursTree(); renderCoursPane();
+            const t = prompt('Titre :');
+            if (t === null || !t.trim()) return;
+            const nd = createFreshCoursDocument(st, t.trim());
+            const tree = getCoursTree();
+            const target = findNode(tree, selectedCoursId);
+            if (target && target.type === 'folder') {
+                target.collapsed = false;
+                target.children = target.children || [];
+                target.children.push(nd);
+            } else {
+                tree.push(nd);
+            }
+            selectedCoursId = nd.id;
+            saveCoursTree();
+            renderCoursTree();
+            renderCoursPane();
         };
         document.getElementById('btn-cours-import-pdf').onclick = () => document.getElementById('cours-pdf-input').click();
         document.getElementById('cours-pdf-input').onchange = (e) => {
@@ -3589,30 +3620,43 @@
             return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
         }
 
-        // Statut d'un jour : null | 'done' | 'urgent' | 'warn'
-        function agGetDayStatus(date) {
-            const bucket = getAgendaData()[agDateKey(date)];
-            if (!bucket || !Array.isArray(bucket.tasks) || bucket.tasks.length === 0) return null;
-            const tasks = bucket.tasks;
-            if (tasks.every(t => Boolean(t.done))) return 'done';
+        const APP_VERSION = '2.4.3';
 
+        function agIsAutoImportantTitle(title = '') {
+            return /(?:^|[^a-zA-Zà-ÿÀ-Ÿ])(?:évaluation|evaluation|ds|dst)(?=$|[^a-zA-Zà-ÿÀ-Ÿ])/i.test(String(title || ''));
+        }
+
+        function agGetDiffDaysFromToday(date) {
             const nowD = new Date();
             const todayMs = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate()).getTime();
             const dayMs = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-            const diffDays = Math.round((dayMs - todayMs) / 86400000);
+            return Math.round((dayMs - todayMs) / 86400000);
+        }
 
-            const hasUrgent = tasks.some(t => {
-                if (t.done) return false;
-                const isSoon = t.timing === 'soon' || (diffDays >= 0 && diffDays <= 3);
-                return Boolean(t.important) && isSoon;
-            });
-            return hasUrgent ? 'urgent' : 'warn';
+        function agComputeTaskTiming(date, title = '') {
+            if (agIsAutoImportantTitle(title)) return 'soon';
+            const diffDays = agGetDiffDaysFromToday(date);
+            return diffDays < 7 ? 'soon' : 'later';
+        }
+
+        // Statut d'un jour : 'empty' | 'done' | 'urgent' | 'warn' | 'later'
+        function agGetDayStatus(date) {
+            const bucket = getAgendaData()[agDateKey(date)];
+            if (!bucket || !Array.isArray(bucket.tasks) || bucket.tasks.length === 0) return 'empty';
+            const tasks = bucket.tasks;
+            if (tasks.every(t => Boolean(t.done))) return 'done';
+
+            const diffDays = agGetDiffDaysFromToday(date);
+            if (diffDays === 1) return 'urgent';
+            if (diffDays < 7) return 'warn';
+            return 'later';
         }
 
         function agBadgeHtml(status) {
             if (status === 'done') return `<span class="ag-badge done" title="Tout est fait">✓</span>`;
-            if (status === 'urgent') return `<span class="ag-badge urgent" title="Non fait, important et dans pas longtemps">!</span>`;
-            if (status === 'warn') return `<span class="ag-badge warn" title="Pas important ou important mais dans longtemps">!</span>`;
+            if (status === 'urgent') return `<span class="ag-badge urgent" title="Pour le lendemain">!</span>`;
+            if (status === 'warn') return `<span class="ag-badge warn" title="Dans moins d'une semaine">!</span>`;
+            if (status === 'later') return `<span class="ag-badge" style="background:#e2e8f0;color:#334155;border:1px solid #cbd5e1;" title="Dans plus d'une semaine">•</span>`;
             return '';
         }
 
@@ -3656,7 +3700,7 @@
                 const status = agGetDayStatus(d);
                 const tasks = (data[key] && data[key].tasks) || [];
                 const isToday = key === todayKey ? 'today' : '';
-                const stClass = status ? `status-${status}` : '';
+                const stClass = status ? `status-${status}` : 'status-empty';
                 const pills = tasks.slice(0, 3).map(t =>
                     `<div class="ag-m-pill ${t.done ? 'is-done' : ''}">${esc(t.title)}</div>`
                 ).join('');
@@ -3762,17 +3806,21 @@
                 return;
             }
 
-            listEl.innerHTML = bucket.tasks.map(t => `
+            listEl.innerHTML = bucket.tasks.map(t => {
+                const isImp = Boolean(t.important) || agIsAutoImportantTitle(t.title);
+                const autoTiming = agSelectedDate ? agComputeTaskTiming(agSelectedDate, t.title) : (t.timing || 'later');
+                return `
                 <div class="ag-task-item" data-agtid="${esc(t.id)}">
                     <div class="ag-task-left">
                         <input type="checkbox" class="ag-task-chk" ${t.done ? 'checked' : ''}>
                         <span class="ag-task-title ${t.done ? 'done-text' : ''}">${esc(t.title)}</span>
-                        ${t.important ? `<span class="ag-tag imp">Important</span>` : ''}
-                        ${t.timing === 'soon' ? `<span class="ag-tag soon">≤ 3j</span>` : `<span class="ag-tag" style="background:#e2e8f0; color:#334155;">&gt; 3j</span>`}
+                        ${isImp ? `<span class="ag-tag imp">Important</span>` : ''}
+                        ${autoTiming === 'soon' ? `<span class="ag-tag soon">&lt; 7j</span>` : `<span class="ag-tag" style="background:#e2e8f0; color:#334155;">≥ 7j</span>`}
                     </div>
                     <button type="button" class="ag-del-btn" title="Supprimer">✕</button>
                 </div>
-            `).join('');
+            `;
+            }).join('');
 
             listEl.querySelectorAll('.ag-task-item').forEach(row => {
                 const tid = row.getAttribute('data-agtid');
@@ -3872,20 +3920,21 @@
             e.preventDefault();
             if (!agSelectedDate) return;
             const titleEl = document.getElementById('ag-task-title');
-            const impEl = document.getElementById('ag-task-imp');
-            const timingEl = document.getElementById('ag-task-timing');
             const title = (titleEl.value || '').trim();
             if (!title) return;
+            const autoImp = agIsAutoImportantTitle(title);
+            const autoTiming = agComputeTaskTiming(agSelectedDate, title);
             const bucket = agEnsureBucket(agDateKey(agSelectedDate));
             bucket.tasks.push({
                 id: uid('agt'),
                 title,
-                important: Boolean(impEl.checked),
-                timing: timingEl.value || 'soon',
+                important: autoImp,
+                timing: autoTiming,
                 done: false
             });
             titleEl.value = '';
-            impEl.checked = false;
+            const impEl = document.getElementById('ag-task-imp');
+            if (impEl) impEl.checked = false;
             saveAgendaData();
             renderAgendaDayTasks();
             renderAgenda();
