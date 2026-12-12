@@ -2133,6 +2133,250 @@
             if (onCommit) onCommit();
         }
 
+        const MATH_SCI_SYMBOLS = [
+            { sym: '×', label: 'Multiplier' },
+            { sym: '·', label: 'Produit / scalaire' },
+            { sym: '÷', label: 'Diviser' },
+            { sym: '±', label: 'Plus ou moins' },
+            { sym: '≠', label: 'Différent' },
+            { sym: '≈', label: 'Environ égal' },
+            { sym: '≡', label: 'Congru / équivalent' },
+            { sym: '≤', label: 'Inférieur ou égal' },
+            { sym: '≥', label: 'Supérieur ou égal' },
+            { sym: '≪', label: 'Très inférieur' },
+            { sym: '≫', label: 'Très supérieur' },
+            { sym: '∝', label: 'Proportionnel' },
+            { sym: '∞', label: 'Infini' },
+            { sym: '√', label: 'Racine carrée' },
+            { sym: '∑', label: 'Somme' },
+            { sym: '∏', label: 'Produit' },
+            { sym: '∫', label: 'Intégrale' },
+            { sym: '∂', label: 'Dérivée partielle' },
+            { sym: '∇', label: 'Nabla / gradient' },
+            { sym: 'Δ', label: 'Delta (variation)' },
+            { sym: 'λ', label: 'Lambda' },
+            { sym: 'μ', label: 'Mu (micro)' },
+            { sym: 'ν', label: 'Nu' },
+            { sym: 'π', label: 'Pi' },
+            { sym: 'ρ', label: 'Rho (masse volumique)' },
+            { sym: 'σ', label: 'Sigma' },
+            { sym: 'τ', label: 'Tau' },
+            { sym: 'φ', label: 'Phi' },
+            { sym: 'χ', label: 'Chi' },
+            { sym: 'ψ', label: 'Psi' },
+            { sym: 'ω', label: 'Oméga min.' },
+            { sym: 'Ω', label: 'Oméga maj. (Ohm)' },
+            { sym: 'α', label: 'Alpha' },
+            { sym: 'β', label: 'Bêta' },
+            { sym: 'γ', label: 'Gamma' },
+            { sym: 'ε', label: 'Epsilon' },
+            { sym: 'θ', label: 'Thêta' },
+            { sym: '→', label: 'Flèche droite' },
+            { sym: '⇒', label: 'Implique' },
+            { sym: '⇔', label: 'Équivalent' },
+            { sym: '↦', label: 'Associe à' },
+            { sym: '∈', label: 'Appartient' },
+            { sym: '∉', label: 'N’appartient pas' },
+            { sym: '⊂', label: 'Inclus' },
+            { sym: '∪', label: 'Union' },
+            { sym: '∩', label: 'Intersection' },
+            { sym: '∅', label: 'Ensemble vide' },
+            { sym: '∀', label: 'Pour tout' },
+            { sym: '∃', label: 'Il existe' },
+            { sym: '°', label: 'Degré' },
+            { sym: '°C', label: 'Degré Celsius' },
+            { sym: 'Å', label: 'Angström' }
+        ];
+
+        function getEditorRangeOrEnd(ed) {
+            ed.focus();
+            const sel = window.getSelection();
+            let rng = null;
+            if (sel && sel.rangeCount > 0 && isRangeInsideEditor(sel.getRangeAt(0), ed)) {
+                rng = sel.getRangeAt(0).cloneRange();
+            } else if (isRangeInsideEditor(ed._savedRange, ed)) {
+                rng = ed._savedRange.cloneRange();
+            } else if (isRangeInsideEditor(savedEditorRange, ed)) {
+                rng = savedEditorRange.cloneRange();
+            }
+            return rng;
+        }
+
+        function insertHtmlAtEditorRange(ed, rng, html, onCommit) {
+            const frag = document.createRange().createContextualFragment(html);
+            const lastNode = frag.lastChild;
+            if (rng) {
+                rng.deleteContents();
+                rng.insertNode(frag);
+            } else {
+                ed.appendChild(frag);
+            }
+            if (lastNode) {
+                const after = document.createRange();
+                after.setStartAfter(lastNode);
+                after.collapse(true);
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(after);
+            }
+            saveSelectionForEditor(ed);
+            if (onCommit) onCommit();
+        }
+
+        function normalizeScientificPair(mantissaRaw, expRaw) {
+            const num = parseFloat(String(mantissaRaw).replace(',', '.'));
+            let exp = parseInt(expRaw, 10);
+            if (!Number.isFinite(num) || !Number.isInteger(exp)) return null;
+            if (num === 0) {
+                return `0 × 10<sup>0</sup>`;
+            }
+            const absVal = Math.abs(num);
+            const shift = Math.floor(Math.log10(absVal));
+            const normMantissa = num / Math.pow(10, shift);
+            // Round floating point noise to up to 10 significant digits
+            const cleanMantissa = Number(normMantissa.toPrecision(10));
+            const finalExp = exp + shift;
+            const displayMantissa = String(cleanMantissa).replace('.', ',');
+            return `${displayMantissa} × 10<sup>${finalExp}</sup>`;
+        }
+
+        function convertSciTextToken(token, strictScientific = true) {
+            const replaceMatch = (mantissa, exp) => {
+                if (strictScientific) {
+                    const normalized = normalizeScientificPair(mantissa, exp);
+                    if (normalized) return normalized;
+                }
+                return `${String(mantissa).replace('.', ',')} × 10<sup>${exp}</sup>`;
+            };
+
+            let out = token.replace(/([+-]?\d+(?:[.,]\d+)?)\s*[eE]\s*([+-]?\d+)/g, (_, m, exp) => replaceMatch(m, exp));
+            out = out.replace(/([+-]?\d+(?:[.,]\d+)?)\s*(?:[xX*×])\s*10\s*\^\s*\{?([+-]?\d+)\}?/g, (_, m, exp) => replaceMatch(m, exp));
+            out = out.replace(/(?:\s*(?:[xX*×])\s*)?10\s*\^\s*\{?([+-]?\d+)\}?/g, (_, exp) => ` × 10<sup>${exp}</sup>`);
+            return out;
+        }
+
+        function applyScientificNotationToEditor(ed, onCommit) {
+            if (!ed) return;
+            const rng = getEditorRangeOrEnd(ed);
+
+            if (rng && !rng.collapsed) {
+                const txt = rng.toString();
+                const converted = convertSciTextToken(txt, true);
+                if (converted !== txt) {
+                    insertHtmlAtEditorRange(ed, rng, converted, onCommit);
+                    return;
+                }
+            }
+
+            const sample = prompt(
+                'Notation scientifique (ex: 3e8, 1.6e-19, 250*10^2 -> normalisée en a × 10ⁿ) :',
+                '3e8'
+            );
+            if (!sample) return;
+            const html = convertSciTextToken(sample.trim(), true);
+            insertHtmlAtEditorRange(ed, rng, html, onCommit);
+        }
+
+        function openSymbolPickerModal(ed, onCommit) {
+            if (!ed) return;
+            const rng = getEditorRangeOrEnd(ed);
+
+            const existing = document.getElementById('sf-symbol-picker-modal');
+            if (existing) existing.remove();
+
+            const backdrop = document.createElement('div');
+            backdrop.id = 'sf-symbol-picker-modal';
+            backdrop.style.cssText = [
+                'position:fixed', 'inset:0', 'z-index:99999',
+                'background:rgba(15,23,42,0.55)', 'backdrop-filter:blur(2px)',
+                'display:flex', 'align-items:center', 'justify-content:center', 'padding:16px'
+            ].join(';');
+
+            const panel = document.createElement('div');
+            panel.style.cssText = [
+                'width:min(560px,96vw)', 'max-height:82vh', 'overflow:auto',
+                'background:#0f172a', 'color:#f8fafc', 'border:1px solid #334155',
+                'border-radius:12px', 'padding:16px', 'box-shadow:0 20px 50px rgba(0,0,0,0.45)',
+                'font-family:system-ui,-apple-system,sans-serif'
+            ].join(';');
+
+            const header = document.createElement('div');
+            header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;';
+
+            const title = document.createElement('div');
+            title.style.cssText = 'font-weight:700;font-size:15px;';
+            title.textContent = 'Insérer un symbole scientifique / grec';
+
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.textContent = '✕';
+            closeBtn.style.cssText = [
+                'background:#1e293b', 'color:#f8fafc', 'border:1px solid #475569',
+                'border-radius:6px', 'padding:4px 10px', 'cursor:pointer', 'font-size:13px'
+            ].join(';');
+
+            const closeModal = () => {
+                backdrop.remove();
+                document.removeEventListener('keydown', onKeyDown);
+            };
+            const onKeyDown = (ev) => {
+                if (ev.key === 'Escape') closeModal();
+            };
+            closeBtn.onclick = closeModal;
+            backdrop.addEventListener('click', (ev) => {
+                if (ev.target === backdrop) closeModal();
+            });
+            document.addEventListener('keydown', onKeyDown);
+
+            header.appendChild(title);
+            header.appendChild(closeBtn);
+            panel.appendChild(header);
+
+            const grid = document.createElement('div');
+            grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;';
+
+            MATH_SCI_SYMBOLS.forEach(({ sym, label }) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.title = `${sym} — ${label}`;
+                btn.style.cssText = [
+                    'display:flex', 'flex-direction:column', 'align-items:center', 'justify-content:center',
+                    'gap:2px', 'padding:8px 6px', 'border-radius:8px',
+                    'background:#1e293b', 'color:#f8fafc', 'border:1px solid #334155',
+                    'cursor:pointer', 'transition:background 0.12s ease,border-color 0.12s ease'
+                ].join(';');
+                btn.onmouseenter = () => {
+                    btn.style.background = '#334155';
+                    btn.style.borderColor = '#60a5fa';
+                };
+                btn.onmouseleave = () => {
+                    btn.style.background = '#1e293b';
+                    btn.style.borderColor = '#334155';
+                };
+
+                const glyph = document.createElement('span');
+                glyph.style.cssText = 'font-size:18px;font-weight:700;line-height:1.2;';
+                glyph.textContent = sym;
+
+                const desc = document.createElement('span');
+                desc.style.cssText = 'font-size:10px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;';
+                desc.textContent = label;
+
+                btn.appendChild(glyph);
+                btn.appendChild(desc);
+                btn.onclick = () => {
+                    closeModal();
+                    insertHtmlAtEditorRange(ed, rng, sym, onCommit);
+                };
+                grid.appendChild(btn);
+            });
+
+            panel.appendChild(grid);
+            backdrop.appendChild(panel);
+            document.body.appendChild(backdrop);
+        }
+
+
         document.addEventListener('keydown', (e) => {
             if (document.getElementById('present-overlay')?.classList.contains('open')) return;
             const ed = currentFocusedEditor;
@@ -2731,6 +2975,8 @@
                     <button type="button" class="lo-btn" id="lo-u"><u>U</u></button><button type="button" class="lo-btn" id="lo-s"><s>abc</s></button>
                     <button type="button" class="lo-btn" id="lo-sup" title="Exposant libre (Ctrl+Shift+P)">x<sup>n</sup></button>
                     <button type="button" class="lo-btn" id="lo-sub" title="Indice libre (Ctrl+Shift+B)">x<sub>n</sub></button>
+                    <button type="button" class="lo-btn accent" id="lo-sci" title="Notation scientifique (ex: 3e8 ou 2.5*10^-3 -> 3 × 10⁸)">10<sup>n</sup> Sci</button>
+                    <button type="button" class="lo-btn" id="lo-sym" title="Insérer un symbole mathématique / physique / grec">Ω Σ</button>
                     <span class="lo-sep"></span>
                     <label class="lo-color-box"><span>A</span><input type="color" id="lo-fg" value="#0f172a"></label>
                     <label class="lo-color-box"><span>🖍</span><input type="color" id="lo-hl" value="#fef08a"></label>
@@ -3021,6 +3267,8 @@
             host.querySelector('#lo-s').onclick = () => exec('strikeThrough');
             host.querySelector('#lo-sup').onclick = () => applySubSup(currentFocusedEditor, 'sup', activeSaveForMedia);
             host.querySelector('#lo-sub').onclick = () => applySubSup(currentFocusedEditor, 'sub', activeSaveForMedia);
+            host.querySelector('#lo-sci').onclick = () => applyScientificNotationToEditor(currentFocusedEditor, activeSaveForMedia);
+            host.querySelector('#lo-sym').onclick = () => openSymbolPickerModal(currentFocusedEditor, activeSaveForMedia);
             bindColorControls({
                 root: host.querySelector('#lo-main-fmt-bar'),
                 getEditor: () => currentFocusedEditor,
