@@ -46,6 +46,7 @@
         .sf-logo-svg { height: 42px; width: auto; display: block; flex-shrink: 0; }
         .sf-logo-svg.large { height: 56px; }
 
+        /* ONBOARDING */
         #onboarding-screen {
             min-height: 100vh;
             display: flex;
@@ -79,6 +80,19 @@
             font-family: inherit;
             outline: none;
         }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: #38bdf8;
+        }
+        .form-group input.field-invalid, .form-group textarea.field-invalid, .form-group select.field-invalid {
+            border-color: #ef4444;
+        }
+        .field-error-msg {
+            font-size: 0.78rem;
+            color: #f87171;
+            margin-top: 2px;
+            display: none;
+        }
+        .field-error-msg.visible { display: block; }
 
         .btn-primary {
             width: 100%;
@@ -91,6 +105,7 @@
             font-size: 0.95rem;
             font-weight: 600;
             cursor: pointer;
+            transition: background 0.14s ease;
         }
         .btn-primary:hover { background: var(--accent-blue-hover); }
 
@@ -574,7 +589,7 @@
             cursor: pointer;
         }
 
-        /* VRAIE INTERFACE FLOWCARDS (STYLE DOCUMENT) */
+        /* INTERFACE FLOWCARDS */
         .flowcards-studio {
             width: 100%;
             max-width: 1060px;
@@ -644,6 +659,8 @@
             border-radius: 6px;
             background: rgba(255, 255, 255, 0.85);
         }
+        .fc-rich-face sup { font-size: 0.72em; line-height: 0; position: relative; top: -0.45em; }
+        .fc-rich-face sub { font-size: 0.72em; line-height: 0; position: relative; bottom: -0.2em; }
 
         /* FlowPlan */
         .flowplan-desk { flex: 1; padding: 18px 16px 32px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
@@ -755,6 +772,8 @@
             font-family: 'Liberation Serif', Georgia, serif;
             font-size: 12.5pt;
         }
+        .qcm-doc-box sup { font-size: 0.72em; line-height: 0; position: relative; top: -0.45em; }
+        .qcm-doc-box sub { font-size: 0.72em; line-height: 0; position: relative; bottom: -0.2em; }
 
         .trimester-switcher { display: flex; gap: 8px; flex-wrap: wrap; }
         .trim-btn { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-muted); padding: 7px 14px; border-radius: 7px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
@@ -816,18 +835,21 @@
             </svg>
             <h1>StudyFlow</h1>
             <p class="subtitle">Espace vierge prêt à l'emploi.</p>
-            <form id="onboarding-form">
+            <form id="onboarding-form" novalidate>
                 <div class="form-group">
                     <label for="input-name">Prénom / Nom</label>
                     <input type="text" id="input-name" placeholder="Ex : Eden" required>
+                    <span class="field-error-msg" id="err-name">Veuillez renseigner ce champ.</span>
                 </div>
                 <div class="form-group">
                     <label for="input-class">Classe</label>
                     <input type="text" id="input-class" placeholder="Ex : Première Générale" required>
+                    <span class="field-error-msg" id="err-class">Veuillez renseigner ce champ.</span>
                 </div>
                 <div class="form-group">
                     <label for="input-school">Établissement</label>
                     <input type="text" id="input-school" placeholder="Ex : Lycée" required>
+                    <span class="field-error-msg" id="err-school">Veuillez renseigner ce champ.</span>
                 </div>
                 <div class="form-group">
                     <label for="input-motivation">Phrase de motivation</label>
@@ -1058,8 +1080,8 @@
                             <button type="button" class="lo-btn" data-qcmcmd="italic"><em>I</em></button>
                             <button type="button" class="lo-btn" data-qcmcmd="underline"><u>U</u></button>
                             <button type="button" class="lo-btn" data-qcmcmd="strikeThrough"><s>S</s></button>
-                            <button type="button" class="lo-btn" data-qcmcmd="sup">x<sup>2</sup></button>
-                            <button type="button" class="lo-btn" data-qcmcmd="sub">x<sub>2</sub></button>
+                            <button type="button" class="lo-btn" data-qcmcmd="sup" title="Exposant libre (Ctrl+Shift+P)">x<sup>n</sup></button>
+                            <button type="button" class="lo-btn" data-qcmcmd="sub" title="Indice libre (Ctrl+Shift+B)">x<sub>n</sub></button>
                             <label class="lo-color-box"><span>A</span><input type="color" id="qcm-fg" value="#0f172a"></label>
                             <label class="lo-color-box"><span>🖍</span><input type="color" id="qcm-hl" value="#fef08a"></label>
                             <button type="button" class="lo-btn" id="qcm-ins-img">🖼 Image</button>
@@ -1468,7 +1490,7 @@
             }
         }
 
-        /* MOTEUR FIABLE DE COULEUR & SURLIGNAGE */
+        /* MOTEUR DE COULEUR & SURLIGNAGE */
         let savedEditorRange = null;
 
         function isRangeInsideEditor(rng, ed) {
@@ -1870,6 +1892,7 @@
             return null;
         }
 
+        /* EXPOSANT & INDICE LIBRES PARTOUT */
         function applySubSup(ed, tagName, onCommit) {
             if (!ed) return;
             ed.focus();
@@ -1885,10 +1908,6 @@
             }
 
             const el = document.createElement(tagName);
-            const isSup = tagName === 'sup';
-            el.style.verticalAlign = isSup ? 'super' : 'sub';
-            el.style.fontSize = '0.72em';
-            el.style.lineHeight = '0';
 
             if (rng && !rng.collapsed) {
                 const frag = rng.extractContents();
@@ -1901,31 +1920,47 @@
                 sel.removeAllRanges();
                 sel.addRange(after);
             } else {
-                const txtNode = document.createTextNode('\u200B');
-                el.appendChild(txtNode);
+                const customText = prompt(
+                    tagName === 'sup' ? 'Texte en exposant :' : 'Texte en indice :',
+                    'n'
+                );
+                if (customText === null || customText === '') return;
 
-                const afterSpan = document.createElement('span');
-                afterSpan.textContent = '\u200B';
+                const txtNode = document.createTextNode(customText);
+                el.appendChild(txtNode);
 
                 if (rng) {
                     rng.deleteContents();
-                    rng.insertNode(afterSpan);
                     rng.insertNode(el);
                 } else {
-                    ed.append(el, afterSpan);
+                    ed.appendChild(el);
                 }
 
-                const inside = document.createRange();
-                inside.setStart(txtNode, 1);
-                inside.collapse(true);
+                const after = document.createRange();
+                after.setStartAfter(el);
+                after.collapse(true);
                 sel.removeAllRanges();
-                sel.addRange(inside);
+                sel.addRange(after);
             }
 
             saveSelectionForEditor(ed);
             if (onCommit) onCommit();
         }
-        }
+
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('present-overlay')?.classList.contains('open')) return;
+            const ed = currentFocusedEditor;
+            if (!ed || !ed.isContentEditable) return;
+            const mod = e.ctrlKey || e.metaKey;
+            if (mod && e.shiftKey && e.key.toLowerCase() === 'p') {
+                e.preventDefault();
+                applySubSup(ed, 'sup', activeSaveForMedia || (() => {}));
+            } else if (mod && e.shiftKey && e.key.toLowerCase() === 'b') {
+                e.preventDefault();
+                applySubSup(ed, 'sub', activeSaveForMedia || (() => {}));
+            }
+        });
+
         function getActiveTable(ed) {
             if (!ed) return null;
             const sel = window.getSelection();
@@ -1964,7 +1999,7 @@
             if (shapeType === 'circle') return `<svg viewBox="0 0 120 80"><ellipse cx="60" cy="40" rx="52" ry="32" fill="${fillHex}" stroke="${strokeHex}" stroke-width="3"/></svg>`;
             if (shapeType === 'triangle') return `<svg viewBox="0 0 120 80"><polygon points="60,8 112,72 8,72" fill="${fillHex}" stroke="${strokeHex}" stroke-width="3"/></svg>`;
             if (shapeType === 'diamond') return `<svg viewBox="0 0 120 80"><polygon points="60,6 114,40 60,74 6,40" fill="${fillHex}" stroke="${strokeHex}" stroke-width="3"/></svg>`;
-            if (shapeType === 'arrow') return `<svg viewBox="0 0 120 80"><line x1="10" y1="40" x2="96" y2="40" stroke="${strokeHex}" stroke-width="4"/><polygon points="94,24 114,40 94,56" fill="${strokeHex}" stroke="${strokeHex}" stroke-width="2"/></svg>`;
+            if (shapeType === 'arrow') return `<svg viewBox="0 0 120 80"><line x1="10" y1="40" x2="96" y2="40" stroke="${strokeHex}" stroke-width="4"/><polygon points="94,24 114,40 94,56" fill="${strokeHex}" stroke-width="2"/></svg>`;
             return `<svg viewBox="0 0 120 80"><rect x="8" y="10" width="104" height="60" rx="4" fill="${fillHex}" stroke="${strokeHex}" stroke-width="3"/></svg>`;
         }
 
@@ -2063,7 +2098,7 @@
                         <svg class="flowplan-svg-layer" id="fp-svg" viewBox="0 0 920 560"></svg>
                     </div>
                     <div class="flowplan-hint-bar">
-                        <span>Cliquer-glisser pour tracer • Double-cliquer pour ajouter/modifier une étiquette.</span>
+                        <span>Cliquer-glisser pour tracer • Double-cliquer pour ajouter/modifier une étiquette (ex: x^2, H_2O).</span>
                         <span id="fp-count-lbl">${plan.items.length} élément(s)</span>
                     </div>
                 </div>
@@ -2073,11 +2108,12 @@
             function formatSvgTspanText(textEl, rawText, x, y, fontSize, fill) {
                 textEl.textContent = ''; textEl.setAttribute('x', x); textEl.setAttribute('y', y); textEl.setAttribute('fill', fill || '#0f172a');
                 textEl.setAttribute('font-size', fontSize || 15); textEl.setAttribute('font-family', 'Inter, Liberation Sans, sans-serif'); textEl.setAttribute('font-weight', '600');
-                String(rawText || '').split(/(\^[+-]?[a-zA-Z0-9]+|_[a-zA-Z0-9]+)/g).forEach(tok => {
+                String(rawText || '').split(/(\^\{[^}]+\}|_\{[^}]+\}|\^[+-]?[a-zA-Z0-9]+|_[a-zA-Z0-9]+)/g).forEach(tok => {
                     if (!tok) return;
                     if (tok.startsWith('^') || tok.startsWith('_')) {
                         const isSup = tok.startsWith('^');
-                        const ts = makeSvgEl('tspan', { dy: isSup ? '-5' : '4', 'font-size': Math.round((fontSize || 15) * 0.72) }); ts.textContent = tok.slice(1);
+                        const inner = tok.slice(1).replace(/^\{|\}$/g, '');
+                        const ts = makeSvgEl('tspan', { dy: isSup ? '-5' : '4', 'font-size': Math.round((fontSize || 15) * 0.72) }); ts.textContent = inner;
                         const reset = makeSvgEl('tspan', { dy: isSup ? '5' : '-4' }); reset.textContent = '\u200B';
                         textEl.append(ts, reset);
                     } else { const ts = makeSvgEl('tspan'); ts.textContent = tok; textEl.appendChild(ts); }
@@ -2175,7 +2211,7 @@
                 const strokeWidth = parseFloat(host.querySelector('#fp-stroke-w')?.value || '2.5') || 2.5;
                 if (fpTool === 'select') { const hg = ev.target.closest ? ev.target.closest('g[data-fpid]') : null; fpSelectedId = hg ? hg.getAttribute('data-fpid') : null; draggingItem = plan.items.find(x => x.id === fpSelectedId) || null; lastDragPt = pt; return; }
                 if (fpTool === 'eraser') { const hg = ev.target.closest ? ev.target.closest('g[data-fpid]') : null; if (hg) { plan.items = plan.items.filter(x => x.id !== hg.getAttribute('data-fpid')); if (onSave) onSave(); renderSvgScene(); } return; }
-                if (fpTool === 'text') { const txt = prompt('Texte :', 'A'); if (txt && txt.trim()) { plan.items.push({ id: uid('fp'), kind: 'text', x1: pt.x, y1: pt.y, stroke, label: txt.trim() }); if (onSave) onSave(); renderSvgScene(); } return; }
+                if (fpTool === 'text') { const txt = prompt('Texte (exposant: x^2 ou x^{n+1}, indice: u_n ou u_{n+1}) :', 'A'); if (txt && txt.trim()) { plan.items.push({ id: uid('fp'), kind: 'text', x1: pt.x, y1: pt.y, stroke, label: txt.trim() }); if (onSave) onSave(); renderSvgScene(); } return; }
                 if (fpTool === 'sci') { plan.items.push({ id: uid('fp'), kind: 'sci', preset: host.querySelector('#fp-sci-preset')?.value || 'axes', x1: pt.x, y1: pt.y, stroke, fill, strokeWidth, label: '' }); if (onSave) onSave(); renderSvgScene(); return; }
                 if (fpTool === 'pen') { activeDraft = { id: uid('fp'), kind: 'pen', points: [pt], stroke, strokeWidth }; plan.items.push(activeDraft); renderSvgScene(); return; }
                 activeDraft = { id: uid('fp'), kind: fpTool, x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y, stroke, fill, strokeWidth, label: '' };
@@ -2201,7 +2237,7 @@
             svg.addEventListener('dblclick', (ev) => {
                 const hg = ev.target.closest ? ev.target.closest('g[data-fpid]') : null; if (!hg) return;
                 const item = plan.items.find(x => x.id === hg.getAttribute('data-fpid')); if (!item || item.kind === 'pen') return;
-                const nextLbl = prompt('Texte / légende :', item.label || '');
+                const nextLbl = prompt('Texte / légende (exposant: ^n, indice: _n) :', item.label || '');
                 if (nextLbl !== null) { item.label = nextLbl.trim(); if (onSave) onSave(); renderSvgScene(); }
             });
             host.querySelectorAll('[data-fptool]').forEach(btn => {
@@ -2236,7 +2272,7 @@
             renderSvgScene();
         }
 
-        /* VRAIE INTERFACE FLOWCARDS (ÉDITION TYPE DOCUMENT POUR CHAQUE CARTE) */
+        /* INTERFACE FLOWCARDS */
         function renderFlowCardsStudio(host, doc, onSave, onSidebarUpdate) {
             ensureDocStructure(doc);
             if (!doc.flashcards.length) doc.flashcards.push(ensureCard({ q: '<p><br></p>', a: '<p><br></p>' }));
@@ -2262,8 +2298,8 @@
                     <button type="button" class="lo-btn" data-fccmd="italic"><em>I</em></button>
                     <button type="button" class="lo-btn" data-fccmd="underline"><u>U</u></button>
                     <button type="button" class="lo-btn" data-fccmd="strikeThrough"><s>S</s></button>
-                    <button type="button" class="lo-btn" id="fc-sup">x<sup>2</sup></button>
-                    <button type="button" class="lo-btn" id="fc-sub">x<sub>2</sub></button>
+                    <button type="button" class="lo-btn" id="fc-sup" title="Exposant libre (Ctrl+Shift+P)">x<sup>n</sup></button>
+                    <button type="button" class="lo-btn" id="fc-sub" title="Indice libre (Ctrl+Shift+B)">x<sub>n</sub></button>
                     <span class="lo-sep"></span>
                     <label class="lo-color-box"><span>A</span><input type="color" id="fc-txt-col" value="#0f172a"></label>
                     <label class="lo-color-box"><span>🖍</span><input type="color" id="fc-hl-col" value="#fef08a"></label>
@@ -2507,7 +2543,8 @@
                     <span class="lo-sep"></span>
                     <button type="button" class="lo-btn" id="lo-b"><strong>B</strong></button><button type="button" class="lo-btn" id="lo-i"><em>I</em></button>
                     <button type="button" class="lo-btn" id="lo-u"><u>U</u></button><button type="button" class="lo-btn" id="lo-s"><s>abc</s></button>
-                    <button type="button" class="lo-btn" id="lo-sup">x<sup>2</sup></button><button type="button" class="lo-btn" id="lo-sub">x<sub>2</sub></button>
+                    <button type="button" class="lo-btn" id="lo-sup" title="Exposant libre (Ctrl+Shift+P)">x<sup>n</sup></button>
+                    <button type="button" class="lo-btn" id="lo-sub" title="Indice libre (Ctrl+Shift+B)">x<sub>n</sub></button>
                     <span class="lo-sep"></span>
                     <label class="lo-color-box"><span>A</span><input type="color" id="lo-fg" value="#0f172a"></label>
                     <label class="lo-color-box"><span>🖍</span><input type="color" id="lo-hl" value="#fef08a"></label>
@@ -3437,22 +3474,73 @@
             document.getElementById('onboarding-screen').style.display = 'none'; document.getElementById('app-screen').style.display = 'flex';
             renderCoursTree(); renderCoursPane(); renderFlowNotesPane(); renderEdt(); renderReviser(); renderSuivi();
         }
-        document.getElementById('onboarding-form').onsubmit = (e) => {
-            e.preventDefault(); const name = (document.getElementById('input-name').value || '').trim(); if (!name) return;
-            const p = { name, userClass: (document.getElementById('input-class').value || '').trim(), school: (document.getElementById('input-school').value || '').trim(), motivation: (document.getElementById('input-motivation').value || '').trim() };
-            writeProf(p); showApp(p);
-        };
+
+        function validateOnboardingFields() {
+            const fields = [
+                { el: document.getElementById('input-name'), err: document.getElementById('err-name') },
+                { el: document.getElementById('input-class'), err: document.getElementById('err-class') },
+                { el: document.getElementById('input-school'), err: document.getElementById('err-school') }
+            ];
+            let firstInvalid = null;
+            fields.forEach(({ el, err }) => {
+                const empty = !(el.value || '').trim();
+                el.classList.toggle('field-invalid', empty);
+                if (err) err.classList.toggle('visible', empty);
+                if (empty && !firstInvalid) firstInvalid = el;
+            });
+            return firstInvalid;
+        }
+
+        ['input-name', 'input-class', 'input-school'].forEach((id) => {
+            const el = document.getElementById(id);
+            el.addEventListener('input', () => {
+                if ((el.value || '').trim()) {
+                    el.classList.remove('field-invalid');
+                    const errId = id.replace('input-', 'err-');
+                    document.getElementById(errId)?.classList.remove('visible');
+                }
+            });
+        });
+
         document.getElementById('btn-edit-prof').onclick = () => {
-            const p = readProf() || {};
-            document.getElementById('input-name').value = p.name || ''; document.getElementById('input-class').value = p.userClass || '';
-            document.getElementById('input-school').value = p.school || ''; document.getElementById('input-motivation').value = p.motivation || '';
-            document.getElementById('app-screen').style.display = 'none'; document.getElementById('onboarding-screen').style.display = 'flex';
+            const c = readProf() || {};
+            document.getElementById('input-name').value = c.name || '';
+            document.getElementById('input-class').value = c.userClass || '';
+            document.getElementById('input-school').value = c.school || '';
+            document.getElementById('input-motivation').value = c.motivation || '';
+            ['input-name', 'input-class', 'input-school'].forEach((id) => {
+                document.getElementById(id).classList.remove('field-invalid');
+                document.getElementById(id.replace('input-', 'err-'))?.classList.remove('visible');
+            });
+            document.getElementById('app-screen').style.display = 'none';
+            document.getElementById('onboarding-screen').style.display = 'flex';
         };
+        document.getElementById('onboarding-form').onsubmit = (e) => {
+            e.preventDefault();
+            const firstInvalid = validateOnboardingFields();
+            if (firstInvalid) {
+                firstInvalid.focus();
+                return;
+            }
+            const name = document.getElementById('input-name').value.trim();
+            const userClass = document.getElementById('input-class').value.trim();
+            const school = document.getElementById('input-school').value.trim();
+            const motivation = document.getElementById('input-motivation').value.trim();
+            writeProf({ name, userClass, school, motivation });
+            showApp({ name, userClass, school, motivation });
+        };
+
         document.querySelectorAll('.tab-btn').forEach(b => { b.onclick = () => switchTab(b.getAttribute('data-tab')); });
 
-        applyTheme(parseJ(getS(KEYS.THEME), DEFAULT_THEME)); updSess(); updTimer();
-        const savedCode = getSyncCode(); if (savedCode) { const inp = document.getElementById('sync-code-input'); if (inp) inp.value = savedCode; startRealtimeSync(savedCode); }
-        const initP = readProf(); if (initP?.name) showApp(initP);
+        (function init() {
+            applyTheme(parseJ(getS(KEYS.THEME), DEFAULT_THEME));
+            updSess(); updTimer();
+            const savedSyncCode = getSyncCode();
+            if (savedSyncCode) startRealtimeSync(savedSyncCode);
+            else setSyncStatus('Non activée');
+            const p = readProf();
+            if (p?.name) showApp(p);
+        })();
     </script>
 </body>
 </html>
