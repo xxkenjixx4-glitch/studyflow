@@ -1058,8 +1058,8 @@
                             <button type="button" class="lo-btn" data-qcmcmd="italic"><em>I</em></button>
                             <button type="button" class="lo-btn" data-qcmcmd="underline"><u>U</u></button>
                             <button type="button" class="lo-btn" data-qcmcmd="strikeThrough"><s>S</s></button>
-                            <button type="button" class="lo-btn" data-qcmcmd="sup">x<sup>n</sup></button>
-                            <button type="button" class="lo-btn" data-qcmcmd="sub">x<sub>n</sub></button>
+                            <button type="button" class="lo-btn" data-qcmcmd="sup">x<sup>2</sup></button>
+                            <button type="button" class="lo-btn" data-qcmcmd="sub">x<sub>2</sub></button>
                             <label class="lo-color-box"><span>A</span><input type="color" id="qcm-fg" value="#0f172a"></label>
                             <label class="lo-color-box"><span>🖍</span><input type="color" id="qcm-hl" value="#fef08a"></label>
                             <button type="button" class="lo-btn" id="qcm-ins-img">🖼 Image</button>
@@ -1471,19 +1471,31 @@
         /* MOTEUR FIABLE DE COULEUR & SURLIGNAGE */
         let savedEditorRange = null;
 
+        function isRangeInsideEditor(rng, ed) {
+            if (!rng || !ed) return false;
+            try {
+                return ed.contains(rng.startContainer) && ed.contains(rng.endContainer);
+            } catch {
+                return false;
+            }
+        }
+
         function saveSelectionForEditor(ed) {
             if (!ed) return;
             const sel = window.getSelection();
             if (sel && sel.rangeCount > 0) {
                 const r = sel.getRangeAt(0);
-                if (ed.contains(r.startContainer) && ed.contains(r.endContainer)) {
-                    savedEditorRange = r.cloneRange();
+                if (isRangeInsideEditor(r, ed)) {
+                    const cloned = r.cloneRange();
+                    savedEditorRange = cloned;
+                    ed._savedRange = cloned;
                 }
             }
         }
 
         document.addEventListener('selectionchange', () => {
-            if (currentFocusedEditor) {
+            const ae = document.activeElement;
+            if (currentFocusedEditor && ae && currentFocusedEditor.contains(ae)) {
                 saveSelectionForEditor(currentFocusedEditor);
             }
         });
@@ -1497,8 +1509,8 @@
                     const nr = document.createRange();
                     nr.selectNodeContents(node);
                     const overlaps =
-                        range.compareBoundaryPoints(Range.END_TO_START, nr) > 0 &&
-                        range.compareBoundaryPoints(Range.START_TO_END, nr) < 0;
+                        range.compareBoundaryPoints(Range.END_TO_START, nr) < 0 &&
+                        range.compareBoundaryPoints(Range.START_TO_END, nr) > 0;
                     return overlaps ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
                 }
             });
@@ -1507,22 +1519,41 @@
             return out;
         }
 
+        function clearExistingStyleProp(spanEl, propName) {
+            if (!spanEl || spanEl.tagName !== 'SPAN') return;
+            if (propName === 'color') {
+                spanEl.style.color = '';
+                spanEl.removeAttribute('color');
+            } else if (propName === 'backgroundColor') {
+                spanEl.style.backgroundColor = '';
+                spanEl.style.background = '';
+            }
+            const styleAttr = (spanEl.getAttribute('style') || '').trim();
+            if (!styleAttr || styleAttr === ';') {
+                spanEl.removeAttribute('style');
+            }
+        }
+
         function applyColorStyleToEditor(ed, propName, colorHex, onCommit) {
             if (!ed || !colorHex) return;
-            ed.focus();
 
             const sel = window.getSelection();
             let rng = null;
 
             if (sel && sel.rangeCount > 0) {
                 const cur = sel.getRangeAt(0);
-                if (ed.contains(cur.startContainer) && ed.contains(cur.endContainer)) {
+                if (isRangeInsideEditor(cur, ed)) {
                     rng = cur.cloneRange();
                 }
             }
-            if (!rng && savedEditorRange && ed.contains(savedEditorRange.startContainer) && ed.contains(savedEditorRange.endContainer)) {
+            if (!rng && isRangeInsideEditor(ed._savedRange, ed)) {
+                rng = ed._savedRange.cloneRange();
+            }
+            if (!rng && isRangeInsideEditor(savedEditorRange, ed)) {
                 rng = savedEditorRange.cloneRange();
             }
+
+            ed.focus();
 
             if (!rng || rng.collapsed) {
                 const span = document.createElement('span');
@@ -1530,6 +1561,7 @@
                 span.textContent = '\u200B';
 
                 if (rng) {
+                    rng.deleteContents();
                     rng.insertNode(span);
                 } else {
                     ed.appendChild(span);
@@ -1541,6 +1573,7 @@
                 sel.removeAllRanges();
                 sel.addRange(caret);
                 savedEditorRange = caret.cloneRange();
+                ed._savedRange = caret.cloneRange();
                 if (onCommit) onCommit();
                 return;
             }
@@ -1553,8 +1586,8 @@
             textNodes.forEach((tn) => {
                 let start = 0;
                 let end = tn.nodeValue.length;
-                if (tn === rng.startContainer) start = Math.max(0, Math.min(end, rng.startOffset));
-                if (tn === rng.endContainer) end = Math.max(start, Math.min(tn.nodeValue.length, rng.endOffset));
+                if (tn === rng.startContainer) start = rng.startOffset;
+                if (tn === rng.endContainer) end = rng.endOffset;
                 if (end <= start) return;
 
                 let target = tn;
@@ -1563,6 +1596,14 @@
                 }
                 if (start > 0) {
                     target = target.splitText(start);
+                }
+
+                let parent = target.parentElement;
+                while (parent && parent !== ed) {
+                    if (parent.tagName === 'SPAN') {
+                        clearExistingStyleProp(parent, propName);
+                    }
+                    parent = parent.parentElement;
                 }
 
                 const span = document.createElement('span');
@@ -1582,6 +1623,7 @@
                 sel.removeAllRanges();
                 sel.addRange(nextRange);
                 savedEditorRange = nextRange.cloneRange();
+                ed._savedRange = nextRange.cloneRange();
             }
 
             if (onCommit) onCommit();
@@ -1604,17 +1646,21 @@
             const hlInput = hlSelector ? root.querySelector(hlSelector) : null;
 
             if (fgInput) {
-                fgInput.addEventListener('input', (e) => {
+                const applyFg = (e) => {
                     const ed = getEditor();
                     if (ed) applyColorStyleToEditor(ed, 'color', e.target.value, onCommit);
-                });
+                };
+                fgInput.addEventListener('input', applyFg);
+                fgInput.addEventListener('change', applyFg);
             }
 
             if (hlInput) {
-                hlInput.addEventListener('input', (e) => {
+                const applyHl = (e) => {
                     const ed = getEditor();
                     if (ed) applyColorStyleToEditor(ed, 'backgroundColor', e.target.value, onCommit);
-                });
+                };
+                hlInput.addEventListener('input', applyHl);
+                hlInput.addEventListener('change', applyHl);
             }
         }
 
@@ -1824,60 +1870,28 @@
             return null;
         }
 
-        /* EXPOSANTS & INDICES LIBRES (N'IMPORTE QUEL CARACTÈRE / EXPRESSION) */
         function applySubSup(ed, tagName, onCommit) {
             if (!ed) return;
             ed.focus();
             const sel = window.getSelection();
-            let rng = null;
-
-            if (sel && sel.rangeCount > 0) {
-                const cur = sel.getRangeAt(0);
-                if (ed.contains(cur.startContainer) && ed.contains(cur.endContainer)) {
-                    rng = cur.cloneRange();
+            if (sel && sel.rangeCount > 0 && ed.contains(sel.anchorNode)) {
+                const rng = sel.getRangeAt(0);
+                if (!rng.collapsed) {
+                    const frag = rng.extractContents();
+                    const el = document.createElement(tagName);
+                    el.appendChild(frag);
+                    rng.insertNode(el);
+                    rng.setStartAfter(el);
+                    rng.collapse(true);
+                    sel.removeAllRanges();
+                    sel.addRange(rng);
+                    if (onCommit) onCommit();
+                    return;
                 }
             }
-            if (!rng && savedEditorRange && ed.contains(savedEditorRange.startContainer) && ed.contains(savedEditorRange.endContainer)) {
-                rng = savedEditorRange.cloneRange();
-            }
-
-            if (rng && !rng.collapsed) {
-                const frag = rng.extractContents();
-                const el = document.createElement(tagName);
-                el.appendChild(frag);
-                rng.insertNode(el);
-                rng.setStartAfter(el);
-                rng.collapse(true);
-                sel.removeAllRanges();
-                sel.addRange(rng);
-                savedEditorRange = rng.cloneRange();
-                if (onCommit) onCommit();
-                return;
-            }
-
-            const kindLabel = tagName === 'sup' ? 'exposant' : 'indice';
-            const inputVal = prompt(
-                `Valeur de l'${kindLabel} (ex: n, -3, k+1, 2n, 0, eq) :`,
-                tagName === 'sup' ? 'n' : 'n'
-            );
-            if (inputVal === null || inputVal === '') return;
-
-            const el = document.createElement(tagName);
-            el.textContent = inputVal;
-
-            if (rng) {
-                rng.insertNode(el);
-                rng.setStartAfter(el);
-                rng.collapse(true);
-                sel.removeAllRanges();
-                sel.addRange(rng);
-                savedEditorRange = rng.cloneRange();
-            } else {
-                ed.appendChild(el);
-            }
+            document.execCommand('insertText', false, tagName === 'sup' ? '²' : '₂');
             if (onCommit) onCommit();
         }
-
         function getActiveTable(ed) {
             if (!ed) return null;
             const sel = window.getSelection();
@@ -2214,8 +2228,8 @@
                     <button type="button" class="lo-btn" data-fccmd="italic"><em>I</em></button>
                     <button type="button" class="lo-btn" data-fccmd="underline"><u>U</u></button>
                     <button type="button" class="lo-btn" data-fccmd="strikeThrough"><s>S</s></button>
-                    <button type="button" class="lo-btn" id="fc-sup">x<sup>n</sup></button>
-                    <button type="button" class="lo-btn" id="fc-sub">x<sub>n</sub></button>
+                    <button type="button" class="lo-btn" id="fc-sup">x<sup>2</sup></button>
+                    <button type="button" class="lo-btn" id="fc-sub">x<sub>2</sub></button>
                     <span class="lo-sep"></span>
                     <label class="lo-color-box"><span>A</span><input type="color" id="fc-txt-col" value="#0f172a"></label>
                     <label class="lo-color-box"><span>🖍</span><input type="color" id="fc-hl-col" value="#fef08a"></label>
@@ -2273,6 +2287,7 @@
                     currentFocusedEditor = ed;
                     saveSelectionForEditor(ed);
                 });
+                ed.addEventListener('mousedown', () => saveSelectionForEditor(ed));
                 ed.addEventListener('keyup', () => saveSelectionForEditor(ed));
                 ed.addEventListener('mouseup', () => saveSelectionForEditor(ed));
                 ed.addEventListener('input', () => {
@@ -2458,7 +2473,7 @@
                     <span class="lo-sep"></span>
                     <button type="button" class="lo-btn" id="lo-b"><strong>B</strong></button><button type="button" class="lo-btn" id="lo-i"><em>I</em></button>
                     <button type="button" class="lo-btn" id="lo-u"><u>U</u></button><button type="button" class="lo-btn" id="lo-s"><s>abc</s></button>
-                    <button type="button" class="lo-btn" id="lo-sup">x<sup>n</sup></button><button type="button" class="lo-btn" id="lo-sub">x<sub>n</sub></button>
+                    <button type="button" class="lo-btn" id="lo-sup">x<sup>2</sup></button><button type="button" class="lo-btn" id="lo-sub">x<sub>2</sub></button>
                     <span class="lo-sep"></span>
                     <label class="lo-color-box"><span>A</span><input type="color" id="lo-fg" value="#0f172a"></label>
                     <label class="lo-color-box"><span>🖍</span><input type="color" id="lo-hl" value="#fef08a"></label>
@@ -2517,6 +2532,7 @@
                     activeSaveForMedia = commitLeaf;
                     saveSelectionForEditor(ed);
                 });
+                ed.addEventListener('mousedown', () => saveSelectionForEditor(ed));
                 ed.addEventListener('keyup', () => saveSelectionForEditor(ed));
                 ed.addEventListener('mouseup', () => saveSelectionForEditor(ed));
                 ed.addEventListener('input', () => {
@@ -3030,6 +3046,7 @@
                 activeSaveForMedia = () => {};
                 saveSelectionForEditor(box);
             });
+            box.addEventListener('mousedown', () => saveSelectionForEditor(box));
             box.addEventListener('keyup', () => saveSelectionForEditor(box));
             box.addEventListener('mouseup', () => saveSelectionForEditor(box));
         });
@@ -3052,8 +3069,7 @@
         });
         document.getElementById('qcm-ins-img').onclick = () => { if (activeQcmEditorBox) { currentFocusedEditor = activeQcmEditorBox; document.getElementById('inline-img-file-input').click(); } };
 
-        /* DÉDUPLICATION DES CARTES POUR ÉVITER LES DOUBLONS DANS LES SOUS-DOSSIERS */
-        function collectCards(nodes, ancestorFolderIds = [], folderPathNames = [], out = [], seenCardIds = new Set()) {
+        function collectCards(nodes, ancestorFolderIds = [], folderPathNames = [], out = []) {
             for (const n of (nodes || [])) {
                 const isFolder = n.type === 'folder';
                 const nextIds = isFolder ? [...ancestorFolderIds, n.id] : ancestorFolderIds;
@@ -3061,10 +3077,7 @@
                 if (Array.isArray(n.flashcards)) {
                     n.flashcards.forEach((fc, i) => {
                         const c = ensureCard(fc);
-                        const uniqueKey = `cours:${n.id}:${c.id || i}`;
-                        if (seenCardIds.has(uniqueKey)) return;
                         if (htmlToPlain(c.q) && htmlToPlain(c.a)) {
-                            seenCardIds.add(uniqueKey);
                             out.push({
                                 id: c.id || `${n.id}_${i}`, docObj: n, cardIdx: i, saveFn: saveCoursTree,
                                 title: n.title, folderIds: nextIds, folderLabel: nextNames.join(' / ') || 'Sans dossier',
@@ -3073,28 +3086,22 @@
                         }
                     });
                 }
-                if (n.children?.length) collectCards(n.children, nextIds, nextNames, out, seenCardIds);
+                if (n.children?.length) collectCards(n.children, nextIds, nextNames, out);
             }
-            if (ancestorFolderIds.length === 0) {
-                getFnDocs().forEach(d => {
-                    (d.flashcards || []).forEach((fc, i) => {
-                        const c = ensureCard(fc);
-                        const uniqueKey = `fn:${d.id}:${c.id || i}`;
-                        if (seenCardIds.has(uniqueKey)) return;
-                        if (htmlToPlain(c.q) && htmlToPlain(c.a)) {
-                            seenCardIds.add(uniqueKey);
-                            out.push({
-                                id: c.id || `${d.id}_${i}`, docObj: d, cardIdx: i, saveFn: saveFnDocs,
-                                title: d.title, folderIds: ['__FLOWNOTES__'], folderLabel: 'FlowNotes',
-                                q: c.q, a: c.a, style: c.style
-                            });
-                        }
-                    });
+            getFnDocs().forEach(d => {
+                (d.flashcards || []).forEach((fc, i) => {
+                    const c = ensureCard(fc);
+                    if (htmlToPlain(c.q) && htmlToPlain(c.a)) {
+                        out.push({
+                            id: c.id || `${d.id}_${i}`, docObj: d, cardIdx: i, saveFn: saveFnDocs,
+                            title: d.title, folderIds: ['__FLOWNOTES__'], folderLabel: 'FlowNotes',
+                            q: c.q, a: c.a, style: c.style
+                        });
+                    }
                 });
-            }
+            });
             return out;
         }
-
         const getQcms = () => parseJ(getS(KEYS.QCM), []);
         const saveQcms = (l) => setS(KEYS.QCM, l);
         const getRatings = () => parseJ(getS(KEYS.RATINGS), {});
