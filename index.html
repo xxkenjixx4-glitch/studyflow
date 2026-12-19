@@ -28,6 +28,7 @@
             --accent-amber: #784912;
             --text-main: #e2e8f0;
             --text-muted: #94a3b8;
+            --tree-arrow-color: #94a3b8;
             --border-color: #263042;
             --font-display: 'Fraunces', 'Space Grotesk', Georgia, serif;
             --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
@@ -253,10 +254,10 @@
         .tree-children { margin-left: 14px; padding-left: 7px; border-left: 1px dashed var(--border-color); display: flex; flex-direction: column; gap: 2px; }
 
         .tree-toggle-btn {
-            width: 18px; height: 18px; border: none; background: transparent; color: var(--text-muted);
+            width: 18px; height: 18px; border: none; background: transparent; color: var(--tree-arrow-color, var(--text-muted));
             font-size: 0.75rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; flex-shrink: 0;
         }
-        .tree-toggle-btn:hover { background: rgba(255, 255, 255, 0.08); color: var(--text-main); }
+        .tree-toggle-btn:hover { background: rgba(255, 255, 255, 0.08); opacity: 0.9; }
         .tree-toggle-spacer { width: 18px; flex-shrink: 0; }
         .node-icon-svg { width: 18px; height: 18px; flex-shrink: 0; display: block; }
         .node-color-picker { width: 18px; height: 18px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 4px; padding: 0; background: transparent; cursor: pointer; flex-shrink: 0; }
@@ -1369,7 +1370,14 @@
                         </div>
                     </div>
                     <div class="settings-card">
-                        <h3>Couleurs de l'interface</h3>
+                        <h3>Couleurs de l'interface & Dossiers</h3>
+                        <div class="form-group" style="margin-bottom:4px;">
+                            <label for="folder-style-select">Style des dossiers (les couleurs de chaque dossier restent actives)</label>
+                            <select id="folder-style-select">
+                                <option value="transparent">Transparent</option>
+                                <option value="solid">Plein</option>
+                            </select>
+                        </div>
                         <div id="theme-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:7px;">
                             <label class="lo-color-box" style="justify-content:space-between;"><span>Fond principal</span><input type="color" data-var="--bg-main" value="#0b0e14"></label>
                             <label class="lo-color-box" style="justify-content:space-between;"><span>Menu 1</span><input type="color" data-var="--bg-menu-1" value="#131822"></label>
@@ -1386,9 +1394,10 @@
                             <label class="lo-color-box" style="justify-content:space-between;"><span>Pause</span><input type="color" data-var="--accent-amber" value="#784912"></label>
                             <label class="lo-color-box" style="justify-content:space-between;"><span>Texte</span><input type="color" data-var="--text-main" value="#e2e8f0"></label>
                             <label class="lo-color-box" style="justify-content:space-between;"><span>Texte secondaire</span><input type="color" data-var="--text-muted" value="#94a3b8"></label>
+                            <label class="lo-color-box" style="justify-content:space-between;"><span>Petits triangles</span><input type="color" data-var="--tree-arrow-color" value="#94a3b8"></label>
                             <label class="lo-color-box" style="justify-content:space-between;"><span>Bordures</span><input type="color" data-var="--border-color" value="#263042"></label>
                         </div>
-                        <button class="lo-btn red" id="btn-reset-theme">Réinitialiser couleurs</button>
+                        <button class="lo-btn red" id="btn-reset-theme">Réinitialiser couleurs & style</button>
                     </div>
                 </div>
             </div>
@@ -1487,8 +1496,9 @@
             '--chart-color': '#38bdf8', '--chart-grid': '#334155', '--accent-blue': '#1e3a5f',
             '--accent-blue-hover': '#294e7d', '--accent-red': '#6b1d24', '--accent-green': '#194a33',
             '--accent-amber': '#784912', '--text-main': '#e2e8f0', '--text-muted': '#94a3b8',
-            '--border-color': '#263042'
+            '--tree-arrow-color': '#94a3b8', '--border-color': '#263042'
         };
+        const DEFAULT_FOLDER_STYLE = 'transparent'; // 'transparent' | 'solid'
 
         const SUPABASE_URL = 'https://hjnaffniuwuuejigdtcf.supabase.co';
         const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Jl7ayYqoYpTsuGh8_OM_Yw_kguAXsRs';
@@ -1506,6 +1516,7 @@
             SUIVI: 'sf_empty_suivi_v1',
             TIME: 'sf_empty_time_v1',
             THEME: 'sf_empty_theme_v1',
+            FOLDER_STYLE: 'sf_empty_folder_style_v1',
             SESSION: 'sf_empty_session_v1'
         };
         const MEM = {};
@@ -1557,6 +1568,7 @@
                 });
                 coursTreeCache = null; fnDocsCache = null; edtCache = null; agendaCache = null; whCache = null; suiviCache = null;
                 applyTheme(parseJ(getS(KEYS.THEME), DEFAULT_THEME));
+                applyFolderStyle(getFolderStyle());
                 updSess();
                 const p = readProf(); if (p?.name) showApp(p);
                 setSyncStatus(`Synchronisé (${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`);
@@ -1615,6 +1627,19 @@
                 .subscribe((status) => { if (token === syncSessionToken && status === 'SUBSCRIBED') setSyncStatus(`En direct (${clean})`); });
         }
 
+        function getFolderStyle() {
+            const raw = getS(KEYS.FOLDER_STYLE);
+            const parsed = parseJ(raw, raw);
+            return parsed === 'solid' ? 'solid' : 'transparent';
+        }
+        function applyFolderStyle(styleVal) {
+            const clean = styleVal === 'solid' ? 'solid' : 'transparent';
+            const sel = document.getElementById('folder-style-select');
+            if (sel) sel.value = clean;
+            renderCoursTree();
+            renderCoursPane();
+        }
+
         function getEffectiveNodeColor(node) {
             if (node && node.iconColor) return node.iconColor;
             if (node?.style === 'FlowPlan') return '#10b981';
@@ -1624,7 +1649,9 @@
         function buildNodeIconSvg(type, color, style = '') {
             const c = color || (style === 'FlowPlan' ? '#10b981' : (type === 'folder' ? '#eab308' : '#38bdf8'));
             if (type === 'folder') {
-                return `<svg class="node-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5A2 2 0 0 1 4.5 4.5H9.2L11.4 6.8H19.5A2 2 0 0 1 21.5 8.8V17.5A2 2 0 0 1 19.5 19.5H4.5A2 2 0 0 1 2.5 17.5V6.5Z" fill="${c}" fill-opacity="0.28" stroke="${c}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+                const isSolid = getFolderStyle() === 'solid';
+                const fillOpacity = isSolid ? '1' : '0.28';
+                return `<svg class="node-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5A2 2 0 0 1 4.5 4.5H9.2L11.4 6.8H19.5A2 2 0 0 1 21.5 8.8V17.5A2 2 0 0 1 19.5 19.5H4.5A2 2 0 0 1 2.5 17.5V6.5Z" fill="${c}" fill-opacity="${fillOpacity}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/></svg>`;
             }
             return `<svg class="node-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5H14.5L18.5 7.5V20.5H6V3.5Z" fill="${c}" fill-opacity="0.22" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><path d="M14.5 3.5V7.5H18.5" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/></svg>`;
         }
@@ -2240,7 +2267,6 @@
             const absVal = Math.abs(num);
             const shift = Math.floor(Math.log10(absVal));
             const normMantissa = num / Math.pow(10, shift);
-            // Round floating point noise to up to 10 significant digits
             const cleanMantissa = Number(normMantissa.toPrecision(10));
             const finalExp = exp + shift;
             const displayMantissa = String(cleanMantissa).replace('.', ',');
@@ -2382,7 +2408,6 @@
             backdrop.appendChild(panel);
             document.body.appendChild(backdrop);
         }
-
 
         document.addEventListener('keydown', (e) => {
             if (document.getElementById('present-overlay')?.classList.contains('open')) return;
@@ -3588,304 +3613,389 @@
         };
 
         let agendaCache = null;
-        let agViewMode = 'month'; // 'month' | 'year'
+        let agViewMode = 'month';
         let agYear = new Date().getFullYear();
         let agMonth = new Date().getMonth();
         let agSelectedDate = null;
 
         function getAgendaData() {
             if (!agendaCache || typeof agendaCache !== 'object') {
-                const p = parseJ(getS(KEYS.AGENDA), null);
-                agendaCache = (p && typeof p === 'object') ? p : {};
+                agendaCache = parseJ(getS(KEYS.AGENDA), {}) || {};
             }
+            if (!agendaCache.tasksByDate || typeof agendaCache.tasksByDate !== 'object') agendaCache.tasksByDate = {};
+            if (!agendaCache.slotsByDate || typeof agendaCache.slotsByDate !== 'object') agendaCache.slotsByDate = {};
             return agendaCache;
         }
-        function saveAgendaData() { setS(KEYS.AGENDA, agendaCache || {}); }
+        function saveAgendaData() {
+            setS(KEYS.AGENDA, getAgendaData());
+        }
 
         function agDateKey(d) {
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
-        function agEnsureBucket(key) {
-            const data = getAgendaData();
-            if (!data[key]) data[key] = { tasks: [], slots: {} };
-            if (!Array.isArray(data[key].tasks)) data[key].tasks = [];
-            if (!data[key].slots || typeof data[key].slots !== 'object') data[key].slots = {};
-            return data[key];
+        function agStartOfDay(d) {
+            return new Date(d.getFullYear(), d.getMonth(), d.getDate());
         }
-        function agWeekNumber(date) {
-            const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        function agDayDiff(fromDate, targetDate) {
+            const ms = agStartOfDay(targetDate).getTime() - agStartOfDay(fromDate).getTime();
+            return Math.round(ms / 86400000);
+        }
+
+        function getDayTaskStatus(dateObj, todayObj) {
+            const data = getAgendaData();
+            const key = agDateKey(dateObj);
+            const tasks = data.tasksByDate[key] || [];
+            if (!tasks.length) return 'empty';
+            const remaining = tasks.filter(t => !t.done);
+            if (!remaining.length) return 'done';
+
+            const diff = agDayDiff(todayObj, dateObj);
+            if (diff <= 1) return 'urgent';
+
+            const hasSoon = remaining.some(t => t.timing === 'soon');
+            if (diff < 7 || hasSoon) return 'warn';
+
+            return 'later';
+        }
+
+        function renderAgendaBadge(status) {
+            if (status === 'urgent') return '<span class="ag-badge urgent">!</span>';
+            if (status === 'done') return '<span class="ag-badge done">✓</span>';
+            if (status === 'warn') return '<span class="ag-badge warn">!</span>';
+            if (status === 'later') return '<span class="ag-badge" style="background:#e2e8f0;color:#334155;border:1px solid #cbd5e1;">•</span>';
+            return '';
+        }
+
+        function renderAgendaMonthCard(year, month, todayObj) {
+            const firstDay = new Date(year, month, 1);
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const startWeekday = firstDay.getDay();
+
+            const card = document.createElement('div');
+            card.className = 'ag-month-card';
+
+            const title = document.createElement('div');
+            title.className = 'ag-month-title';
+            title.textContent = AG_MONTHS_FR[month];
+            title.title = `Ouvrir ${AG_MONTHS_FR[month]} ${year} en vue mensuelle`;
+            title.onclick = () => {
+                agMonth = month;
+                agViewMode = 'month';
+                renderAgenda();
+            };
+
+            const weekdaysRow = document.createElement('div');
+            weekdaysRow.className = 'ag-weekdays';
+            AG_WEEKDAYS.forEach(w => {
+                const el = document.createElement('div');
+                el.textContent = w;
+                weekdaysRow.appendChild(el);
+            });
+
+            const daysGrid = document.createElement('div');
+            daysGrid.className = 'ag-days-grid';
+
+            for (let i = 0; i < startWeekday; i++) {
+                const empty = document.createElement('div');
+                empty.className = 'ag-day-cell empty';
+                daysGrid.appendChild(empty);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const cellDate = new Date(year, month, day);
+                const cell = document.createElement('div');
+                cell.className = 'ag-day-cell';
+
+                const isToday =
+                    cellDate.getFullYear() === todayObj.getFullYear() &&
+                    cellDate.getMonth() === todayObj.getMonth() &&
+                    cellDate.getDate() === todayObj.getDate();
+                if (isToday) cell.classList.add('today');
+
+                const status = getDayTaskStatus(cellDate, todayObj);
+                const numSpan = document.createElement('span');
+                numSpan.textContent = String(day);
+                cell.appendChild(numSpan);
+
+                if (status !== 'empty') {
+                    const dot = document.createElement('span');
+                    dot.className = `ag-mini-dot ${status}`;
+                    cell.appendChild(dot);
+                }
+
+                cell.onclick = () => openAgendaDayModal(cellDate);
+                daysGrid.appendChild(cell);
+            }
+
+            card.append(title, weekdaysRow, daysGrid);
+            return card;
+        }
+
+        function renderAgendaMonthlyBoard(year, month, todayObj) {
+            const data = getAgendaData();
+            const firstDay = new Date(year, month, 1);
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const startWeekday = firstDay.getDay();
+
+            const board = document.createElement('div');
+            board.className = 'ag-monthly-board';
+
+            const hdr = document.createElement('div');
+            hdr.className = 'ag-monthly-hdr';
+            hdr.innerHTML = `<span>${AG_MONTHS_FR[month]} ${year}</span><span>Vue mensuelle (7j)</span>`;
+
+            const weekdaysRow = document.createElement('div');
+            weekdaysRow.className = 'ag-weekdays';
+            AG_WEEKDAYS.forEach(w => {
+                const el = document.createElement('div');
+                el.textContent = w;
+                weekdaysRow.appendChild(el);
+            });
+
+            const grid = document.createElement('div');
+            grid.className = 'ag-monthly-grid';
+
+            for (let i = 0; i < startWeekday; i++) {
+                const empty = document.createElement('div');
+                empty.className = 'ag-m-day empty';
+                grid.appendChild(empty);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const cellDate = new Date(year, month, day);
+                const key = agDateKey(cellDate);
+                const tasks = data.tasksByDate[key] || [];
+                const status = getDayTaskStatus(cellDate, todayObj);
+
+                const cell = document.createElement('div');
+                cell.className = `ag-m-day status-${status}`;
+                const isToday =
+                    cellDate.getFullYear() === todayObj.getFullYear() &&
+                    cellDate.getMonth() === todayObj.getMonth() &&
+                    cellDate.getDate() === todayObj.getDate();
+                if (isToday) cell.classList.add('today');
+
+                const top = document.createElement('div');
+                top.className = 'ag-m-day-top';
+
+                const num = document.createElement('span');
+                num.className = 'ag-m-day-num';
+                num.textContent = String(day);
+
+                const badgeWrap = document.createElement('span');
+                badgeWrap.innerHTML = renderAgendaBadge(status);
+
+                top.append(num, badgeWrap);
+                cell.appendChild(top);
+
+                if (tasks.length) {
+                    const prev = document.createElement('div');
+                    prev.className = 'ag-m-preview';
+                    tasks.slice(0, 2).forEach(t => {
+                        const pill = document.createElement('div');
+                        pill.className = 'ag-m-pill' + (t.done ? ' is-done' : '');
+                        pill.textContent = `${t.important ? '! ' : ''}${t.title}`;
+                        prev.appendChild(pill);
+                    });
+                    if (tasks.length > 2) {
+                        const more = document.createElement('div');
+                        more.style.fontSize = '0.66rem';
+                        more.style.color = '#475569';
+                        more.textContent = `+${tasks.length - 2} autre(s)`;
+                        prev.appendChild(more);
+                    }
+                    cell.appendChild(prev);
+                }
+
+                cell.onclick = () => openAgendaDayModal(cellDate);
+                grid.appendChild(cell);
+            }
+
+            const totalCells = startWeekday + daysInMonth;
+            const trailing = (7 - (totalCells % 7)) % 7;
+            for (let i = 0; i < trailing; i++) {
+                const empty = document.createElement('div');
+                empty.className = 'ag-m-day empty';
+                grid.appendChild(empty);
+            }
+
+            board.append(hdr, weekdaysRow, grid);
+            return board;
+        }
+
+        function renderAgenda() {
+            const monthlyBox = document.getElementById('ag-monthly-view');
+            const yearGrid = document.getElementById('ag-year-grid');
+            const btnMonth = document.getElementById('ag-btn-month');
+            const btnYear = document.getElementById('ag-btn-year');
+            const lbl = document.getElementById('ag-period-label');
+            if (!monthlyBox || !yearGrid || !lbl) return;
+
+            const todayObj = agStartOfDay(new Date());
+            const isMonth = agViewMode === 'month';
+
+            btnMonth.classList.toggle('accent', isMonth);
+            btnMonth.classList.toggle('is-on', isMonth);
+            btnYear.classList.toggle('accent', !isMonth);
+            btnYear.classList.toggle('is-on', !isMonth);
+
+            monthlyBox.style.display = isMonth ? 'block' : 'none';
+            yearGrid.style.display = isMonth ? 'none' : 'grid';
+
+            if (isMonth) {
+                lbl.textContent = `${AG_MONTHS_FR[agMonth]} ${agYear}`;
+                monthlyBox.innerHTML = '';
+                monthlyBox.appendChild(renderAgendaMonthlyBoard(agYear, agMonth, todayObj));
+            } else {
+                lbl.textContent = String(agYear);
+                yearGrid.innerHTML = '';
+                for (let m = 0; m < 12; m++) {
+                    yearGrid.appendChild(renderAgendaMonthCard(agYear, m, todayObj));
+                }
+            }
+        }
+
+        function getIsoWeekNumber(dateObj) {
+            const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
             const dayNum = d.getUTCDay() || 7;
             d.setUTCDate(d.getUTCDate() + 4 - dayNum);
             const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
             return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
         }
 
-        const APP_VERSION = '2.4.3';
-
-        function agIsAutoImportantTitle(title = '') {
-            return /(?:^|[^a-zA-Zà-ÿÀ-Ÿ])(?:évaluation|evaluation|ds|dst)(?=$|[^a-zA-Zà-ÿÀ-Ÿ])/i.test(String(title || ''));
-        }
-
-        function agGetDiffDaysFromToday(date) {
-            const nowD = new Date();
-            const todayMs = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate()).getTime();
-            const dayMs = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-            return Math.round((dayMs - todayMs) / 86400000);
-        }
-
-        function agComputeTaskTiming(date, title = '') {
-            if (agIsAutoImportantTitle(title)) return 'soon';
-            const diffDays = agGetDiffDaysFromToday(date);
-            return diffDays < 7 ? 'soon' : 'later';
-        }
-
-        // Statut d'un jour : 'empty' | 'done' | 'urgent' | 'warn' | 'later'
-        function agGetDayStatus(date) {
-            const bucket = getAgendaData()[agDateKey(date)];
-            if (!bucket || !Array.isArray(bucket.tasks) || bucket.tasks.length === 0) return 'empty';
-            const tasks = bucket.tasks;
-            if (tasks.every(t => Boolean(t.done))) return 'done';
-
-            const diffDays = agGetDiffDaysFromToday(date);
-            if (diffDays === 1) return 'urgent';
-            if (diffDays < 7) return 'warn';
-            return 'later';
-        }
-
-        function agBadgeHtml(status) {
-            if (status === 'done') return `<span class="ag-badge done" title="Tout est fait">✓</span>`;
-            if (status === 'urgent') return `<span class="ag-badge urgent" title="Pour le lendemain">!</span>`;
-            if (status === 'warn') return `<span class="ag-badge warn" title="Dans moins d'une semaine">!</span>`;
-            if (status === 'later') return `<span class="ag-badge" style="background:#e2e8f0;color:#334155;border:1px solid #cbd5e1;" title="Dans plus d'une semaine">•</span>`;
-            return '';
-        }
-
-        function renderAgenda() {
-            const mBtn = document.getElementById('ag-btn-month');
-            const yBtn = document.getElementById('ag-btn-year');
-            const mWrap = document.getElementById('ag-monthly-view');
-            const yWrap = document.getElementById('ag-year-grid');
-            const lbl = document.getElementById('ag-period-label');
-            if (!mWrap || !yWrap || !lbl) return;
-
-            if (agViewMode === 'month') {
-                mBtn.classList.add('accent', 'is-on');
-                yBtn.classList.remove('accent', 'is-on');
-                mWrap.style.display = 'block';
-                yWrap.style.display = 'none';
-                lbl.textContent = `${AG_MONTHS_FR[agMonth]} ${agYear}`;
-                renderAgendaMonth(mWrap, agYear, agMonth);
-            } else {
-                yBtn.classList.add('accent', 'is-on');
-                mBtn.classList.remove('accent', 'is-on');
-                mWrap.style.display = 'none';
-                yWrap.style.display = 'grid';
-                lbl.textContent = `${agYear}`;
-                renderAgendaYear(yWrap, agYear);
-            }
-        }
-
-        function renderAgendaMonth(container, year, month) {
-            const todayKey = agDateKey(new Date());
-            const firstDay = new Date(year, month, 1).getDay();
-            const daysInMonth = new Date(year, month + 1, 0).getDate();
+        function renderAgendaDaySheet(dateObj) {
             const data = getAgendaData();
+            const key = agDateKey(dateObj);
+            const todayObj = agStartOfDay(new Date());
+            const dow = dateObj.getDay();
+            const names = AG_DAY_TRANS[dow] || [];
 
-            let cells = '';
-            for (let i = 0; i < firstDay; i++) cells += `<div class="ag-m-day empty"></div>`;
+            document.getElementById('ag-multi-day').innerHTML =
+                `<div class="ag-primary-day">${names[0] || ''}</div>` +
+                names.slice(1).map(n => `<div>${n}</div>`).join('');
+            document.getElementById('ag-big-day-num').textContent = String(dateObj.getDate());
+            document.getElementById('ag-month-week').textContent =
+                `${AG_MONTHS_FR[dateObj.getMonth()]} ${dateObj.getFullYear()} • S${getIsoWeekNumber(dateObj)}`;
 
-            for (let day = 1; day <= daysInMonth; day++) {
-                const d = new Date(year, month, day);
-                const key = agDateKey(d);
-                const status = agGetDayStatus(d);
-                const tasks = (data[key] && data[key].tasks) || [];
-                const isToday = key === todayKey ? 'today' : '';
-                const stClass = status ? `status-${status}` : 'status-empty';
-                const pills = tasks.slice(0, 3).map(t =>
-                    `<div class="ag-m-pill ${t.done ? 'is-done' : ''}">${esc(t.title)}</div>`
-                ).join('');
-                const extra = tasks.length > 3 ? `<div class="ag-m-pill">+${tasks.length - 3} autre(s)</div>` : '';
-
-                cells += `
-                    <div class="ag-m-day ${isToday} ${stClass}" data-agdate="${key}">
-                        <div class="ag-m-day-top">
-                            <span class="ag-m-day-num">${day}</span>
-                            ${agBadgeHtml(status)}
-                        </div>
-                        <div class="ag-m-preview">${pills}${extra}</div>
-                    </div>
-                `;
-            }
-
-            container.innerHTML = `
-                <div class="ag-monthly-board">
-                    <div class="ag-monthly-hdr">
-                        <span>${AG_MONTHS_FR[month]} ${year}</span>
-                        <span style="font-size:0.72rem; font-weight:400;">Appuyer sur un jour pour ouvrir la page journalière</span>
-                    </div>
-                    <div class="ag-weekdays">${AG_WEEKDAYS.map(w => `<span>${w}</span>`).join('')}</div>
-                    <div class="ag-monthly-grid">${cells}</div>
-                </div>
-            `;
-
-            container.querySelectorAll('.ag-m-day:not(.empty)').forEach(el => {
-                el.onclick = () => {
-                    const [y, m, d] = el.getAttribute('data-agdate').split('-').map(Number);
-                    openAgendaDayModal(new Date(y, m - 1, d));
-                };
-            });
-        }
-
-        function renderAgendaYear(container, year) {
-            container.innerHTML = '';
-            const todayKey = agDateKey(new Date());
-
-            for (let month = 0; month < 12; month++) {
-                const card = document.createElement('div');
-                card.className = 'ag-month-card';
-
-                const title = document.createElement('div');
-                title.className = 'ag-month-title';
-                title.textContent = AG_MONTHS_FR[month];
-                title.onclick = () => { agMonth = month; agViewMode = 'month'; renderAgenda(); };
-                card.appendChild(title);
-
-                const wk = document.createElement('div');
-                wk.className = 'ag-weekdays';
-                AG_WEEKDAYS.forEach(w => { const s = document.createElement('span'); s.textContent = w; wk.appendChild(s); });
-                card.appendChild(wk);
-
-                const grid = document.createElement('div');
-                grid.className = 'ag-days-grid';
-                const firstDay = new Date(year, month, 1).getDay();
-                const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-                for (let i = 0; i < firstDay; i++) {
-                    const emp = document.createElement('div'); emp.className = 'ag-day-cell empty'; grid.appendChild(emp);
-                }
-                for (let day = 1; day <= daysInMonth; day++) {
-                    const d = new Date(year, month, day);
-                    const key = agDateKey(d);
-                    const status = agGetDayStatus(d);
-                    const cell = document.createElement('div');
-                    cell.className = 'ag-day-cell' + (key === todayKey ? ' today' : '');
-                    cell.innerHTML = `<span>${day}</span>${status ? `<span class="ag-mini-dot ${status}"></span>` : ''}`;
-                    cell.onclick = () => openAgendaDayModal(d);
-                    grid.appendChild(cell);
-                }
-                card.appendChild(grid);
-                container.appendChild(card);
-            }
-        }
-
-        function renderAgendaMiniMonth(date) {
             const mini = document.getElementById('ag-mini-month');
-            if (!mini) return;
             mini.innerHTML = '';
-            const y = date.getFullYear(), m = date.getMonth(), activeDay = date.getDate();
-            AG_WEEKDAYS.forEach(w => { const h = document.createElement('span'); h.textContent = w; h.style.fontWeight = '700'; mini.appendChild(h); });
-            const firstDay = new Date(y, m, 1).getDay();
-            const daysInMonth = new Date(y, m + 1, 0).getDate();
-            for (let i = 0; i < firstDay; i++) mini.appendChild(document.createElement('span'));
-            for (let d = 1; d <= daysInMonth; d++) {
-                const cell = document.createElement('span');
-                cell.textContent = d;
-                if (d === activeDay) cell.classList.add('ag-active-mini');
-                mini.appendChild(cell);
-            }
-        }
-
-        function renderAgendaDayTasks() {
-            if (!agSelectedDate) return;
-            const bucket = agEnsureBucket(agDateKey(agSelectedDate));
-            document.getElementById('ag-day-badge').innerHTML = agBadgeHtml(agGetDayStatus(agSelectedDate));
-            const listEl = document.getElementById('ag-task-list');
-
-            if (!bucket.tasks.length) {
-                listEl.innerHTML = `<div style="font-size:0.78rem; color:#64748b;">Aucune tâche pour ce jour.</div>`;
-                return;
+            const firstDow = new Date(dateObj.getFullYear(), dateObj.getMonth(), 1).getDay();
+            const dim = new Date(dateObj.getFullYear(), dateObj.getMonth() + 1, 0).getDate();
+            for (let i = 0; i < firstDow; i++) mini.appendChild(document.createElement('span'));
+            for (let d = 1; d <= dim; d++) {
+                const s = document.createElement('span');
+                s.textContent = String(d);
+                if (d === dateObj.getDate()) s.className = 'ag-active-mini';
+                mini.appendChild(s);
             }
 
-            listEl.innerHTML = bucket.tasks.map(t => {
-                const isImp = Boolean(t.important) || agIsAutoImportantTitle(t.title);
-                const autoTiming = agSelectedDate ? agComputeTaskTiming(agSelectedDate, t.title) : (t.timing || 'later');
-                return `
-                <div class="ag-task-item" data-agtid="${esc(t.id)}">
-                    <div class="ag-task-left">
-                        <input type="checkbox" class="ag-task-chk" ${t.done ? 'checked' : ''}>
-                        <span class="ag-task-title ${t.done ? 'done-text' : ''}">${esc(t.title)}</span>
-                        ${isImp ? `<span class="ag-tag imp">Important</span>` : ''}
-                        ${autoTiming === 'soon' ? `<span class="ag-tag soon">&lt; 7j</span>` : `<span class="ag-tag" style="background:#e2e8f0; color:#334155;">≥ 7j</span>`}
-                    </div>
-                    <button type="button" class="ag-del-btn" title="Supprimer">✕</button>
-                </div>
-            `;
-            }).join('');
+            document.getElementById('ag-full-date').textContent =
+                dateObj.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
-            listEl.querySelectorAll('.ag-task-item').forEach(row => {
-                const tid = row.getAttribute('data-agtid');
-                row.querySelector('.ag-task-chk').onchange = (ev) => {
-                    const item = bucket.tasks.find(x => x.id === tid);
-                    if (item) { item.done = ev.target.checked; saveAgendaData(); renderAgendaDayTasks(); renderAgenda(); }
-                };
-                row.querySelector('.ag-del-btn').onclick = () => {
-                    bucket.tasks = bucket.tasks.filter(x => x.id !== tid);
-                    saveAgendaData(); renderAgendaDayTasks(); renderAgenda();
-                };
-            });
-        }
+            const status = getDayTaskStatus(dateObj, todayObj);
+            document.getElementById('ag-day-badge').innerHTML = renderAgendaBadge(status);
 
-        function buildAgendaDaySchedule(date) {
-            const bucket = agEnsureBucket(agDateKey(date));
-            const wrap = document.getElementById('ag-schedule-list');
-            wrap.innerHTML = '';
+            const tasks = data.tasksByDate[key] || [];
+            const taskList = document.getElementById('ag-task-list');
+            taskList.innerHTML = '';
+            if (!tasks.length) {
+                taskList.innerHTML = '<div style="font-size:0.78rem; color:#64748b;">Aucune tâche pour ce jour.</div>';
+            } else {
+                tasks.forEach(t => {
+                    const item = document.createElement('div');
+                    item.className = 'ag-task-item';
 
-            for (let h = 7; h <= 20; h++) {
+                    const left = document.createElement('div');
+                    left.className = 'ag-task-left';
+
+                    const cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    cb.checked = Boolean(t.done);
+                    cb.onchange = () => {
+                        t.done = cb.checked;
+                        saveAgendaData();
+                        renderAgendaDaySheet(dateObj);
+                        renderAgenda();
+                    };
+
+                    const titleSpan = document.createElement('span');
+                    titleSpan.className = 'ag-task-title' + (t.done ? ' done-text' : '');
+                    titleSpan.textContent = t.title;
+
+                    left.append(cb, titleSpan);
+
+                    if (t.important) {
+                        const impTag = document.createElement('span');
+                        impTag.className = 'ag-tag imp';
+                        impTag.textContent = 'Important';
+                        left.appendChild(impTag);
+                    }
+                    const soonTag = document.createElement('span');
+                    soonTag.className = 'ag-tag soon';
+                    soonTag.textContent = t.timing === 'later' ? 'Dans longtemps' : 'Dans pas longtemps';
+                    left.appendChild(soonTag);
+
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'ag-del-btn';
+                    delBtn.textContent = '✕';
+                    delBtn.onclick = () => {
+                        data.tasksByDate[key] = tasks.filter(x => x.id !== t.id);
+                        if (!data.tasksByDate[key].length) delete data.tasksByDate[key];
+                        saveAgendaData();
+                        renderAgendaDaySheet(dateObj);
+                        renderAgenda();
+                    };
+
+                    item.append(left, delBtn);
+                    taskList.appendChild(item);
+                });
+            }
+
+            const slots = data.slotsByDate[key] || {};
+            const schedBox = document.getElementById('ag-schedule-list');
+            schedBox.innerHTML = '';
+            for (let h = 8; h <= 20; h++) {
                 const row = document.createElement('div');
                 row.className = 'ag-hour-row';
 
                 const lbl = document.createElement('div');
                 lbl.className = 'ag-hour-label';
-                lbl.textContent = h;
-                row.appendChild(lbl);
+                lbl.textContent = String(h);
 
-                const slots = document.createElement('div');
-                slots.className = 'ag-hour-slots';
-                ['00', '30'].forEach(min => {
-                    const sk = `${String(h).padStart(2, '0')}:${min}`;
+                const slotsWrap = document.createElement('div');
+                slotsWrap.className = 'ag-hour-slots';
+
+                [0, 1].forEach(idx => {
+                    const slotKey = `${h}_${idx}`;
                     const inp = document.createElement('input');
                     inp.type = 'text';
                     inp.className = 'ag-slot-input';
-                    inp.value = bucket.slots[sk] || '';
-                    inp.oninput = () => { bucket.slots[sk] = inp.value; saveAgendaData(); };
-                    slots.appendChild(inp);
+                    inp.value = slots[slotKey] || '';
+                    inp.oninput = () => {
+                        const curData = getAgendaData();
+                        if (!curData.slotsByDate[key]) curData.slotsByDate[key] = {};
+                        const val = inp.value.trim();
+                        if (val) curData.slotsByDate[key][slotKey] = inp.value;
+                        else delete curData.slotsByDate[key][slotKey];
+                        if (!Object.keys(curData.slotsByDate[key]).length) delete curData.slotsByDate[key];
+                        saveAgendaData();
+                    };
+                    slotsWrap.appendChild(inp);
                 });
-                row.appendChild(slots);
-                wrap.appendChild(row);
+
+                row.append(lbl, slotsWrap);
+                schedBox.appendChild(row);
             }
         }
 
-        function openAgendaDayModal(date) {
-            agSelectedDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-            const trans = AG_DAY_TRANS[agSelectedDate.getDay()] || [];
-            document.getElementById('ag-multi-day').innerHTML = trans
-                .map((n, idx) => `<div class="${idx === 0 ? 'ag-primary-day' : ''}">${n}</div>`)
-                .join('');
-            document.getElementById('ag-big-day-num').textContent = agSelectedDate.getDate();
-            document.getElementById('ag-month-week').textContent =
-                `${AG_MONTHS_FR[agSelectedDate.getMonth()]} • Semaine ${agWeekNumber(agSelectedDate)}`;
-            document.getElementById('ag-full-date').textContent =
-                agSelectedDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-
-            renderAgendaMiniMonth(agSelectedDate);
-            renderAgendaDayTasks();
-            buildAgendaDaySchedule(agSelectedDate);
-
+        function openAgendaDayModal(dateObj) {
+            agSelectedDate = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+            renderAgendaDaySheet(agSelectedDate);
             const modal = document.getElementById('ag-day-modal');
             modal.classList.add('open');
             modal.setAttribute('aria-hidden', 'false');
         }
-
         function closeAgendaDayModal() {
             const modal = document.getElementById('ag-day-modal');
             modal.classList.remove('open');
@@ -3895,470 +4005,479 @@
         document.getElementById('ag-btn-month').onclick = () => { agViewMode = 'month'; renderAgenda(); };
         document.getElementById('ag-btn-year').onclick = () => { agViewMode = 'year'; renderAgenda(); };
         document.getElementById('ag-prev').onclick = () => {
-            if (agViewMode === 'month') { agMonth--; if (agMonth < 0) { agMonth = 11; agYear--; } }
-            else agYear--;
+            if (agViewMode === 'month') {
+                agMonth--;
+                if (agMonth < 0) { agMonth = 11; agYear--; }
+            } else {
+                agYear--;
+            }
             renderAgenda();
         };
         document.getElementById('ag-next').onclick = () => {
-            if (agViewMode === 'month') { agMonth++; if (agMonth > 11) { agMonth = 0; agYear++; } }
-            else agYear++;
+            if (agViewMode === 'month') {
+                agMonth++;
+                if (agMonth > 11) { agMonth = 0; agYear++; }
+            } else {
+                agYear++;
+            }
             renderAgenda();
         };
         document.getElementById('ag-close-modal').onclick = closeAgendaDayModal;
-        document.getElementById('ag-day-modal').onclick = (e) => { if (e.target.id === 'ag-day-modal') closeAgendaDayModal(); };
+        document.getElementById('ag-day-modal').onclick = (e) => {
+            if (e.target.id === 'ag-day-modal') closeAgendaDayModal();
+        };
         document.getElementById('ag-prev-day').onclick = () => {
             if (!agSelectedDate) return;
             agSelectedDate.setDate(agSelectedDate.getDate() - 1);
-            openAgendaDayModal(agSelectedDate);
+            agYear = agSelectedDate.getFullYear();
+            agMonth = agSelectedDate.getMonth();
+            renderAgendaDaySheet(agSelectedDate);
+            renderAgenda();
         };
         document.getElementById('ag-next-day').onclick = () => {
             if (!agSelectedDate) return;
             agSelectedDate.setDate(agSelectedDate.getDate() + 1);
-            openAgendaDayModal(agSelectedDate);
+            agYear = agSelectedDate.getFullYear();
+            agMonth = agSelectedDate.getMonth();
+            renderAgendaDaySheet(agSelectedDate);
+            renderAgenda();
         };
         document.getElementById('ag-task-form').onsubmit = (e) => {
             e.preventDefault();
             if (!agSelectedDate) return;
-            const titleEl = document.getElementById('ag-task-title');
-            const title = (titleEl.value || '').trim();
+            const titleIn = document.getElementById('ag-task-title');
+            const title = (titleIn.value || '').trim();
             if (!title) return;
-            const autoImp = agIsAutoImportantTitle(title);
-            const autoTiming = agComputeTaskTiming(agSelectedDate, title);
-            const bucket = agEnsureBucket(agDateKey(agSelectedDate));
-            bucket.tasks.push({
-                id: uid('agt'),
-                title,
-                important: autoImp,
-                timing: autoTiming,
-                done: false
-            });
-            titleEl.value = '';
-            const impEl = document.getElementById('ag-task-imp');
-            if (impEl) impEl.checked = false;
+            const imp = Boolean(document.getElementById('ag-task-imp').checked);
+            const timing = document.getElementById('ag-task-timing').value || 'soon';
+            const data = getAgendaData();
+            const key = agDateKey(agSelectedDate);
+            if (!data.tasksByDate[key]) data.tasksByDate[key] = [];
+            data.tasksByDate[key].push({ id: uid('agt'), title, important: imp, timing, done: false });
             saveAgendaData();
-            renderAgendaDayTasks();
+            titleIn.value = '';
+            document.getElementById('ag-task-imp').checked = false;
+            renderAgendaDaySheet(agSelectedDate);
             renderAgenda();
         };
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && document.getElementById('ag-day-modal')?.classList.contains('open')) {
-                closeAgendaDayModal();
-            }
-        });
 
         /* 5. RÉVISER */
-        let reviserSubMode = 'cards', currentCardIdx = 0, cardFlipped = false, currentQcmIdx = 0, qcmAnswered = false, qcmSelectedIdx = null;
-        let activeQcmEditor = null;
+        let timerSecs = 30 * 60, timerInterval = null, timerAutoPushInterval = null, timerLastSentSec = 30 * 60, currentCardIdx = 0, cardFlipped = false, currentQcmIdx = 0;
 
-        function getQcmList() { const p = parseJ(getS(KEYS.QCM), null); return Array.isArray(p) ? p : []; }
-        function saveQcmList(l) { setS(KEYS.QCM, l); }
-        function getRatings() { const p = parseJ(getS(KEYS.RATINGS), null); return (p && typeof p === 'object') ? p : {}; }
-        function saveRating(id, r) { const all = getRatings(); all[id] = r; setS(KEYS.RATINGS, all); }
-        function getTimeMap() { const p = parseJ(getS(KEYS.TIME), null); return (p && typeof p === 'object') ? p : {}; }
-        function addTimeMinutes(subj, deltaMins) {
-            const k = (subj || '').trim(); if (!k || !Number.isFinite(deltaMins) || deltaMins <= 0) return;
-            const m = getTimeMap(); m[k] = Number(((Number(m[k]) || 0) + deltaMins).toFixed(4)); setS(KEYS.TIME, m);
-        }
-
-        function collectFlashcardsFromCours() {
-            const cards = [], folders = [{ id: '__ROOT__', title: 'Racine' }];
-            const walk = (nodes, curFolder) => {
+        function getAllCards(folderFilter = '__ALL__') {
+            const out = [];
+            const walk = (nodes, curFolder = '') => {
                 for (const n of (nodes || [])) {
-                    if (n.type === 'folder') {
-                        const fObj = { id: n.id, title: n.title || 'Dossier' }; folders.push(fObj);
-                        if (n.children?.length) walk(n.children, fObj);
-                    } else if (n.type === 'doc') {
+                    const fName = n.type === 'folder' ? (n.title || 'Dossier') : (curFolder || 'Sans dossier');
+                    if (n.type === 'doc') {
                         ensureDocStructure(n);
-                        if (n.style === 'FlowCards') {
-                            (n.flashcards || []).forEach((fc, idx) => {
-                                if (htmlToPlain(fc.q) || htmlToPlain(fc.a) || /<img/i.test(fc.q || '') || /<img/i.test(fc.a || '')) {
-                                    cards.push({ id: fc.id || `${n.id}_${idx}`, folderId: curFolder.id, folderTitle: curFolder.title, docTitle: n.title || 'Sans titre', q: fc.q || '', a: fc.a || '', style: makeCardStyle(fc.style) });
-                                }
-                            });
-                        }
+                        (n.flashcards || []).forEach((fc, idx) => {
+                            if (folderFilter !== '__ALL__' && fName !== folderFilter) return;
+                            out.push({ folder: fName, docTitle: n.title, docId: n.id, cardIndex: idx, fc: ensureCard(fc) });
+                        });
                     }
+                    if (n.children?.length) walk(n.children, fName);
                 }
             };
-            walk(getCoursTree(), folders[0]);
-            return { cards, folders };
+            walk(getCoursTree());
+            getFnDocs().forEach(d => {
+                ensureDocStructure(d);
+                (d.flashcards || []).forEach((fc, idx) => {
+                    if (folderFilter !== '__ALL__' && 'FlowNotes' !== folderFilter) return;
+                    out.push({ folder: 'FlowNotes', docTitle: d.title, docId: d.id, cardIndex: idx, fc: ensureCard(fc) });
+                });
+            });
+            return out;
         }
+        function collectFolderNames() {
+            const set = new Set();
+            const walk = (nodes) => { for (const n of (nodes || [])) { if (n.type === 'folder' && n.title) set.add(n.title); if (n.children?.length) walk(n.children); } };
+            walk(getCoursTree()); if (getFnDocs().length) set.add('FlowNotes');
+            return Array.from(set);
+        }
+        function getQcmList(folderFilter = '__ALL__') {
+            const p = parseJ(getS(KEYS.QCM), []);
+            const arr = Array.isArray(p) ? p : [];
+            return folderFilter === '__ALL__' ? arr : arr.filter(x => (x.subject || '') === folderFilter);
+        }
+        function getRatings() { return parseJ(getS(KEYS.RATINGS), {}); }
+        function setRating(key, r) { const m = getRatings(); m[key] = r; setS(KEYS.RATINGS, m); }
+        function updTimerDisp() {
+            const m = Math.floor(Math.max(0, timerSecs) / 60), s = Math.max(0, timerSecs) % 60;
+            document.getElementById('timer-display').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+        function addElapsedTimerToSuivi(force = false) {
+            const elapsedSec = Math.max(0, timerLastSentSec - timerSecs);
+            if (elapsedSec <= 0) return;
+            const addMins = elapsedSec / 60;
+            timerLastSentSec = timerSecs;
+            const subj = (document.getElementById('timer-subject').value || '').trim() || 'Révision';
+            const st = getSuivi(); st.timeBySubject[subj] = (st.timeBySubject[subj] || 0) + addMins; saveSuivi();
+            setS(KEYS.TIME, (Number(getS(KEYS.TIME)) || 0) + addMins);
+            const note = document.getElementById('timer-auto-status');
+            if (note) {
+                const nowStr = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                note.textContent = force ? `Envoyé vers Suivi (${subj}) à ${nowStr}` : `Auto-synchro Suivi (${subj}) • ${nowStr}`;
+            }
+            if (document.getElementById('tab-suivi')?.classList.contains('active')) renderSuivi();
+        }
+        function stopTimerLoops() { clearInterval(timerInterval); timerInterval = null; clearInterval(timerAutoPushInterval); timerAutoPushInterval = null; }
 
-        function renderSuggestions() {
-            const box = document.getElementById('reviser-suggestions'); if (!box) return;
-            const tMap = getTimeMap(), rMap = getRatings(), { cards } = collectFlashcardsFromCours(), qcmList = getQcmList(), weak = [];
-            cards.forEach(c => { if (rMap[c.id] === 'bad') weak.push({ label: c.folderTitle, reason: `Carte "${htmlToPlain(c.q) || c.docTitle}" à revoir` }); });
-            qcmList.forEach(q => { if (rMap[q.id] === 'bad') weak.push({ label: q.subject || 'QCM', reason: `QCM "${htmlToPlain(q.q)}" à revoir` }); });
-            const entries = Object.entries(tMap).filter(([, v]) => Number(v) > 0);
-            if (!entries.length && !weak.length) { box.innerHTML = `<div class="suggestion-pill ok">Aucune suggestion pour l'instant.</div>`; return; }
-            entries.sort((a, b) => Number(a[1]) - Number(b[1]));
-            let html = '';
-            weak.slice(0, 2).forEach(w => {
-                html += `<div class="suggestion-pill bad"><div><strong>${esc(w.label)}</strong> — ${esc(w.reason)}</div><button type="button" class="lo-btn accent" data-sugg-subj="${esc(w.label)}">Réviser cette matière</button></div>`;
-            });
-            entries.slice(0, 3).forEach(([subj, mins]) => {
-                html += `<div class="suggestion-pill"><strong>${esc(subj)}</strong> — ${fmtHM(mins)}<div style="margin-top:5px;"><button type="button" class="lo-btn" data-sugg-subj="${esc(subj)}">Réviser</button></div></div>`;
-            });
-            box.innerHTML = html;
-            box.querySelectorAll('[data-sugg-subj]').forEach(btn => {
-                btn.onclick = () => {
-                    const s = btn.getAttribute('data-sugg-subj');
-                    document.getElementById('timer-subject').value = s;
-                    const sel = document.getElementById('reviser-folder-filter');
-                    const opt = Array.from(sel.options).find(o => o.textContent.toLowerCase() === s.toLowerCase());
-                    if (opt) sel.value = opt.value;
-                    renderReviser();
-                };
-            });
-        }
+        document.getElementById('timer-minutes').onchange = (e) => {
+            if (timerInterval) return;
+            let v = Math.round((parseInt(e.target.value, 10) || 30) / 5) * 5;
+            v = Math.max(5, Math.min(300, v)); e.target.value = v; timerSecs = v * 60; timerLastSentSec = timerSecs; updTimerDisp();
+        };
+        document.getElementById('btn-timer-start').onclick = () => {
+            if (timerInterval) return;
+            timerLastSentSec = timerSecs;
+            timerInterval = setInterval(() => {
+                if (timerSecs > 0) { timerSecs--; updTimerDisp(); }
+                else { addElapsedTimerToSuivi(true); stopTimerLoops(); }
+            }, 1000);
+            timerAutoPushInterval = setInterval(() => { addElapsedTimerToSuivi(false); }, 10000);
+        };
+        document.getElementById('btn-timer-pause').onclick = () => { addElapsedTimerToSuivi(true); stopTimerLoops(); };
+        document.getElementById('btn-timer-reset').onclick = () => {
+            addElapsedTimerToSuivi(true); stopTimerLoops();
+            const m = parseInt(document.getElementById('timer-minutes').value, 10) || 30;
+            timerSecs = m * 60; timerLastSentSec = timerSecs; updTimerDisp();
+        };
 
-        function setReviserSubMode(m) {
-            reviserSubMode = m;
-            document.getElementById('mode-btn-cards').classList.toggle('accent', m === 'cards');
-            document.getElementById('mode-btn-qcm').classList.toggle('accent', m === 'qcm');
-            document.getElementById('mode-btn-add-qcm').classList.toggle('accent', m === 'add_qcm');
-            document.getElementById('reviser-cards-view').style.display = m === 'cards' ? 'flex' : 'none';
-            document.getElementById('reviser-qcm-view').style.display = m === 'qcm' ? 'flex' : 'none';
-            document.getElementById('reviser-create-qcm-view').style.display = m === 'add_qcm' ? 'flex' : 'none';
-            renderReviser();
+        function setCardRatingOnSource(item, rating) {
+            setRating(`${item.docId}_${item.fc.id}`, rating);
+            const targetDoc = findNode(getCoursTree(), item.docId) || getFnDocs().find(d => d.id === item.docId);
+            if (targetDoc) {
+                ensureDocStructure(targetDoc);
+                const fc = targetDoc.flashcards[item.cardIndex];
+                if (fc) { fc.rating = rating; if (getFnDocs().some(d => d.id === targetDoc.id)) saveFnDocs(); else saveCoursTree(); }
+            }
         }
-        document.getElementById('mode-btn-cards').onclick = () => setReviserSubMode('cards');
-        document.getElementById('mode-btn-qcm').onclick = () => setReviserSubMode('qcm');
-        document.getElementById('mode-btn-add-qcm').onclick = () => setReviserSubMode('add_qcm');
 
         function renderReviser() {
-            renderSuggestions();
-            const { cards, folders } = collectFlashcardsFromCours(), filterSel = document.getElementById('reviser-folder-filter'), prevFilter = filterSel.value;
-            filterSel.innerHTML = `<option value="__ALL__">Tous les dossiers</option>` + folders.map(f => `<option value="${esc(f.id)}">${esc(f.title)}</option>`).join('');
-            if (Array.from(filterSel.options).some(o => o.value === prevFilter)) filterSel.value = prevFilter;
-            const filtered = filterSel.value === '__ALL__' ? cards : cards.filter(c => c.folderId === filterSel.value);
-            const studyMode = document.getElementById('reviser-study-mode')?.value || 'flip';
-            const cardBox = document.getElementById('reviser-cards-view');
-            if (!filtered.length) {
-                cardBox.style.backgroundColor = ''; cardBox.style.color = ''; cardBox.style.borderColor = '';
-                cardBox.innerHTML = `<div style="color:var(--text-muted); text-align:center; padding:24px;">Aucune carte disponible. Crée un document <strong>FlowCards</strong> dans Cours ou FlowNotes.</div>`;
-            } else {
-                currentCardIdx = ((currentCardIdx % filtered.length) + filtered.length) % filtered.length;
-                const c = filtered[currentCardIdx], st = makeCardStyle(c.style);
-                cardBox.style.backgroundColor = st.bg; cardBox.style.color = st.fg; cardBox.style.borderColor = st.border; cardBox.style.fontFamily = st.font;
-                if (studyMode === 'typing') {
-                    cardBox.innerHTML = `
-                        <div><div class="fc-meta-row"><span>${esc(c.folderTitle)} • ${esc(c.docTitle)}</span><span>${currentCardIdx + 1} / ${filtered.length}</span></div>
-                        <div class="fc-question-box" id="rev-fc-q" style="font-size:${esc(st.size)}; text-align:${esc(st.align)}; margin-top:8px;"></div>
-                        <input type="text" id="rev-type-ans" placeholder="Écris ta réponse..." style="width:100%; margin-top:12px; padding:9px 11px; border-radius:7px; border:1px solid #94a3b8; background:#fff; color:#0f172a;">
-                        <div class="fc-answer-box" id="rev-fc-a" style="display:${cardFlipped ? 'block' : 'none'}; margin-top:10px;"></div></div>
-                        <div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="lo-btn accent" id="btn-check-type">Vérifier</button><button type="button" class="lo-btn green" id="btn-fc-good">Acquis</button><button type="button" class="lo-btn red" id="btn-fc-bad">À revoir</button><button type="button" class="lo-btn" id="btn-fc-next">Suivante →</button></div>
-                    `;
-                    renderRichOrSciInto(cardBox.querySelector('#rev-fc-q'), c.q);
-                    renderRichOrSciInto(cardBox.querySelector('#rev-fc-a'), c.a);
-                    cardBox.querySelector('#btn-check-type').onclick = () => { cardFlipped = true; cardBox.querySelector('#rev-fc-a').style.display = 'block'; };
-                } else if (studyMode === 'qcm_auto') {
-                    const plainA = htmlToPlain(c.a) || 'Réponse';
-                    const distractors = cards.filter(x => x.id !== c.id).map(x => htmlToPlain(x.a)).filter(Boolean).slice(0, 3);
-                    while (distractors.length < 3) distractors.push(['Option A', 'Option B', 'Option C'][distractors.length]);
-                    const opts = [plainA, ...distractors].sort(() => Math.random() - 0.5);
-                    cardBox.innerHTML = `
-                        <div><div class="fc-meta-row"><span>${esc(c.folderTitle)} • QCM auto</span><span>${currentCardIdx + 1} / ${filtered.length}</span></div>
-                        <div class="fc-question-box" id="rev-fc-q" style="font-size:${esc(st.size)}; text-align:${esc(st.align)}; margin:8px 0 12px;"></div>
-                        <div style="display:flex; flex-direction:column; gap:7px;">${opts.map((o, idx) => `<button type="button" class="qcm-option-btn" data-qauto="${idx}">${esc(o)}</button>`).join('')}</div></div>
-                        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;"><button type="button" class="lo-btn green" id="btn-fc-good">Acquis</button><button type="button" class="lo-btn red" id="btn-fc-bad">À revoir</button><button type="button" class="lo-btn" id="btn-fc-next">Suivante →</button></div>
-                    `;
-                    renderRichOrSciInto(cardBox.querySelector('#rev-fc-q'), c.q);
-                    cardBox.querySelectorAll('[data-qauto]').forEach(b => {
-                        b.onclick = () => {
-                            const ok = b.textContent.trim() === plainA.trim();
-                            b.classList.add(ok ? 'correct' : 'wrong');
-                            saveRating(c.id, ok ? 'good' : 'bad'); renderSuggestions();
-                        };
-                    });
-                } else {
-                    cardBox.innerHTML = `
-                        <div><div class="fc-meta-row"><span>${esc(c.folderTitle)} • ${esc(c.docTitle)}</span><span>${currentCardIdx + 1} / ${filtered.length}</span></div>
-                        <div class="fc-question-box" id="rev-fc-q" style="font-size:${esc(st.size)}; text-align:${esc(st.align)}; margin-top:8px;"></div>
-                        <div class="fc-answer-box" id="rev-fc-a" style="display:${cardFlipped ? 'block' : 'none'}; margin-top:12px;"></div></div>
-                        <div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="lo-btn accent" id="btn-fc-flip">Retourner</button><button type="button" class="lo-btn green" id="btn-fc-good">Acquis</button><button type="button" class="lo-btn red" id="btn-fc-bad">À revoir</button><button type="button" class="lo-btn" id="btn-fc-next">Suivante →</button></div>
-                    `;
-                    renderRichOrSciInto(cardBox.querySelector('#rev-fc-q'), c.q);
-                    renderRichOrSciInto(cardBox.querySelector('#rev-fc-a'), c.a);
-                    cardBox.querySelector('#btn-fc-flip').onclick = () => { cardFlipped = !cardFlipped; cardBox.querySelector('#rev-fc-a').style.display = cardFlipped ? 'block' : 'none'; };
-                }
-                const gBtn = cardBox.querySelector('#btn-fc-good'), bBtn = cardBox.querySelector('#btn-fc-bad'), nBtn = cardBox.querySelector('#btn-fc-next');
-                if (gBtn) gBtn.onclick = () => { saveRating(c.id, 'good'); currentCardIdx++; cardFlipped = false; renderReviser(); };
-                if (bBtn) bBtn.onclick = () => { saveRating(c.id, 'bad'); currentCardIdx++; cardFlipped = false; renderReviser(); };
-                if (nBtn) nBtn.onclick = () => { currentCardIdx++; cardFlipped = false; renderReviser(); };
+            const sel = document.getElementById('reviser-folder-filter'), prevVal = sel.value || '__ALL__';
+            const folders = collectFolderNames();
+            sel.innerHTML = `<option value="__ALL__">Tous les dossiers</option>` + folders.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
+            sel.value = Array.from(sel.options).some(o => o.value === prevVal) ? prevVal : '__ALL__';
+            const folderFilter = sel.value, studyMode = document.getElementById('reviser-study-mode')?.value || 'flip';
+
+            const sugBox = document.getElementById('reviser-suggestions'); sugBox.innerHTML = '';
+            const allCards = getAllCards('__ALL__'), ratings = getRatings(), weak = [], bySubj = {};
+            allCards.forEach(item => {
+                const r = ratings[`${item.docId}_${item.fc.id}`] || item.fc.rating;
+                if (r === 'bad') weak.push(item);
+                const k = item.folder || item.docTitle || 'Général'; bySubj[k] = (bySubj[k] || 0) + 1;
+            });
+            const sortedSubjs = Object.entries(bySubj).sort((a, b) => a[1] - b[1]);
+            if (weak.length) {
+                const d = document.createElement('div'); d.className = 'suggestion-pill bad';
+                d.innerHTML = `<div><strong>À revoir :</strong> ${weak.length} carte(s) marquée(s) "À revoir".</div>`;
+                const b = document.createElement('button'); b.className = 'lo-btn red'; b.textContent = 'Lancer';
+                b.onclick = () => { sel.value = weak[0].folder || '__ALL__'; currentCardIdx = 0; cardFlipped = false; renderReviser(); };
+                d.appendChild(b); sugBox.appendChild(d);
             }
-            const qcmBox = document.getElementById('reviser-qcm-view'), qcmList = getQcmList();
-            qcmBox.style.backgroundColor = ''; qcmBox.style.color = ''; qcmBox.style.borderColor = '';
-            if (!qcmList.length) { qcmBox.innerHTML = `<div style="color:var(--text-muted); text-align:center; padding:24px;">Aucun QCM créé. Clique sur "+ QCM (éditeur doc)".</div>`; }
-            else {
-                currentQcmIdx = ((currentQcmIdx % qcmList.length) + qcmList.length) % qcmList.length;
-                const q = qcmList[currentQcmIdx];
-                qcmBox.innerHTML = `
-                    <div><div class="fc-meta-row"><span>${esc(q.subject || 'QCM')}</span><span>${currentQcmIdx + 1} / ${qcmList.length}</span></div>
-                    <div class="fc-question-box" id="rev-qcm-q" style="font-size:1.15rem; margin:8px 0 12px;"></div>
-                    <div style="display:flex; flex-direction:column; gap:8px;">${(q.options || []).map((opt, idx) => {
-                        let cls = 'qcm-option-btn';
-                        if (qcmAnswered) { if (idx === q.correctIndex) cls += ' correct'; else if (idx === qcmSelectedIdx) cls += ' wrong'; }
-                        return `<button type="button" class="${cls}" data-qidx="${idx}" id="rev-qcm-opt-${idx}"></button>`;
-                    }).join('')}</div></div>
-                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;"><button type="button" class="lo-btn" id="btn-qcm-next">Suivant →</button><button type="button" class="lo-btn red" id="btn-qcm-del">Supprimer</button></div>
-                `;
-                renderRichOrSciInto(qcmBox.querySelector('#rev-qcm-q'), q.q);
-                (q.options || []).forEach((opt, idx) => renderRichOrSciInto(qcmBox.querySelector(`#rev-qcm-opt-${idx}`), opt));
-                qcmBox.querySelectorAll('.qcm-option-btn').forEach(btn => {
-                    btn.onclick = () => { if (qcmAnswered) return; qcmAnswered = true; qcmSelectedIdx = parseInt(btn.getAttribute('data-qidx'), 10); saveRating(q.id, qcmSelectedIdx === q.correctIndex ? 'good' : 'bad'); renderReviser(); };
+            if (sortedSubjs.length) {
+                const d = document.createElement('div'); d.className = 'suggestion-pill';
+                d.innerHTML = `<strong>Priorité :</strong> ${esc(sortedSubjs[0][0])} (${sortedSubjs[0][1]} carte(s)).`; sugBox.appendChild(d);
+            }
+            if (!sugBox.children.length) sugBox.innerHTML = `<div class="suggestion-pill ok">Aucune suggestion pour le moment.</div>`;
+
+            const cardsBox = document.getElementById('reviser-cards-view'), cards = getAllCards(folderFilter);
+            if (!cards.length) {
+                cardsBox.innerHTML = `<div class="fc-question-box">Aucune carte dans FlowCards.</div>`;
+            } else {
+                currentCardIdx = ((currentCardIdx % cards.length) + cards.length) % cards.length;
+                const item = cards[currentCardIdx], st = makeCardStyle(item.fc.style);
+                cardsBox.style.backgroundColor = st.bg; cardsBox.style.color = st.fg; cardsBox.style.borderColor = st.border; cardsBox.style.fontFamily = st.font;
+                let bodyHtml = `<div class="fc-meta-row"><span>${esc(item.folder)} • ${esc(item.docTitle)}</span><span>Carte ${currentCardIdx + 1} / ${cards.length}</span></div><div id="rev-fc-q" class="fc-question-box" style="font-size:${esc(st.size)}; text-align:${esc(st.align)};"></div>`;
+                if (studyMode === 'typing') {
+                    bodyHtml += `<input type="text" id="rev-type-ans" placeholder="Écris ta réponse..." style="background:#ffffff; color:#0f172a; border:1px solid #94a3b8; border-radius:8px; padding:9px 11px; font-size:0.92rem;">`;
+                    if (cardFlipped) bodyHtml += `<div id="rev-fc-a" class="fc-answer-box" style="font-size:${esc(st.size)}; text-align:${esc(st.align)};"></div>`;
+                } else if (studyMode === 'qcm_auto') {
+                    const others = cards.filter((_, i) => i !== currentCardIdx).map(c => htmlToPlain(c.fc.a) || 'Réponse');
+                    const opts = [htmlToPlain(item.fc.a) || 'Réponse', ...others.slice(0, 3)];
+                    while (opts.length < 4) opts.push(`Option ${opts.length + 1}`);
+                    const choices = Array.from(new Set(opts)).slice(0, 4);
+                    bodyHtml += `<div style="display:flex; flex-direction:column; gap:7px;">${choices.map((ch, idx) => `<button type="button" class="qcm-option-btn rev-auto-opt" data-good="${idx === 0 ? '1' : '0'}">${esc(ch)}</button>`).join('')}</div>`;
+                } else if (cardFlipped) {
+                    bodyHtml += `<div id="rev-fc-a" class="fc-answer-box" style="font-size:${esc(st.size)}; text-align:${esc(st.align)};"></div>`;
+                }
+                bodyHtml += `<div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;"><div style="display:flex; gap:6px;"><button class="lo-btn" id="rev-prev">←</button><button class="lo-btn accent" id="rev-flip">${cardFlipped ? 'Recto' : 'Verso'}</button><button class="lo-btn" id="rev-next">→</button></div><div style="display:flex; gap:6px;"><button class="lo-btn red" id="rev-bad">À revoir</button><button class="lo-btn amber" id="rev-mid">Moyen</button><button class="lo-btn green" id="rev-good">Acquis</button></div></div>`;
+                cardsBox.innerHTML = bodyHtml;
+                renderRichOrSciInto(cardsBox.querySelector('#rev-fc-q'), item.fc.q);
+                const ansEl = cardsBox.querySelector('#rev-fc-a');
+                if (ansEl) renderRichOrSciInto(ansEl, item.fc.a);
+                cardsBox.querySelectorAll('.rev-auto-opt').forEach(btn => {
+                    btn.onclick = () => { const ok = btn.getAttribute('data-good') === '1'; btn.classList.add(ok ? 'correct' : 'wrong'); setCardRatingOnSource(item, ok ? 'good' : 'bad'); };
                 });
-                qcmBox.querySelector('#btn-qcm-next').onclick = () => { currentQcmIdx++; qcmAnswered = false; qcmSelectedIdx = null; renderReviser(); };
-                qcmBox.querySelector('#btn-qcm-del').onclick = () => { const next = qcmList.filter(x => x.id !== q.id); saveQcmList(next); currentQcmIdx = 0; qcmAnswered = false; qcmSelectedIdx = null; renderReviser(); };
+                cardsBox.querySelector('#rev-prev').onclick = () => { currentCardIdx--; cardFlipped = false; renderReviser(); };
+                cardsBox.querySelector('#rev-next').onclick = () => { currentCardIdx++; cardFlipped = false; renderReviser(); };
+                cardsBox.querySelector('#rev-flip').onclick = () => { cardFlipped = !cardFlipped; renderReviser(); };
+                cardsBox.querySelector('#rev-bad').onclick = () => { setCardRatingOnSource(item, 'bad'); currentCardIdx++; cardFlipped = false; renderReviser(); };
+                cardsBox.querySelector('#rev-mid').onclick = () => { setCardRatingOnSource(item, 'mid'); currentCardIdx++; cardFlipped = false; renderReviser(); };
+                cardsBox.querySelector('#rev-good').onclick = () => { setCardRatingOnSource(item, 'good'); currentCardIdx++; cardFlipped = false; renderReviser(); };
+            }
+
+            const qcmBox = document.getElementById('reviser-qcm-view'), qcms = getQcmList(folderFilter);
+            qcmBox.style.backgroundColor = ''; qcmBox.style.color = ''; qcmBox.style.borderColor = ''; qcmBox.style.fontFamily = '';
+            if (!qcms.length) {
+                qcmBox.innerHTML = `<div class="fc-question-box">Aucun QCM.</div>`;
+            } else {
+                currentQcmIdx = ((currentQcmIdx % qcms.length) + qcms.length) % qcms.length;
+                const q = qcms[currentQcmIdx];
+                qcmBox.innerHTML = `
+                    <div class="fc-meta-row"><span>${esc(q.subject || 'Général')}</span><span>QCM ${currentQcmIdx + 1} / ${qcms.length}</span></div>
+                    <div id="qcm-play-q" class="fc-question-box" style="font-size:1.12rem;"></div>
+                    <div style="display:flex; flex-direction:column; gap:7px;">${(q.options || []).map((opt, idx) => `<button type="button" class="qcm-option-btn qcm-opt" data-idx="${idx}"></button>`).join('')}</div>
+                    <div style="display:flex; gap:8px;"><button class="lo-btn" id="qcm-prev">←</button><button class="lo-btn accent" id="qcm-next">→</button></div>
+                `;
+                renderRichOrSciInto(qcmBox.querySelector('#qcm-play-q'), q.q);
+                qcmBox.querySelectorAll('.qcm-opt').forEach((btn, idx) => {
+                    renderRichOrSciInto(btn, (q.options || [])[idx] || '');
+                    btn.onclick = () => {
+                        const ok = idx === Number(q.answer);
+                        qcmBox.querySelectorAll('.qcm-opt').forEach(b => b.disabled = true);
+                        btn.classList.add(ok ? 'correct' : 'wrong');
+                        if (!ok && qcmBox.querySelectorAll('.qcm-opt')[q.answer]) qcmBox.querySelectorAll('.qcm-opt')[q.answer].classList.add('correct');
+                    };
+                });
+                qcmBox.querySelector('#qcm-prev').onclick = () => { currentQcmIdx--; renderReviser(); };
+                qcmBox.querySelector('#qcm-next').onclick = () => { currentQcmIdx++; renderReviser(); };
             }
         }
-        document.getElementById('reviser-folder-filter').onchange = () => { currentCardIdx = 0; cardFlipped = false; renderReviser(); };
-        document.getElementById('reviser-study-mode').onchange = () => { cardFlipped = false; renderReviser(); };
 
-        const qcmEditors = ['qcm-q-doc', 'qcm-o0-doc', 'qcm-o1-doc', 'qcm-o2-doc', 'qcm-o3-doc'].map(id => document.getElementById(id));
-        activeQcmEditor = qcmEditors[0];
-        qcmEditors.forEach(ed => {
-            if (!ed) return;
-            ed.addEventListener('focus', () => { activeQcmEditor = ed; currentFocusedEditor = ed; saveSelectionForEditor(ed); });
-            ed.addEventListener('mousedown', () => saveSelectionForEditor(ed));
-            ed.addEventListener('keyup', () => saveSelectionForEditor(ed));
-            ed.addEventListener('mouseup', () => saveSelectionForEditor(ed));
+        document.getElementById('reviser-folder-filter').onchange = () => { currentCardIdx = 0; currentQcmIdx = 0; cardFlipped = false; renderReviser(); };
+        document.getElementById('reviser-study-mode').onchange = () => { cardFlipped = false; renderReviser(); };
+        document.getElementById('mode-btn-cards').onclick = () => {
+            document.getElementById('mode-btn-cards').className = 'lo-btn accent'; document.getElementById('mode-btn-qcm').className = 'lo-btn'; document.getElementById('mode-btn-add-qcm').className = 'lo-btn';
+            document.getElementById('reviser-cards-view').style.display = 'flex'; document.getElementById('reviser-qcm-view').style.display = 'none'; document.getElementById('reviser-create-qcm-view').style.display = 'none';
+            renderReviser();
+        };
+        document.getElementById('mode-btn-qcm').onclick = () => {
+            document.getElementById('mode-btn-cards').className = 'lo-btn'; document.getElementById('mode-btn-qcm').className = 'lo-btn accent'; document.getElementById('mode-btn-add-qcm').className = 'lo-btn';
+            document.getElementById('reviser-cards-view').style.display = 'none'; document.getElementById('reviser-qcm-view').style.display = 'flex'; document.getElementById('reviser-create-qcm-view').style.display = 'none';
+            renderReviser();
+        };
+        document.getElementById('mode-btn-add-qcm').onclick = () => {
+            document.getElementById('mode-btn-cards').className = 'lo-btn'; document.getElementById('mode-btn-qcm').className = 'lo-btn'; document.getElementById('mode-btn-add-qcm').className = 'lo-btn accent';
+            document.getElementById('reviser-cards-view').style.display = 'none'; document.getElementById('reviser-qcm-view').style.display = 'none'; document.getElementById('reviser-create-qcm-view').style.display = 'flex';
+        };
+
+        let activeQcmDocBox = document.getElementById('qcm-q-doc');
+        ['qcm-q-doc', 'qcm-o0-doc', 'qcm-o1-doc', 'qcm-o2-doc', 'qcm-o3-doc'].forEach(id => {
+            const el = document.getElementById(id);
+            el.addEventListener('focus', () => {
+                activeQcmDocBox = el;
+                currentFocusedEditor = el;
+                saveSelectionForEditor(el);
+            });
+            el.addEventListener('mousedown', () => saveSelectionForEditor(el));
+            el.addEventListener('keyup', () => saveSelectionForEditor(el));
+            el.addEventListener('mouseup', () => saveSelectionForEditor(el));
         });
-        document.querySelectorAll('[data-qcmcmd]').forEach(btn => {
+        document.querySelectorAll('#qcm-doc-toolbar [data-qcmcmd]').forEach(btn => {
             btn.onclick = () => {
-                const ed = activeQcmEditor || qcmEditors[0];
                 const cmd = btn.getAttribute('data-qcmcmd');
                 if (cmd === 'sup' || cmd === 'sub') {
-                    applySubSup(ed, cmd, () => {});
-                } else {
-                    ed.focus();
-                    document.execCommand(cmd, false, null);
-                    saveSelectionForEditor(ed);
+                    applySubSup(activeQcmDocBox, cmd, () => {});
+                    return;
                 }
+                activeQcmDocBox.focus();
+                document.execCommand(cmd, false, null);
+                saveSelectionForEditor(activeQcmDocBox);
             };
         });
         bindColorControls({
             root: document.getElementById('qcm-doc-toolbar'),
-            getEditor: () => activeQcmEditor || qcmEditors[0],
+            getEditor: () => activeQcmDocBox,
             onCommit: () => {},
             fgSelector: '#qcm-fg',
             hlSelector: '#qcm-hl'
         });
-        document.getElementById('qcm-ins-img').onclick = () => {
-            currentFocusedEditor = activeQcmEditor || qcmEditors[0];
-            activeSaveForMedia = () => attachMediaHandlers(currentFocusedEditor, () => {});
-            document.getElementById('inline-img-file-input').click();
-        };
+        document.getElementById('qcm-ins-img').onclick = () => { currentFocusedEditor = activeQcmDocBox; activeSaveForMedia = () => {}; document.getElementById('inline-img-file-input').click(); };
 
         document.getElementById('btn-save-qcm').onclick = () => {
-            const subject = (document.getElementById('qcm-subj').value || '').trim() || 'Général';
-            const qHtml = document.getElementById('qcm-q-doc').innerHTML.trim();
-            const optsHtml = [
-                document.getElementById('qcm-o0-doc').innerHTML.trim(),
-                document.getElementById('qcm-o1-doc').innerHTML.trim(),
-                document.getElementById('qcm-o2-doc').innerHTML.trim(),
-                document.getElementById('qcm-o3-doc').innerHTML.trim()
-            ];
-            if (!htmlToPlain(qHtml) && !/<img/i.test(qHtml)) return;
-            if (optsHtml.some(o => !htmlToPlain(o) && !/<img/i.test(o))) return;
-            const correctIndex = parseInt(document.getElementById('qcm-ok').value, 10) || 0;
-            const list = getQcmList();
-            list.push({ id: uid('qcm'), subject, q: qHtml, options: optsHtml, correctIndex });
-            saveQcmList(list);
-            document.getElementById('qcm-q-doc').innerHTML = '<p><br></p>';
-            ['qcm-o0-doc', 'qcm-o1-doc', 'qcm-o2-doc', 'qcm-o3-doc'].forEach(id => { document.getElementById(id).innerHTML = '<p><br></p>'; });
-            setReviserSubMode('qcm');
+            const subj = (document.getElementById('qcm-subj').value || '').trim() || 'Général';
+            const qHtml = document.getElementById('qcm-q-doc').innerHTML;
+            const opts = ['qcm-o0-doc', 'qcm-o1-doc', 'qcm-o2-doc', 'qcm-o3-doc'].map(id => document.getElementById(id).innerHTML);
+            if (!htmlToPlain(qHtml) || opts.some(o => !htmlToPlain(o))) return;
+            const p = parseJ(getS(KEYS.QCM), []); const list = Array.isArray(p) ? p : [];
+            list.push({ id: uid('qcm'), subject: subj, q: qHtml, options: opts, answer: parseInt(document.getElementById('qcm-ok').value, 10) || 0 });
+            setS(KEYS.QCM, list);
+            ['qcm-q-doc', 'qcm-o0-doc', 'qcm-o1-doc', 'qcm-o2-doc', 'qcm-o3-doc'].forEach(id => { document.getElementById(id).innerHTML = '<p><br></p>'; });
+            document.getElementById('mode-btn-qcm').click();
         };
-
-        let timerInterval = null, timerRemainingSec = 30 * 60, timerRunning = false, autoPushAccumulatorSec = 0;
-        function updateTimerDisplay() {
-            const m = Math.floor(timerRemainingSec / 60), s = timerRemainingSec % 60;
-            document.getElementById('timer-display').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-        }
-        function flushAutoTimerProgress() {
-            if (autoPushAccumulatorSec <= 0) return;
-            const subj = (document.getElementById('timer-subject').value || '').trim() || 'Révision';
-            addTimeMinutes(subj, autoPushAccumulatorSec / 60); autoPushAccumulatorSec = 0;
-            if (document.getElementById('tab-suivi').classList.contains('active')) renderSuivi();
-        }
-        document.getElementById('btn-timer-start').onclick = () => {
-            if (timerRunning) return;
-            if (timerRemainingSec <= 0) { const mins = Math.max(5, Math.min(300, parseInt(document.getElementById('timer-minutes').value, 10) || 30)); timerRemainingSec = mins * 60; }
-            timerRunning = true;
-            timerInterval = setInterval(() => {
-                if (timerRemainingSec > 0) {
-                    timerRemainingSec--; autoPushAccumulatorSec++; updateTimerDisplay();
-                    if (autoPushAccumulatorSec >= 10) { flushAutoTimerProgress(); document.getElementById('timer-auto-status').textContent = `Envoyé à Suivi (${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`; }
-                } else { clearInterval(timerInterval); timerInterval = null; timerRunning = false; flushAutoTimerProgress(); updateTimerDisplay(); }
-            }, 1000);
-        };
-        document.getElementById('btn-timer-pause').onclick = () => { clearInterval(timerInterval); timerInterval = null; timerRunning = false; flushAutoTimerProgress(); };
-        document.getElementById('btn-timer-reset').onclick = () => {
-            clearInterval(timerInterval); timerInterval = null; timerRunning = false; flushAutoTimerProgress();
-            const mins = Math.max(5, Math.min(300, parseInt(document.getElementById('timer-minutes').value, 10) || 30));
-            timerRemainingSec = mins * 60; updateTimerDisplay();
-        };
-        document.getElementById('timer-minutes').onchange = (e) => {
-            const snapped = Math.max(5, Math.min(300, Math.round((parseInt(e.target.value, 10) || 30) / 5) * 5));
-            e.target.value = snapped;
-            if (!timerRunning) { timerRemainingSec = snapped * 60; updateTimerDisplay(); }
-        };
-        updateTimerDisplay();
 
         /* 6. SUIVI */
-        let currentTrim = 't1', suiviCache = null;
+        let suiviCache = null, currentTrim = 't1', motIdx = 0;
         function getSuivi() {
             if (!suiviCache) {
-                const p = parseJ(getS(KEYS.SUIVI), null);
+                const p = parseJ(getS(KEYS.SUIVI), null) || {};
                 suiviCache = {
-                    t1: { grades: [], goalAvg: '', goalNotes: '', bulletins: [], keywords: [] },
-                    t2: { grades: [], goalAvg: '', goalNotes: '', bulletins: [], keywords: [] },
-                    t3: { grades: [], goalAvg: '', goalNotes: '', bulletins: [], keywords: [] },
-                    motivationIdx: 0, ...(p || {})
+                    trimesters: { t1: p.trimesters?.t1 || [], t2: p.trimesters?.t2 || [], t3: p.trimesters?.t3 || [] },
+                    goal: p.goal || { avg: '', txt: '' },
+                    bulletins: Array.isArray(p.bulletins) ? p.bulletins : [],
+                    keywords: Array.isArray(p.keywords) ? p.keywords : [],
+                    timeBySubject: p.timeBySubject || {}
                 };
             }
             return suiviCache;
         }
         function saveSuivi() { setS(KEYS.SUIVI, suiviCache); }
-        function computeSubjectAverages(grades) {
-            const map = {};
-            (grades || []).forEach(g => {
-                const sub = (g.subject || '').trim(); if (!sub) return;
-                const val = Number(g.value), outOf = Number(g.outOf) || 20, coeff = Number(g.coeff) || 1;
-                if (!Number.isFinite(val) || outOf <= 0) return;
-                if (!map[sub]) map[sub] = { num: 0, den: 0 };
-                map[sub].num += ((val / outOf) * 20) * coeff; map[sub].den += coeff;
-            });
-            const res = {};
-            Object.entries(map).forEach(([k, v]) => { if (v.den > 0) res[k] = Number((v.num / v.den).toFixed(2)); });
-            return res;
+        function getSubjectColor(s, idx = 0) {
+            let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+            return SUBJECT_COLORS[(h + idx) % SUBJECT_COLORS.length];
         }
-        function renderSuiviChart(avgs) {
-            const canvas = document.getElementById('suivi-chart'), legend = document.getElementById('suivi-legend');
-            if (!canvas || !legend) return;
-            const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
-            const theme = parseJ(getS(KEYS.THEME), DEFAULT_THEME);
-            const gridCol = theme['--chart-grid'] || '#334155', txtCol = theme['--text-main'] || '#e2e8f0', fallbackBar = theme['--chart-color'] || '#38bdf8';
-            ctx.clearRect(0, 0, w, h); legend.innerHTML = '';
-            const entries = Object.entries(avgs);
-            const padL = 42, padR = 18, padT = 18, padB = 34, plotW = w - padL - padR, plotH = h - padT - padB;
-            ctx.strokeStyle = gridCol; ctx.lineWidth = 1; ctx.fillStyle = txtCol; ctx.font = '11px Inter, sans-serif';
-            for (let v = 0; v <= 20; v += 5) {
-                const y = padT + plotH - (v / 20) * plotH;
-                ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-                ctx.fillText(String(v), 10, y + 4);
-            }
-            if (!entries.length) return;
-            const step = plotW / entries.length, barW = Math.min(44, Math.max(16, step * 0.55));
-            entries.forEach(([subj, avg], idx) => {
-                const col = SUBJECT_COLORS[idx % SUBJECT_COLORS.length] || fallbackBar;
-                const x = padL + idx * step + (step - barW) / 2, bh = (Math.max(0, Math.min(20, avg)) / 20) * plotH, y = padT + plotH - bh;
-                ctx.fillStyle = col; ctx.fillRect(x, y, barW, bh);
-                ctx.fillStyle = txtCol; ctx.fillText(avg.toFixed(1), x + 2, y - 4);
-                ctx.fillText(subj.slice(0, 10), x, h - 12);
-                legend.innerHTML += `<span class="legend-item"><span class="legend-swatch" style="background:${col}"></span>${esc(subj)} (${avg.toFixed(2)})</span>`;
-            });
+        function getGradeOut20(g) {
+            if (typeof g.val20 === 'number' && Number.isFinite(g.val20)) return g.val20;
+            const out = Number(g.out) || 20;
+            return (Number(g.val) / out) * 20;
         }
         function renderSuivi() {
-            const s = getSuivi(), td = s[currentTrim];
-            document.querySelectorAll('.trim-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-trim') === currentTrim));
+            const st = getSuivi(), grades = st.trimesters[currentTrim] || [];
             document.getElementById('suivi-trim-title').textContent = `Trimestre ${currentTrim.slice(1)}`;
-            const avgs = computeSubjectAverages(td.grades), avgBox = document.getElementById('suivi-averages');
-            avgBox.innerHTML = '';
-            const vals = Object.values(avgs);
-            if (!vals.length) { avgBox.innerHTML = `<div style="color:var(--text-muted); font-size:0.84rem;">Aucune note.</div>`; document.getElementById('suivi-gen-avg').textContent = '-- / 20'; }
-            else {
-                const gen = vals.reduce((a, b) => a + b, 0) / vals.length;
-                document.getElementById('suivi-gen-avg').textContent = `${gen.toFixed(2)} / 20`;
-                Object.entries(avgs).forEach(([subj, a]) => {
-                    const r = document.createElement('div'); r.className = 'avg-row';
-                    r.innerHTML = `<span>${esc(subj)}</span><strong>${a.toFixed(2)} / 20</strong>`; avgBox.appendChild(r);
-                });
-            }
-            renderSuiviChart(avgs);
+            const bySubj = {}; grades.forEach(g => { bySubj[g.subject] = bySubj[g.subject] || []; bySubj[g.subject].push(g); });
+            let totW = 0, totC = 0; const avgBox = document.getElementById('suivi-averages'); avgBox.innerHTML = '';
+            Object.entries(bySubj).forEach(([subj, list], idx) => {
+                let sw = 0, sc = 0; list.forEach(g => { const c = Number(g.coeff) || 1; sw += getGradeOut20(g) * c; sc += c; });
+                const avg = sc > 0 ? sw / sc : 0; totW += avg * sc; totC += sc;
+                const row = document.createElement('div'); row.className = 'avg-row';
+                row.innerHTML = `<span style="display:inline-flex; align-items:center; gap:7px;"><span class="legend-swatch" style="background:${getSubjectColor(subj, idx)}"></span><strong>${esc(subj)}</strong></span><span>${avg.toFixed(2)} / 20 (coeff ${sc})</span>`;
+                avgBox.appendChild(row);
+            });
+            document.getElementById('suivi-gen-avg').textContent = totC > 0 ? `${(totW / totC).toFixed(2)} / 20` : '-- / 20';
+            const cumul = Object.values(st.timeBySubject || {}).reduce((a, b) => a + (Number(b) || 0), 0) || (Number(getS(KEYS.TIME)) || 0);
+            document.getElementById('suivi-cumul-time').textContent = fmtHM(cumul);
+
             const tbody = document.getElementById('suivi-grades-body'); tbody.innerHTML = '';
-            (td.grades || []).forEach((g, idx) => {
-                const outOf = Number(g.outOf) || 20, sur20 = ((Number(g.value) / outOf) * 20).toFixed(2);
-                const tr = document.createElement('tr');
-                tr.innerHTML = `<td>${esc(g.subject)}</td><td>${g.value} / ${outOf}</td><td><strong>${sur20}</strong></td><td>${g.coeff}</td><td></td>`;
-                const del = document.createElement('button'); del.className = 'lo-btn red'; del.textContent = '×';
-                del.onclick = () => { td.grades.splice(idx, 1); saveSuivi(); renderSuivi(); };
-                tr.lastChild.appendChild(del); tbody.appendChild(tr);
-            });
-            document.getElementById('goal-avg').value = td.goalAvg || ''; document.getElementById('goal-txt').value = td.goalNotes || '';
-            const kwBox = document.getElementById('suivi-kw'); kwBox.innerHTML = '';
-            (td.keywords || []).forEach(k => { kwBox.innerHTML += `<span class="keyword-chip">${esc(k)}</span>`; });
-            const bulBox = document.getElementById('suivi-bul-list'); bulBox.innerHTML = '';
-            (td.bulletins || []).forEach((b, idx) => {
-                const d = document.createElement('div'); d.className = 'bulletin-item';
-                d.innerHTML = `<span>${esc(b.name || 'Bulletin')}</span>`;
+            grades.forEach((g, i) => {
+                const tr = document.createElement('tr'); const v20 = getGradeOut20(g);
+                tr.innerHTML = `<td>${esc(g.subject)}</td><td>${g.val} / ${g.out || 20}</td><td>${v20.toFixed(2)} / 20</td><td>${g.coeff}</td><td></td>`;
                 const rm = document.createElement('button'); rm.className = 'lo-btn red'; rm.textContent = '×';
-                rm.onclick = () => { td.bulletins.splice(idx, 1); saveSuivi(); renderSuivi(); };
-                d.appendChild(rm); bulBox.appendChild(d);
+                rm.onclick = () => { grades.splice(i, 1); saveSuivi(); renderSuivi(); };
+                tr.lastChild.appendChild(rm); tbody.appendChild(tr);
             });
-            const totM = Object.values(getTimeMap()).reduce((a, b) => a + (Number(b) || 0), 0);
-            document.getElementById('suivi-cumul-time').textContent = fmtHM(totM);
-            document.getElementById('suivi-mot').textContent = MOTIVATIONS[(s.motivationIdx || 0) % MOTIVATIONS.length];
+
+            const cv = document.getElementById('suivi-chart'), ctx = cv.getContext('2d'), w = cv.width, h = cv.height;
+            ctx.clearRect(0, 0, w, h);
+            const gridCol = getComputedStyle(document.documentElement).getPropertyValue('--chart-grid').trim() || '#334155';
+            const txtCol = getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim() || '#94a3b8';
+            ctx.strokeStyle = gridCol; ctx.fillStyle = txtCol; ctx.font = '11px Inter, sans-serif';
+            [0, 5, 10, 15, 20].forEach(m => {
+                const y = h - 24 - (m / 20) * (h - 42);
+                ctx.beginPath(); ctx.moveTo(36, y); ctx.lineTo(w - 14, y); ctx.stroke(); ctx.fillText(String(m), 10, y + 4);
+            });
+            const leg = document.getElementById('suivi-legend'); leg.innerHTML = '';
+            Object.entries(bySubj).forEach(([subj, list], idx) => {
+                const col = getSubjectColor(subj, idx);
+                leg.innerHTML += `<span class="legend-item"><span class="legend-swatch" style="background:${col}"></span>${esc(subj)}</span>`;
+                ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.2; ctx.beginPath();
+                list.forEach((g, i) => {
+                    const x = 46 + (i / Math.max(1, list.length - 1)) * (w - 72);
+                    const y = h - 24 - (Math.max(0, Math.min(20, getGradeOut20(g))) / 20) * (h - 42);
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+                list.forEach((g, i) => {
+                    const x = 46 + (i / Math.max(1, list.length - 1)) * (w - 72);
+                    const y = h - 24 - (Math.max(0, Math.min(20, getGradeOut20(g))) / 20) * (h - 42);
+                    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+                });
+            });
+
+            document.getElementById('goal-avg').value = st.goal.avg || ''; document.getElementById('goal-txt').value = st.goal.txt || '';
+            const kwBox = document.getElementById('suivi-kw'); kwBox.innerHTML = '';
+            (st.keywords || []).forEach(k => { kwBox.innerHTML += `<span class="keyword-chip">${esc(k)}</span>`; });
+            const bulBox = document.getElementById('suivi-bul-list'); bulBox.innerHTML = '';
+            (st.bulletins || []).forEach(b => { bulBox.innerHTML += `<div class="bulletin-item"><span>${esc(b.name)}</span><span>${esc(b.date)}</span></div>`; });
+            document.getElementById('suivi-mot').textContent = MOTIVATIONS[motIdx % MOTIVATIONS.length];
         }
-        document.querySelectorAll('.trim-btn').forEach(b => { b.onclick = () => { currentTrim = b.getAttribute('data-trim'); renderSuivi(); }; });
+
+        document.querySelectorAll('.trim-btn').forEach(b => {
+            b.onclick = () => { document.querySelectorAll('.trim-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); currentTrim = b.getAttribute('data-trim'); renderSuivi(); };
+        });
         document.getElementById('btn-add-grade').onclick = () => {
-            const subject = (document.getElementById('gr-subj').value || '').trim(), rawValue = parseFloat(document.getElementById('gr-val').value);
-            const rawOut = parseFloat(document.getElementById('gr-out').value) || 20, coeff = parseFloat(document.getElementById('gr-coeff').value) || 1;
+            const subj = (document.getElementById('gr-subj').value || '').trim();
+            const val = parseFloat(document.getElementById('gr-val').value);
+            const out = parseFloat(document.getElementById('gr-out').value) || 20;
+            const coeff = parseFloat(document.getElementById('gr-coeff').value) || 1;
             const scaleTo20 = Boolean(document.getElementById('gr-scale20')?.checked);
-            if (!subject || !Number.isFinite(rawValue) || rawOut <= 0) return;
-            const finalVal = scaleTo20 ? Number(((rawValue / rawOut) * 20).toFixed(2)) : rawValue;
-            const finalOut = scaleTo20 ? 20 : rawOut;
-            const s = getSuivi(); s[currentTrim].grades.push({ id: uid('gr'), subject, value: finalVal, outOf: finalOut, coeff });
-            saveSuivi(); document.getElementById('gr-subj').value = ''; document.getElementById('gr-val').value = ''; renderSuivi();
+            if (!subj || Number.isNaN(val) || out <= 0) return;
+            const finalVal = scaleTo20 ? (val / out) * 20 : val;
+            const finalOut = scaleTo20 ? 20 : out;
+            const st = getSuivi(); st.trimesters[currentTrim].push({ subject: subj, val: finalVal, out: finalOut, val20: (finalVal / finalOut) * 20, coeff });
+            saveSuivi();
+            document.getElementById('gr-subj').value = ''; document.getElementById('gr-val').value = '';
+            renderSuivi();
         };
-        document.getElementById('btn-save-goal').onclick = () => { const s = getSuivi(); s[currentTrim].goalAvg = document.getElementById('goal-avg').value; s[currentTrim].goalNotes = document.getElementById('goal-txt').value; saveSuivi(); };
+        document.getElementById('btn-save-goal').onclick = () => { const st = getSuivi(); st.goal = { avg: document.getElementById('goal-avg').value, txt: document.getElementById('goal-txt').value }; saveSuivi(); };
         document.getElementById('btn-ana-bul').onclick = () => {
-            const txt = (document.getElementById('bul-comment').value || '').toLowerCase(), stop = new Set(['les', 'des', 'une', 'pour', 'dans', 'avec', 'plus', 'tres', 'très', 'mais', 'elle', 'ils', 'est', 'sont', 'sur', 'par', 'que', 'qui']);
+            const txt = (document.getElementById('bul-comment').value || '').toLowerCase();
+            const stop = new Set(['les', 'des', 'une', 'pour', 'dans', 'avec', 'sur', 'par', 'est', 'sont', 'mais', 'très', 'plus', 'bien', 'élève', 'classe']);
             const words = (txt.match(/[a-zàâäéèêëîïôöùûüç]{4,}/g) || []).filter(w => !stop.has(w));
-            const s = getSuivi(); s[currentTrim].keywords = Array.from(new Set(words)).slice(0, 10); saveSuivi(); renderSuivi();
+            const freq = {}; words.forEach(w => { freq[w] = (freq[w] || 0) + 1; });
+            const st = getSuivi(); st.keywords = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]); saveSuivi(); renderSuivi();
         };
         document.getElementById('btn-imp-bul').onclick = () => document.getElementById('bul-file').click();
         document.getElementById('bul-file').onchange = (e) => {
             const f = e.target.files[0]; if (!f) return;
-            const s = getSuivi(); s[currentTrim].bulletins.push({ id: uid('bul'), name: f.name }); saveSuivi(); renderSuivi();
+            const st = getSuivi(); st.bulletins.unshift({ name: f.name, date: new Date().toLocaleDateString('fr-FR') }); saveSuivi(); renderSuivi();
         };
-        document.getElementById('btn-next-mot').onclick = () => { const s = getSuivi(); s.motivationIdx = ((s.motivationIdx || 0) + 1) % MOTIVATIONS.length; saveSuivi(); renderSuivi(); };
+        document.getElementById('btn-next-mot').onclick = () => { motIdx++; renderSuivi(); };
 
         /* 7. PARAMÈTRES */
-        function applyTheme(themeObj) {
-            const merged = { ...DEFAULT_THEME, ...(themeObj || {}) };
-            Object.entries(merged).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
-            document.querySelectorAll('#theme-grid input[type="color"]').forEach(inp => { const v = inp.getAttribute('data-var'); if (merged[v]) inp.value = merged[v]; });
+        function applyTheme(th) {
+            const merged = { ...DEFAULT_THEME, ...(th || {}) };
+            Object.entries(merged).forEach(([k, v]) => {
+                document.documentElement.style.setProperty(k, v);
+                const inp = document.querySelector(`#theme-grid input[data-var="${k}"]`); if (inp) inp.value = v;
+            });
         }
         document.querySelectorAll('#theme-grid input[type="color"]').forEach(inp => {
             inp.oninput = () => {
                 const cur = { ...DEFAULT_THEME, ...(parseJ(getS(KEYS.THEME), {}) || {}) };
                 cur[inp.getAttribute('data-var')] = inp.value; setS(KEYS.THEME, cur); applyTheme(cur);
-                if (document.getElementById('tab-suivi').classList.contains('active')) renderSuivi();
+                if (document.getElementById('tab-suivi')?.classList.contains('active')) renderSuivi();
             };
         });
-        document.getElementById('btn-reset-theme').onclick = () => { setS(KEYS.THEME, DEFAULT_THEME); applyTheme(DEFAULT_THEME); if (document.getElementById('tab-suivi').classList.contains('active')) renderSuivi(); };
+        document.getElementById('folder-style-select').onchange = (e) => {
+            const val = e.target.value === 'solid' ? 'solid' : 'transparent';
+            setS(KEYS.FOLDER_STYLE, val);
+            applyFolderStyle(val);
+        };
+        document.getElementById('btn-reset-theme').onclick = () => {
+            setS(KEYS.THEME, DEFAULT_THEME);
+            setS(KEYS.FOLDER_STYLE, DEFAULT_FOLDER_STYLE);
+            applyTheme(DEFAULT_THEME);
+            applyFolderStyle(DEFAULT_FOLDER_STYLE);
+        };
 
-        function getSess() { return parseJ(getS(KEYS.SESSION), null) || { loggedIn: true, email: 'Local' }; }
-        function updSess() { const s = getSess(); document.getElementById('sess-label').textContent = s.loggedIn ? 'Connecté' : 'Déconnecté'; document.getElementById('sess-email').textContent = s.email || 'Local'; }
-        document.getElementById('btn-login').onclick = () => { const em = prompt('Identifiant :', getSess().email || 'Local'); if (em === null) return; setS(KEYS.SESSION, { loggedIn: true, email: em.trim() || 'Local' }); updSess(); };
+        function updSess() {
+            const s = parseJ(getS(KEYS.SESSION), { loggedIn: true, email: 'Local' });
+            document.getElementById('sess-label').textContent = s.loggedIn ? 'Connecté' : 'Déconnecté';
+            document.getElementById('sess-email').textContent = s.email || 'Local';
+        }
+        document.getElementById('btn-login').onclick = () => { const em = prompt('Adresse e-mail :', 'local@studyflow.app'); if (!em) return; setS(KEYS.SESSION, { loggedIn: true, email: em.trim() }); updSess(); };
         document.getElementById('btn-logout').onclick = () => { setS(KEYS.SESSION, { loggedIn: false, email: 'Déconnecté' }); updSess(); };
-        document.getElementById('btn-connect-sync').onclick = () => startRealtimeSync(document.getElementById('sync-code-input').value);
+        document.getElementById('btn-connect-sync').onclick = () => { const code = (document.getElementById('sync-code-input').value || '').trim(); if (!code) return stopRealtimeSync('Non activée', true); startRealtimeSync(code); };
         document.getElementById('btn-disconnect-sync').onclick = () => stopRealtimeSync('Non activée', true);
-        document.getElementById('sync-code-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); startRealtimeSync(e.target.value); } });
 
         document.getElementById('btn-save-json').onclick = () => {
-            const dump = buildFullDump();
-            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' }));
-            a.download = 'studyflow-sauvegarde.json'; a.click();
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(buildFullDump(), null, 2)], { type: 'application/json' }));
+            a.download = `studyflow_${new Date().toISOString().slice(0, 10)}.json`; a.click();
         };
         document.getElementById('btn-imp-json').onclick = () => document.getElementById('imp-json-file').click();
         document.getElementById('imp-json-file').onchange = (e) => {
             const f = e.target.files[0]; if (!f) return;
             const r = new FileReader();
             r.onload = () => {
-                const d = parseJ(r.result, null); if (!d) return;
+                const d = parseJ(r.result, null); if (!d || typeof d !== 'object') return;
                 Object.entries(KEYS).forEach(([k, sk]) => { if (d[k] !== undefined) setS(sk, d[k]); });
                 coursTreeCache = null; fnDocsCache = null; edtCache = null; agendaCache = null; whCache = null; suiviCache = null;
                 applyTheme(parseJ(getS(KEYS.THEME), DEFAULT_THEME));
+                applyFolderStyle(getFolderStyle());
+                updSess();
                 const p = readProf(); if (p?.name) showApp(p);
             };
             r.readAsText(f);
@@ -4370,63 +4489,65 @@
             document.getElementById('app-screen').style.display = 'none'; document.getElementById('onboarding-screen').style.display = 'flex';
         };
         document.getElementById('btn-wipe-all').onclick = async () => {
-            if (!confirm('Tout effacer ?')) return;
-            Object.values(KEYS).forEach(sk => delS(sk));
+            if (!confirm('Effacer toutes les données locales ?')) return;
             await stopRealtimeSync('Non activée', true);
-            coursTreeCache = []; fnDocsCache = []; fnActiveId = null; edtCache = null; agendaCache = null; whCache = []; suiviCache = null;
+            Object.values(KEYS).forEach(k => delS(k));
+            coursTreeCache = null; fnDocsCache = null; edtCache = null; agendaCache = null; whCache = null; suiviCache = null;
             applyTheme(DEFAULT_THEME);
-            document.getElementById('app-screen').style.display = 'none'; document.getElementById('onboarding-screen').style.display = 'flex';
+            applyFolderStyle(DEFAULT_FOLDER_STYLE);
+            location.reload();
         };
 
-        document.querySelectorAll('.tab-btn').forEach(btn => { btn.onclick = () => switchTab(btn.getAttribute('data-tab')); });
-
+        /* ONBOARDING & INIT */
         function readProf() {
             const raw = getS(KEYS.PROFILE); if (!raw) return null;
             const p = parseJ(raw, null);
-            if (p && typeof p === 'object' && typeof p.name === 'string') return p;
-            if (typeof raw === 'string' && raw.trim()) return { name: raw.trim(), className: '', school: '', motivation: '' };
+            if (p && typeof p === 'object' && p.name) return p;
+            if (raw.trim()) return { name: raw.trim(), className: '', school: '', motivation: '' };
             return null;
         }
         function showApp(prof) {
-            document.getElementById('onboarding-screen').style.display = 'none';
-            document.getElementById('app-screen').style.display = 'flex';
+            document.getElementById('onboarding-screen').style.display = 'none'; document.getElementById('app-screen').style.display = 'flex';
             document.getElementById('header-greeting').textContent = `Bonjour ${prof.name}`;
-            const mot = (prof.motivation || '').trim();
-            const motEl = document.getElementById('header-motivation');
-            motEl.textContent = mot ? `« ${mot} »` : ''; motEl.style.display = mot ? 'block' : 'none';
-            document.getElementById('header-class').textContent = prof.className || 'Classe';
-            document.getElementById('header-school').textContent = prof.school || 'Établissement';
-            updSess(); renderCoursTree(); renderCoursPane();
+            document.getElementById('header-motivation').textContent = prof.motivation || MOTIVATIONS[0];
+            document.getElementById('header-class').textContent = prof.className || '';
+            document.getElementById('header-school').textContent = prof.school || '';
+            renderCoursTree(); renderCoursPane();
         }
-        function clearFieldErrors() {
-            ['input-name', 'input-class', 'input-school'].forEach(id => document.getElementById(id).classList.remove('field-invalid'));
-            ['err-name', 'err-class', 'err-school'].forEach(id => document.getElementById(id).classList.remove('visible'));
+        function validateOnboardingFields() {
+            const fields = [{ id: 'input-name', errId: 'err-name' }, { id: 'input-class', errId: 'err-class' }, { id: 'input-school', errId: 'err-school' }];
+            let ok = true;
+            fields.forEach(({ id, errId }) => {
+                const inp = document.getElementById(id), err = document.getElementById(errId), empty = !(inp.value || '').trim();
+                inp.classList.toggle('field-invalid', empty); if (err) err.classList.toggle('visible', empty);
+                if (empty) ok = false;
+            });
+            return ok;
         }
         ['input-name', 'input-class', 'input-school'].forEach(id => {
             document.getElementById(id).addEventListener('input', () => {
-                document.getElementById(id).classList.remove('field-invalid');
-                document.getElementById('err-' + id.replace('input-', '')).classList.remove('visible');
+                const inp = document.getElementById(id), errId = id === 'input-name' ? 'err-name' : (id === 'input-class' ? 'err-class' : 'err-school');
+                if ((inp.value || '').trim()) { inp.classList.remove('field-invalid'); document.getElementById(errId)?.classList.remove('visible'); }
             });
         });
         document.getElementById('onboarding-form').onsubmit = (e) => {
-            e.preventDefault(); clearFieldErrors();
-            const name = document.getElementById('input-name').value.trim(), className = document.getElementById('input-class').value.trim(), school = document.getElementById('input-school').value.trim(), motivation = document.getElementById('input-motivation').value.trim();
-            let ok = true;
-            if (!name) { document.getElementById('input-name').classList.add('field-invalid'); document.getElementById('err-name').classList.add('visible'); ok = false; }
-            if (!className) { document.getElementById('input-class').classList.add('field-invalid'); document.getElementById('err-class').classList.add('visible'); ok = false; }
-            if (!school) { document.getElementById('input-school').classList.add('field-invalid'); document.getElementById('err-school').classList.add('visible'); ok = false; }
-            if (!ok) return;
-            const prof = { name, className, school, motivation };
-            setS(KEYS.PROFILE, prof); showApp(prof);
+            e.preventDefault(); if (!validateOnboardingFields()) return;
+            const prof = {
+                name: document.getElementById('input-name').value.trim(), className: document.getElementById('input-class').value.trim(),
+                school: document.getElementById('input-school').value.trim(), motivation: document.getElementById('input-motivation').value.trim()
+            };
+            setS(KEYS.PROFILE, prof); if (!getS(KEYS.SESSION)) setS(KEYS.SESSION, { loggedIn: true, email: 'Local' });
+            showApp(prof);
         };
 
-        (function init() {
-            applyTheme(parseJ(getS(KEYS.THEME), DEFAULT_THEME));
-            const savedSync = getSyncCode();
-            if (savedSync) { const inp = document.getElementById('sync-code-input'); if (inp) inp.value = savedSync; startRealtimeSync(savedSync); }
-            const p = readProf();
-            if (p && p.name) { document.getElementById('input-name').value = p.name; document.getElementById('input-class').value = p.className || ''; document.getElementById('input-school').value = p.school || ''; document.getElementById('input-motivation').value = p.motivation || ''; showApp(p); }
-        })();
+        document.querySelectorAll('.main-tabs .tab-btn').forEach(btn => { btn.onclick = () => switchTab(btn.getAttribute('data-tab')); });
+        applyTheme(parseJ(getS(KEYS.THEME), DEFAULT_THEME));
+        applyFolderStyle(getFolderStyle());
+        updSess(); updTimerDisp();
+        const savedCode = getSyncCode();
+        if (savedCode) { const inp = document.getElementById('sync-code-input'); if (inp) inp.value = savedCode; startRealtimeSync(savedCode); }
+        const initProf = readProf();
+        if (initProf?.name) showApp(initProf);
     </script>
 </body>
 </html>
