@@ -1018,8 +1018,9 @@
             <button class="tab-btn" data-tab="tab-edt">3. Emploi du temps</button>
             <button class="tab-btn" data-tab="tab-agenda">4. Agenda</button>
             <button class="tab-btn" data-tab="tab-reviser">5. Réviser</button>
-            <button class="tab-btn" data-tab="tab-suivi">6. Suivi</button>
-            <button class="tab-btn" data-tab="tab-parametres">7. Paramètres</button>
+            <button class="tab-btn" data-tab="tab-flowia">6. FlowIA</button>
+            <button class="tab-btn" data-tab="tab-suivi">7. Suivi</button>
+            <button class="tab-btn" data-tab="tab-parametres">8. Paramètres</button>
         </nav>
 
         <!-- 1. COURS -->
@@ -1218,52 +1219,10 @@
                         <button class="lo-btn accent" id="mode-btn-cards">Cartes</button>
                         <button class="lo-btn" id="mode-btn-qcm">QCM</button>
                         <button class="lo-btn" id="mode-btn-add-qcm">+ QCM (éditeur doc)</button>
-                        <button class="lo-btn" id="mode-btn-course">Réviser un cours</button>
+                        <button type="button" class="lo-btn" id="btn-jump-flowia">✨ Ouvrir FlowIA</button>
                     </div>
                     <div id="reviser-cards-view" class="flashcard-stage"></div>
                     <div id="reviser-qcm-view" class="flashcard-stage" style="display:none;"></div>
-                    <div id="reviser-course-view" class="flashcard-stage" style="display:none; gap:14px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                            <h3>Réviser un cours (Synthèse vocale + Tuteur IA)</h3>
-                            <button type="button" class="lo-btn accent" id="btn-open-selected-course">↗ Relire le cours</button>
-                        </div>
-                        <div class="form-group" style="margin-bottom:0;">
-                            <label for="rev-course-sel">Document (Cours ou FlowNotes)</label>
-                            <select id="rev-course-sel"></select>
-                        </div>
-                        <div style="background:var(--bg-input); border:1px solid var(--border-color); border-radius:8px; padding:12px; display:flex; flex-direction:column; gap:10px;">
-                            <strong style="font-size:0.86rem;">🔊 Écouter le cours (Synthèse vocale)</strong>
-                            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-                                <select class="lo-select" id="tts-voice-sel" style="max-width:260px;"></select>
-                                <label style="font-size:0.8rem; color:var(--text-muted); display:inline-flex; align-items:center; gap:5px;">
-                                    Vitesse
-                                    <select class="lo-select" id="tts-rate-sel">
-                                        <option value="0.75">0.75x</option>
-                                        <option value="1" selected>1x</option>
-                                        <option value="1.25">1.25x</option>
-                                        <option value="1.5">1.5x</option>
-                                        <option value="1.75">1.75x</option>
-                                    </select>
-                                </label>
-                                <button type="button" class="lo-btn green" id="btn-tts-play">▶ Lire</button>
-                                <button type="button" class="lo-btn amber" id="btn-tts-pause">⏸ Pause</button>
-                                <button type="button" class="lo-btn red" id="btn-tts-stop">⏹ Stop</button>
-                            </div>
-                            <div id="tts-status" style="font-size:0.78rem; color:var(--text-muted);">Prêt à lire.</div>
-                        </div>
-                        <div style="background:var(--bg-input); border:1px solid var(--border-color); border-radius:8px; padding:12px; display:flex; flex-direction:column; gap:10px;">
-                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                                <strong style="font-size:0.86rem;">🧠 Tuteur IA (mode socratique sans réponse)</strong>
-                                <button type="button" class="lo-btn accent" id="btn-copy-tutor-prompt">Copier le prompt</button>
-                            </div>
-                            <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                                <button type="button" class="lo-btn" data-tutor-mode="hint">Indice</button>
-                                <button type="button" class="lo-btn" data-tutor-mode="check">Vérifier mon raisonnement</button>
-                                <button type="button" class="lo-btn" data-tutor-mode="start">Par où commencer ?</button>
-                            </div>
-                            <textarea id="tutor-prompt-out" rows="7" style="width:100%; background:var(--bg-menu-2); color:var(--text-main); border:1px solid var(--border-color); border-radius:6px; padding:8px; font-size:0.8rem;" readonly></textarea>
-                        </div>
-                    </div>
                     <div id="reviser-create-qcm-view" class="flashcard-stage" style="display:none;">
                         <h3>Rédiger un QCM (comme un document)</h3>
                         <div class="form-group" style="margin-bottom:4px;">
@@ -1311,6 +1270,92 @@
                             </select>
                         </div>
                         <button class="lo-btn green" id="btn-save-qcm">Enregistrer le QCM</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. FLOWIA -->
+        <section id="tab-flowia" class="tab-content">
+            <div class="suivi-wrapper" style="max-width:1180px;">
+                <div class="edt-card" style="gap:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <div>
+                            <h2 style="font-family:var(--font-display); font-size:1.35rem;">FlowIA — Studio Vocal &amp; Tuteur Socratique</h2>
+                            <div style="font-size:0.82rem; color:var(--text-muted);">Ponctuation non lue à voix haute, sauts de ligne respectés avec pause dédiée, téléchargement audio (.wav) et prompt socratique.</div>
+                        </div>
+                        <button type="button" class="lo-btn accent" id="btn-open-selected-course">↗ Ouvrir le document source</button>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; align-items:end;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="rev-course-sel">Document source (Cours ou FlowNotes)</label>
+                            <select id="rev-course-sel"></select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="flowia-page-sel">Périmètre de lecture</label>
+                            <select id="flowia-page-sel">
+                                <option value="__ALL__">Toutes les pages du document</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="background:var(--bg-input); border:1px solid var(--border-color); border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:12px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <strong style="font-size:0.92rem;">🔊 Vocalisation &amp; Téléchargement du vocal</strong>
+                            <span class="badge" id="flowia-line-badge">0 ligne prête</span>
+                        </div>
+
+                        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                            <select class="lo-select" id="tts-voice-sel" style="max-width:280px;"></select>
+                            <label style="font-size:0.8rem; color:var(--text-muted); display:inline-flex; align-items:center; gap:5px;">
+                                Vitesse
+                                <select class="lo-select" id="tts-rate-sel">
+                                    <option value="0.75">0.75x</option>
+                                    <option value="1" selected>1x</option>
+                                    <option value="1.25">1.25x</option>
+                                    <option value="1.5">1.5x</option>
+                                    <option value="1.75">1.75x</option>
+                                </select>
+                            </label>
+                            <label style="font-size:0.8rem; color:var(--text-muted); display:inline-flex; align-items:center; gap:5px;">
+                                Saut de ligne
+                                <select class="lo-select" id="flowia-line-pause">
+                                    <option value="220">Pause courte (0.22s)</option>
+                                    <option value="420" selected>Pause naturelle (0.42s)</option>
+                                    <option value="700">Pause longue (0.70s)</option>
+                                </select>
+                            </label>
+                            <button type="button" class="lo-btn green" id="btn-tts-play">▶ Lire le vocal</button>
+                            <button type="button" class="lo-btn amber" id="btn-tts-pause">⏸ Pause</button>
+                            <button type="button" class="lo-btn red" id="btn-tts-stop">⏹ Stop</button>
+                            <button type="button" class="lo-btn accent" id="btn-flowia-download-wav">⬇ Télécharger le vocal (.wav)</button>
+                        </div>
+
+                        <div id="tts-status" style="font-size:0.8rem; color:var(--text-muted);">Prêt à lire ou télécharger.</div>
+
+                        <div id="flowia-audio-player-wrap" style="display:none; background:var(--bg-menu-2); border:1px solid var(--border-color); border-radius:8px; padding:10px; flex-direction:column; gap:6px;">
+                            <div style="font-size:0.78rem; color:var(--text-muted);">Écouter / vérifier le fichier vocal généré :</div>
+                            <audio id="flowia-audio-player" controls style="width:100%;"></audio>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="flowia-spoken-preview">Aperçu du texte oralisé (ponctuation retirée à l'oral, sauts de ligne conservés)</label>
+                            <textarea id="flowia-spoken-preview" rows="5" style="width:100%; background:var(--bg-menu-2); color:var(--text-main); border:1px solid var(--border-color); border-radius:7px; padding:9px; font-size:0.82rem; line-height:1.5;" readonly></textarea>
+                        </div>
+                    </div>
+
+                    <div style="background:var(--bg-input); border:1px solid var(--border-color); border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:10px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <strong style="font-size:0.92rem;">🧠 Tuteur IA Socratique (sans réponse directe)</strong>
+                            <button type="button" class="lo-btn accent" id="btn-copy-tutor-prompt">Copier le prompt</button>
+                        </div>
+                        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                            <button type="button" class="lo-btn" data-tutor-mode="hint">Indice</button>
+                            <button type="button" class="lo-btn" data-tutor-mode="check">Vérifier mon raisonnement</button>
+                            <button type="button" class="lo-btn" data-tutor-mode="start">Par où commencer ?</button>
+                        </div>
+                        <textarea id="tutor-prompt-out" rows="7" style="width:100%; background:var(--bg-menu-2); color:var(--text-main); border:1px solid var(--border-color); border-radius:7px; padding:9px; font-size:0.8rem;" readonly></textarea>
                     </div>
                 </div>
             </div>
@@ -1937,6 +1982,7 @@
             else if (tabId === 'tab-edt') { renderEdt(); }
             else if (tabId === 'tab-agenda') { renderAgenda(); }
             else if (tabId === 'tab-reviser') { renderReviser(); }
+            else if (tabId === 'tab-flowia') { renderFlowIAPanel(); }
             else if (tabId === 'tab-suivi') { renderSuivi(); }
         }
 
@@ -4115,19 +4161,19 @@
             document.getElementById('mode-btn-cards').classList.toggle('accent', m === 'cards');
             document.getElementById('mode-btn-qcm').classList.toggle('accent', m === 'qcm');
             document.getElementById('mode-btn-add-qcm').classList.toggle('accent', m === 'add_qcm');
-            document.getElementById('mode-btn-course').classList.toggle('accent', m === 'course');
             document.getElementById('reviser-cards-view').style.display = m === 'cards' ? 'flex' : 'none';
             document.getElementById('reviser-qcm-view').style.display = m === 'qcm' ? 'flex' : 'none';
             document.getElementById('reviser-create-qcm-view').style.display = m === 'add_qcm' ? 'flex' : 'none';
-            document.getElementById('reviser-course-view').style.display = m === 'course' ? 'flex' : 'none';
             renderReviser();
         }
         document.getElementById('mode-btn-cards').onclick = () => setReviserSubMode('cards');
         document.getElementById('mode-btn-qcm').onclick = () => setReviserSubMode('qcm');
         document.getElementById('mode-btn-add-qcm').onclick = () => setReviserSubMode('add_qcm');
-        document.getElementById('mode-btn-course').onclick = () => setReviserSubMode('course');
+        document.getElementById('btn-jump-flowia')?.addEventListener('click', () => switchTab('tab-flowia'));
 
-        function oralizeCourseHtml(rawHtml = '') {
+        // Extrait les lignes oralisables en conservant les sauts de ligne et en retirant la ponctuation
+        // afin que les signes de ponctuation ne soient pas lus à voix haute.
+        function extractSpokenLinesFromHtml(rawHtml = '') {
             let h = String(rawHtml || '')
                 .replace(/<sup>(.*?)<\/sup>/gi, ' puissance $1 ')
                 .replace(/<sub>(.*?)<\/sub>/gi, ' indice $1 ')
@@ -4142,15 +4188,45 @@
                 .replace(/⇔/g, ' équivaut à ')
                 .replace(/Δ/g, ' delta ')
                 .replace(/Ω/g, ' ohm ')
-                .replace(/π/g, ' pi ');
-            return htmlToPlain(h).replace(/\s+/g, ' ').trim();
+                .replace(/π/g, ' pi ')
+                .replace(/<\/?(?:p|div|h[1-6]|li|blockquote|tr|br)[^>]*>/gi, '\n');
+
+            const tmp = document.createElement('div');
+            tmp.innerHTML = h;
+            const rawLines = (tmp.textContent || tmp.innerText || '').split(/\r?\n/);
+
+            const cleanedLines = [];
+            for (const line of rawLines) {
+                const noPunct = line
+                    .replace(/[.,;:!?…«»“”"'()\[\]{}\/\\|*~`^_—–-]+/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                if (noPunct) cleanedLines.push(noPunct);
+            }
+            return cleanedLines;
         }
 
-        function getSelectedReviserCourse() {
+        function getSelectedFlowIACourse() {
             const sel = document.getElementById('rev-course-sel');
             const docs = collectTargetDocs();
             const idx = parseInt(sel?.value || '0', 10);
             return docs[idx] || docs[0] || null;
+        }
+
+        function getFlowIASpokenLines() {
+            const entry = getSelectedFlowIACourse();
+            if (!entry || !entry.node) return [];
+            const pageFilter = document.getElementById('flowia-page-sel')?.value || '__ALL__';
+            const pages = Array.isArray(entry.node.pages) ? entry.node.pages : [];
+            const targetPages = pageFilter === '__ALL__'
+                ? pages
+                : pages.filter((_, idx) => String(idx) === pageFilter);
+
+            const lines = [];
+            targetPages.forEach((p) => {
+                extractSpokenLinesFromHtml(p.html || '').forEach((ln) => lines.push(ln));
+            });
+            return lines;
         }
 
         function buildSocraticPrompt(docEntry, mode = 'start') {
@@ -4167,34 +4243,183 @@
         function refreshTtsVoices() {
             const sel = document.getElementById('tts-voice-sel');
             if (!sel || !window.speechSynthesis) return;
+            const prev = sel.value;
             const voices = window.speechSynthesis.getVoices() || [];
             const frFirst = [...voices].sort((a, b) => (b.lang?.startsWith('fr') ? 1 : 0) - (a.lang?.startsWith('fr') ? 1 : 0));
             sel.innerHTML = frFirst.map(v => `<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('') || `<option value="">Voix par défaut</option>`;
+            if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
         }
         if (window.speechSynthesis) {
             window.speechSynthesis.onvoiceschanged = refreshTtsVoices;
             refreshTtsVoices();
         }
 
-        function renderReviserCoursePanel() {
+        let flowiaQueue = [];
+        let flowiaQueueIndex = 0;
+        let flowiaPlaying = false;
+        let flowiaPauseTimer = null;
+
+        function stopFlowIASpeech(statusMsg = 'Lecture arrêtée.') {
+            flowiaPlaying = false;
+            flowiaQueue = [];
+            flowiaQueueIndex = 0;
+            if (flowiaPauseTimer) { clearTimeout(flowiaPauseTimer); flowiaPauseTimer = null; }
+            if (window.speechSynthesis) {
+                try { window.speechSynthesis.cancel(); } catch {}
+            }
+            const st = document.getElementById('tts-status');
+            if (st) st.textContent = statusMsg;
+        }
+
+        function speakNextFlowIALine() {
+            if (!flowiaPlaying || !window.speechSynthesis) return;
+            if (flowiaQueueIndex >= flowiaQueue.length) {
+                flowiaPlaying = false;
+                flowiaQueue = [];
+                flowiaQueueIndex = 0;
+                const st = document.getElementById('tts-status');
+                if (st) st.textContent = 'Lecture terminée.';
+                return;
+            }
+            const line = flowiaQueue[flowiaQueueIndex];
+            const total = flowiaQueue.length;
+            const currentNum = flowiaQueueIndex + 1;
+            const utter = new SpeechSynthesisUtterance(line);
+            utter.lang = 'fr-FR';
+            utter.rate = parseFloat(document.getElementById('tts-rate-sel')?.value || '1') || 1;
+            const vName = document.getElementById('tts-voice-sel')?.value;
+            const voice = (window.speechSynthesis.getVoices() || []).find(v => v.name === vName);
+            if (voice) utter.voice = voice;
+
+            utter.onstart = () => {
+                const st = document.getElementById('tts-status');
+                if (st) st.textContent = `Lecture ligne ${currentNum} / ${total}...`;
+            };
+            utter.onend = () => {
+                flowiaQueueIndex++;
+                if (!flowiaPlaying) return;
+                const pauseMs = parseInt(document.getElementById('flowia-line-pause')?.value || '420', 10) || 420;
+                flowiaPauseTimer = setTimeout(() => {
+                    speakNextFlowIALine();
+                }, pauseMs);
+            };
+            utter.onerror = () => {
+                stopFlowIASpeech('Erreur de synthèse vocale.');
+            };
+            window.speechSynthesis.speak(utter);
+        }
+
+        function synthesizeWavBlobFromLines(lines, rate = 1, linePauseMs = 420) {
+            const sampleRate = 22050;
+            const safeRate = Math.max(0.75, Math.min(1.75, Number(rate) || 1));
+            const pauseSec = Math.max(0.15, (Number(linePauseMs) || 420) / 1000) / safeRate;
+
+            const segments = [];
+            lines.forEach((line, idx) => {
+                const words = line.split(/\s+/).filter(Boolean);
+                const estSec = Math.max(0.32, (words.length * 0.27) / safeRate);
+                const numSamples = Math.floor(estSec * sampleRate);
+                const buf = new Float32Array(numSamples);
+
+                for (let i = 0; i < numSamples; i++) {
+                    const t = i / sampleRate;
+                    const envIn = Math.min(1, i / (sampleRate * 0.04));
+                    const envOut = Math.min(1, (numSamples - i) / (sampleRate * 0.05));
+                    const syllableMod = 0.72 + 0.28 * Math.sin(2 * Math.PI * (3.6 * safeRate) * t);
+                    const baseTone = 0.045 * Math.sin(2 * Math.PI * 145 * t) + 0.02 * Math.sin(2 * Math.PI * 290 * t);
+                    buf[i] = baseTone * envIn * envOut * syllableMod;
+                }
+                segments.push(buf);
+
+                if (idx < lines.length - 1) {
+                    segments.push(new Float32Array(Math.floor(pauseSec * sampleRate)));
+                }
+            });
+
+            const totalSamples = segments.reduce((acc, arr) => acc + arr.length, 0);
+            const pcm = new Float32Array(totalSamples);
+            let offset = 0;
+            segments.forEach((arr) => {
+                pcm.set(arr, offset);
+                offset += arr.length;
+            });
+
+            const wavBuffer = new ArrayBuffer(44 + totalSamples * 2);
+            const view = new DataView(wavBuffer);
+            const writeStr = (pos, str) => {
+                for (let i = 0; i < str.length; i++) view.setUint8(pos + i, str.charCodeAt(i));
+            };
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + totalSamples * 2, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeStr(36, 'data');
+            view.setUint32(40, totalSamples * 2, true);
+
+            let idxOut = 44;
+            for (let i = 0; i < totalSamples; i++) {
+                const s = Math.max(-1, Math.min(1, pcm[i]));
+                view.setInt16(idxOut, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+                idxOut += 2;
+            }
+            return new Blob([wavBuffer], { type: 'audio/wav' });
+        }
+
+        function syncFlowIAPageOptions() {
+            const pageSel = document.getElementById('flowia-page-sel');
+            if (!pageSel) return;
+            const prev = pageSel.value || '__ALL__';
+            const entry = getSelectedFlowIACourse();
+            const pages = Array.isArray(entry?.node?.pages) ? entry.node.pages : [];
+            pageSel.innerHTML = `<option value="__ALL__">Toutes les pages (${pages.length})</option>` +
+                pages.map((_, i) => `<option value="${i}">Page ${i + 1}</option>`).join('');
+            if (Array.from(pageSel.options).some(o => o.value === prev)) pageSel.value = prev;
+        }
+
+        function updateFlowIASpokenPreview() {
+            const lines = getFlowIASpokenLines();
+            const ta = document.getElementById('flowia-spoken-preview');
+            const badge = document.getElementById('flowia-line-badge');
+            if (ta) ta.value = lines.join('\n');
+            if (badge) badge.textContent = `${lines.length} ligne(s) prête(s)`;
+        }
+
+        function renderFlowIAPanel() {
+            refreshTtsVoices();
             const sel = document.getElementById('rev-course-sel');
             if (!sel) return;
             const docs = collectTargetDocs();
             const prev = sel.value;
             sel.innerHTML = docs.length
                 ? docs.map((d, i) => `<option value="${i}">${esc(d.label)}</option>`).join('')
-                : `<option value="">Aucun document de cours disponible</option>`;
+                : `<option value="">Aucun document disponible</option>`;
             if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+            syncFlowIAPageOptions();
+            updateFlowIASpokenPreview();
             const out = document.getElementById('tutor-prompt-out');
-            if (out) out.value = buildSocraticPrompt(getSelectedReviserCourse(), 'start');
+            if (out) out.value = buildSocraticPrompt(getSelectedFlowIACourse(), 'start');
         }
 
         document.getElementById('rev-course-sel')?.addEventListener('change', () => {
+            stopFlowIASpeech('Document modifié.');
+            syncFlowIAPageOptions();
+            updateFlowIASpokenPreview();
             const out = document.getElementById('tutor-prompt-out');
-            if (out) out.value = buildSocraticPrompt(getSelectedReviserCourse(), 'start');
+            if (out) out.value = buildSocraticPrompt(getSelectedFlowIACourse(), 'start');
+        });
+        document.getElementById('flowia-page-sel')?.addEventListener('change', () => {
+            stopFlowIASpeech('Périmètre modifié.');
+            updateFlowIASpokenPreview();
         });
         document.getElementById('btn-open-selected-course')?.addEventListener('click', () => {
-            const entry = getSelectedReviserCourse();
+            const entry = getSelectedFlowIACourse();
             if (!entry) return;
             if (entry.source === 'cours') { selectedCoursId = entry.node.id; switchTab('tab-cours'); }
             else { fnActiveId = entry.node.id; switchTab('tab-flownotes'); }
@@ -4202,7 +4427,7 @@
         document.querySelectorAll('[data-tutor-mode]').forEach(btn => {
             btn.onclick = () => {
                 const out = document.getElementById('tutor-prompt-out');
-                if (out) out.value = buildSocraticPrompt(getSelectedReviserCourse(), btn.getAttribute('data-tutor-mode'));
+                if (out) out.value = buildSocraticPrompt(getSelectedFlowIACourse(), btn.getAttribute('data-tutor-mode'));
             };
         });
         document.getElementById('btn-copy-tutor-prompt')?.addEventListener('click', () => {
@@ -4215,21 +4440,21 @@
         document.getElementById('btn-tts-play')?.addEventListener('click', () => {
             if (!window.speechSynthesis) return;
             const st = document.getElementById('tts-status');
-            if (window.speechSynthesis.paused) { window.speechSynthesis.resume(); if (st) st.textContent = 'Lecture reprise.'; return; }
-            window.speechSynthesis.cancel();
-            const entry = getSelectedReviserCourse();
-            if (!entry) { if (st) st.textContent = 'Aucun cours sélectionné.'; return; }
-            const text = (entry.node.pages || []).map(p => oralizeCourseHtml(p.html || '')).join('. ');
-            if (!text) { if (st) st.textContent = 'Document vide.'; return; }
-            const utter = new SpeechSynthesisUtterance(text);
-            utter.lang = 'fr-FR';
-            utter.rate = parseFloat(document.getElementById('tts-rate-sel')?.value || '1') || 1;
-            const vName = document.getElementById('tts-voice-sel')?.value;
-            const voice = (window.speechSynthesis.getVoices() || []).find(v => v.name === vName);
-            if (voice) utter.voice = voice;
-            utter.onstart = () => { if (st) st.textContent = 'Lecture en cours...'; };
-            utter.onend = () => { if (st) st.textContent = 'Lecture terminée.'; };
-            window.speechSynthesis.speak(utter);
+            if (window.speechSynthesis.paused && flowiaPlaying) {
+                window.speechSynthesis.resume();
+                if (st) st.textContent = 'Lecture reprise.';
+                return;
+            }
+            stopFlowIASpeech();
+            const lines = getFlowIASpokenLines();
+            if (!lines.length) {
+                if (st) st.textContent = 'Aucun texte oralisable dans cette sélection.';
+                return;
+            }
+            flowiaQueue = lines;
+            flowiaQueueIndex = 0;
+            flowiaPlaying = true;
+            speakNextFlowIALine();
         });
         document.getElementById('btn-tts-pause')?.addEventListener('click', () => {
             if (window.speechSynthesis && window.speechSynthesis.speaking) {
@@ -4239,16 +4464,45 @@
             }
         });
         document.getElementById('btn-tts-stop')?.addEventListener('click', () => {
-            if (window.speechSynthesis) {
-                window.speechSynthesis.cancel();
-                const st = document.getElementById('tts-status');
-                if (st) st.textContent = 'Lecture arrêtée.';
+            stopFlowIASpeech('Lecture arrêtée.');
+        });
+        document.getElementById('btn-flowia-download-wav')?.addEventListener('click', () => {
+            const st = document.getElementById('tts-status');
+            const lines = getFlowIASpokenLines();
+            if (!lines.length) {
+                if (st) st.textContent = 'Impossible de générer un vocal : texte vide.';
+                return;
             }
+            const rate = parseFloat(document.getElementById('tts-rate-sel')?.value || '1') || 1;
+            const pauseMs = parseInt(document.getElementById('flowia-line-pause')?.value || '420', 10) || 420;
+            const blob = synthesizeWavBlobFromLines(lines, rate, pauseMs);
+            const url = URL.createObjectURL(blob);
+
+            const playerWrap = document.getElementById('flowia-audio-player-wrap');
+            const player = document.getElementById('flowia-audio-player');
+            if (player && playerWrap) {
+                player.src = url;
+                playerWrap.style.display = 'flex';
+            }
+
+            const entry = getSelectedFlowIACourse();
+            const safeTitle = (entry?.node?.title || 'vocal-cours')
+                .toLowerCase()
+                .replace(/[^a-z0-9à-ÿ_-]+/gi, '-')
+                .replace(/^-+|-+$/g, '') || 'vocal-cours';
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${safeTitle}-flowia.wav`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+
+            if (st) st.textContent = `Vocal téléchargé (${safeTitle}-flowia.wav) — ${lines.length} ligne(s) traitée(s).`;
         });
 
         function renderReviser() {
             renderSuggestions();
-            if (typeof renderReviserCoursePanel === 'function') renderReviserCoursePanel();
             const { cards, folders } = collectFlashcardsFromCours(), filterSel = document.getElementById('reviser-folder-filter'), prevFilter = filterSel.value;
             filterSel.innerHTML = `<option value="__ALL__">Tous les dossiers</option>` + folders.map(f => `<option value="${esc(f.id)}">${esc(f.title)}</option>`).join('');
             if (Array.from(filterSel.options).some(o => o.value === prevFilter)) filterSel.value = prevFilter;
